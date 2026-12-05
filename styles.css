@@ -1,0 +1,544 @@
+:root {
+  --bg: #07090f;
+  --text: rgba(255, 255, 255, 0.94);
+  --text-secondary: rgba(235, 235, 245, 0.6);
+  --text-tertiary: rgba(235, 235, 245, 0.38);
+
+  /* Liquid Glass tokens (Dark) */
+  --glass-bg: rgba(28, 32, 44, 0.52);
+  --glass-bg-strong: rgba(30, 35, 50, 0.68);
+  --glass-inner: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.24);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24);
+
+  --pill-track: rgba(255, 255, 255, 0.08);
+  --pill-active-bg: rgba(255, 255, 255, 0.92);
+  --pill-active-text: #0a0c12;
+
+  --accent: #0a84ff;
+  --green: #30d158;
+  --amber: #ff9f0a;
+
+  --orb-1: rgba(10, 132, 255, 0.34);
+  --orb-2: rgba(94, 92, 230, 0.30);
+  --orb-3: rgba(48, 209, 88, 0.18);
+
+  --radius-xl: 26px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.light {
+  --bg: #eef2f9;
+  --text: rgba(15, 23, 42, 0.92);
+  --text-secondary: rgba(15, 23, 42, 0.56);
+  --text-tertiary: rgba(15, 23, 42, 0.36);
+
+  /* Liquid Glass tokens (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-strong: rgba(255, 255, 255, 0.76);
+  --glass-inner: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-highlight: rgba(255, 255, 255, 0.96);
+  --glass-shadow: 0 10px 32px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+
+  --pill-track: rgba(15, 23, 42, 0.06);
+  --pill-active-bg: #ffffff;
+  --pill-active-text: #0f172a;
+
+  --accent: #007aff;
+  --green: #28cd41;
+  --amber: #ff9500;
+
+  --orb-1: rgba(0, 122, 255, 0.24);
+  --orb-2: rgba(175, 82, 222, 0.20);
+  --orb-3: rgba(52, 199, 89, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.35s var(--spring), color 0.35s var(--spring);
+}
+
+/* Ambient refractive backdrop (pure radial gradients — zero GPU blur crash on iOS WebView) */
+.ambient {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+.orb-1 {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  left: -120px;
+  background: radial-gradient(circle, var(--orb-1) 0%, transparent 68%);
+}
+
+.orb-2 {
+  width: 400px;
+  height: 400px;
+  top: 24%;
+  right: -140px;
+  background: radial-gradient(circle, var(--orb-2) 0%, transparent 68%);
+}
+
+.orb-3 {
+  width: 360px;
+  height: 360px;
+  bottom: -110px;
+  left: 12%;
+  background: radial-gradient(circle, var(--orb-3) 0%, transparent 68%);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(56px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Floating Liquid Glass Header */
+.header {
+  position: sticky;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  z-index: 20;
+  margin-bottom: 20px;
+}
+
+.header-glass {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 14px 16px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.glass-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-inner);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.2s var(--spring), background 0.2s ease;
+}
+
+.glass-icon-btn:active {
+  transform: scale(0.9);
+}
+
+/* iOS Segmented Day Control */
+.day-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pill-track);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.day-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.day-tab {
+  flex: 1 0 auto;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.25s var(--spring);
+}
+
+.day-tab.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+.day-tab:active {
+  transform: scale(0.96);
+}
+
+.day-heading {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin: 4px 8px 12px;
+}
+
+/* Liquid Glass Subject Cards (no tall backdrop-filter texture — safe for iPhone 12 WebView) */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+body.light .card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.subject-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lesson-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.badge-solved {
+  background: rgba(48, 209, 88, 0.16);
+  color: var(--green);
+}
+
+.badge-theory {
+  background: rgba(255, 159, 10, 0.16);
+  color: var(--amber);
+}
+
+.badge-none {
+  background: var(--pill-track);
+  color: var(--text-secondary);
+}
+
+.task-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+/* Inner Frosted Glass Solution Blocks */
+.section {
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 14px 15px;
+  margin-top: 10px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.copy-btn {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.18s var(--spring), color 0.18s ease, background 0.18s ease;
+}
+
+.copy-btn:hover {
+  color: var(--text);
+}
+
+.copy-btn:active {
+  transform: scale(0.93);
+}
+
+.condition {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  padding-left: 11px;
+  border-left: 2px solid var(--accent);
+  margin-bottom: 10px;
+}
+
+.solution {
+  font-size: 0.92rem;
+  overflow-x: auto;
+}
+
+.solution p {
+  margin-bottom: 6px;
+}
+
+.solution p:last-child {
+  margin-bottom: 0;
+}
+
+.solution ul,
+.solution ol {
+  padding-left: 18px;
+  margin-bottom: 6px;
+}
+
+.solution li {
+  margin-bottom: 3px;
+}
+
+.solution code {
+  background: var(--pill-track);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.87em;
+}
+
+.answer-box {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border-radius: var(--radius-md);
+  background: rgba(48, 209, 88, 0.13);
+  border: 1px solid rgba(48, 209, 88, 0.25);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* iOS Reminders-style CDZ Checklist */
+.cdz-card {
+  border-color: rgba(255, 159, 10, 0.28);
+}
+
+.cdz-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cdz-counter {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--amber);
+  background: rgba(255, 159, 10, 0.14);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.cdz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cdz-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+  transition: transform 0.18s var(--spring), opacity 0.2s ease;
+}
+
+.cdz-item:active {
+  transform: scale(0.985);
+}
+
+/* Custom circular iOS checkbox */
+.cdz-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.8px solid var(--text-tertiary);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.22s var(--spring);
+}
+
+.cdz-item input[type="checkbox"]:checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.cdz-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 2.5px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.cdz-item.done .cdz-text {
+  text-decoration: line-through;
+  opacity: 0.45;
+}
+
+.cdz-subject {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--amber);
+  margin-bottom: 1px;
+}
+
+.cdz-text {
+  font-size: 0.88rem;
+  transition: opacity 0.2s ease;
+}
+
+.loading {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 56px 0;
+  font-size: 0.92rem;
+}
+
+/* Floating Liquid Glass Toast */
+.toast {
+  position: fixed;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(18px) scale(0.95);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  color: var(--text);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.25s var(--spring), transform 0.25s var(--spring);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.katex-display {
+  margin: 0.55em 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
