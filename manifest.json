@@ -1,0 +1,9 @@
+{
+  "name": "ДЗ МЭШ — 7М",
+  "short_name": "ДЗ МЭШ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#1a1f2e",
+  "description": "Готовые домашние задания и список ЦДЗ из МЭШ"
+}
