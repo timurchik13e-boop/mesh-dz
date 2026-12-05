@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ДЗ МЭШ</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#07090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Telegram Mini App SDK (non-blocking if telegram.org is slow in Safari) -->
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- KaTeX for math formulas (non-blocking stylesheet so page loads even if CDN is throttled) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <link rel="stylesheet" href="./styles.css?v=4" />
+</head>
+<body>
+  <!-- Subtle ambient light orbs behind Liquid Glass -->
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <div class="header-glass">
+        <div class="header-top">
+          <div class="brand">
+            <h1 class="title">Дневник</h1>
+            <span class="subtitle" id="updated-at">Загрузка...</span>
+          </div>
+          <button class="glass-icon-btn" id="theme-toggle" title="Сменить тему" aria-label="Сменить тему">
+            <span id="theme-icon">☀</span>
+          </button>
+        </div>
+        <nav class="day-tabs" id="day-tabs" aria-label="Выбор дня"></nav>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      <div class="loading">Загружаем задания…</div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script defer src="./app.js?v=4"></script>
+</body>
+</html>
