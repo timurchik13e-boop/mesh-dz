@@ -185,10 +185,9 @@ body {
   padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(56px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Floating Liquid Glass Header */
+/* Liquid Glass Header (scrolls naturally — no cards peeking above/behind header) */
 .header {
-  position: sticky;
-  top: calc(10px + env(safe-area-inset-top, 0px));
+  position: relative;
   z-index: 20;
   margin-bottom: 20px;
 }
