@@ -378,16 +378,18 @@ function syncBackroomsEye(active) {
   const ramp = ' .,:;-~=+*!icvxzr1tfjnuXYUJ0QOZmwqpdbkhao#MW&8%B@$';
   const rampLen = ramp.length;
 
-  // Pre-built color palettes (zero per-cell string allocations -> silky 60fps!)
+  // Unified monochrome crimson-red shade palettes (all one color, rich shade separation)
   const PAL_IRIS = [];
   const PAL_SCLERA = [];
   const PAL_LID = [];
   for (let i = 0; i < 16; i++) {
     const l = i / 15;
-    PAL_IRIS.push(`rgb(${Math.round(130 + l * 125)},${Math.round(10 + Math.pow(l, 2.2) * 74)},${Math.round(14 + Math.pow(l, 2.4) * 64)})`);
-    const wv = Math.round(105 + l * 150);
-    PAL_SCLERA.push(`rgb(${wv},${Math.round(wv * 0.93)},${Math.round(wv * 0.94)})`);
-    PAL_LID.push(`rgb(${Math.round(85 + l * 115)},${Math.round(22 + l * 54)},${Math.round(24 + l * 54)})`);
+    // Deep saturated blood-crimson iris
+    PAL_IRIS.push(`rgb(${Math.round(90 + l * 165)},${Math.round(4 + Math.pow(l, 2.2) * 38)},${Math.round(8 + Math.pow(l, 2.2) * 44)})`);
+    // Bright pale-crimson / rose sclera (clearly brighter than iris, same red hue)
+    PAL_SCLERA.push(`rgb(${Math.round(135 + l * 120)},${Math.round(28 + l * 125)},${Math.round(34 + l * 130)})`);
+    // Dark maroon / wine eyelids
+    PAL_LID.push(`rgb(${Math.round(48 + l * 95)},${Math.round(4 + l * 20)},${Math.round(6 + l * 24)})`);
   }
 
   // Slight menacing gothic slant (-6.5 deg)
@@ -405,7 +407,16 @@ function syncBackroomsEye(active) {
   let shimmerTick = 0;
   let pupilCurr = 0.22;
   let pupilGoal = 0.22;
-  let nextPupilShiftAt = performance.now() + 2000;
+  let nextPupilShiftAt = performance.now() + 800;
+
+  // Chaotic organic deformation state (warps randomly and smoothly returns to normal)
+  let deformStart = 0;
+  let deformDur = 600;
+  let nextDeformAt = performance.now() + 1400;
+  let deformStretchX = 0;
+  let deformStretchY = 0;
+  let deformWaveAmp = 0;
+  let deformPhase = 0;
 
   const hash2 = (x, y) => {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -501,20 +512,43 @@ function syncBackroomsEye(active) {
     const shimmerInt = Math.floor(shimmerTick);
     const openFactor = Math.max(0.015, 1 - blink * 0.97);
 
-    // Ambient gothic static & glitch streaks outside the eye
+    // Chaotic organic eye deformation pulse -> smoothly returns back to normal
+    let deformAmt = 0;
+    if (now >= nextDeformAt && deformStart === 0) {
+      deformStart = now;
+      deformDur = 420 + Math.random() * 680;
+      deformStretchX = (Math.random() - 0.5) * 0.34;
+      deformStretchY = (Math.random() - 0.5) * 0.34;
+      deformWaveAmp = 10 + Math.random() * 18;
+      deformPhase = Math.random() * Math.PI * 2;
+    }
+    if (deformStart > 0) {
+      const dp = (now - deformStart) / deformDur;
+      if (dp >= 1) {
+        deformStart = 0;
+        nextDeformAt = now + 900 + Math.random() * 2100;
+      } else {
+        deformAmt = Math.sin(dp * Math.PI); // 0 -> peak warp -> 0 back to normal
+      }
+    }
+
+    // Ambient gothic static & glitch streaks outside the eye (unified crimson shades)
     const staticTick = Math.floor(now / 120);
     const staticCount = isGlitch ? 95 : 44;
     for (let s = 0; s < staticCount; s++) {
       const sx = hash2(s + 1, staticTick) * vw;
       const sy = hash2(s + 99, staticTick) * vh;
       if (isGlitch && s % 4 === 0) {
-        ctx.fillStyle = s % 8 === 0 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(255, 30, 66, 0.75)';
+        ctx.fillStyle = s % 8 === 0 ? 'rgba(253, 164, 175, 0.72)' : 'rgba(255, 30, 66, 0.78)';
         ctx.fillText('===##', sx, sy);
       } else {
-        ctx.fillStyle = s % 5 === 0 ? 'rgba(220, 38, 38, 0.52)' : 'rgba(170, 130, 130, 0.24)';
+        ctx.fillStyle = s % 5 === 0 ? 'rgba(220, 38, 38, 0.52)' : 'rgba(153, 27, 27, 0.28)';
         ctx.fillText(s % 3 === 0 ? '#' : (s % 2 === 0 ? ':' : '.'), sx, sy);
       }
     }
+
+    const scaleDeformX = 1 + deformStretchX * deformAmt;
+    const scaleDeformY = 1 + deformStretchY * deformAmt;
 
     for (let r = minR; r <= maxR; r++) {
       const rawPy = r * cellH - centerPxY;
@@ -529,9 +563,13 @@ function syncBackroomsEye(active) {
       for (let c = minC; c <= maxC; c++) {
         const rawPx = c * cellW - centerPxX + bandShiftPx;
 
-        // Apply subtle gothic gaze slant to eye coordinates
-        const px = rawPx * cosT - rawPy * sinT;
-        const py = rawPx * sinT + rawPy * cosT;
+        // Apply subtle gothic gaze slant + chaotic organic deformation warp
+        let px = (rawPx * cosT - rawPy * sinT) * scaleDeformX;
+        let py = (rawPx * sinT + rawPy * cosT) * scaleDeformY;
+        if (deformAmt > 0.01) {
+          px += Math.sin(py * 0.032 + deformPhase + now * 0.008) * deformWaveAmp * deformAmt;
+          py += Math.cos(px * 0.024 + deformPhase - now * 0.007) * (deformWaveAmp * 0.7) * deformAmt;
+        }
 
         const nx = px / eyeW;
         const ny = py / eyeH;
@@ -562,7 +600,7 @@ function syncBackroomsEye(active) {
             if (lum > 0.14) {
               const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
               ctx.fillStyle = inBand && hash2(c, r) > 0.7
-                ? '#22d3ee'
+                ? '#fda4af'
                 : (d < 0.22 ? PAL_IRIS[Math.min(15, Math.floor(lum * 15))] : PAL_LID[Math.min(15, Math.floor(lum * 15))]);
               ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
             }
@@ -578,7 +616,7 @@ function syncBackroomsEye(active) {
             const lum = Math.max(0.06, Math.min(0.68, (rim + fold) * (1 - absNx * 0.55)));
             if (lum > 0.12) {
               const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
-              ctx.fillStyle = inBand && hash2(c, r) > 0.75 ? '#22d3ee' : PAL_LID[Math.min(15, Math.floor(lum * 15))];
+              ctx.fillStyle = inBand && hash2(c, r) > 0.75 ? '#fda4af' : PAL_LID[Math.min(15, Math.floor(lum * 15))];
               ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
             }
           }
@@ -615,7 +653,7 @@ function syncBackroomsEye(active) {
         const hl1 = Math.hypot(hx, hy);
         const hl2 = Math.hypot(x1 - 0.13, y2 - 0.13);
         if ((polar < irisAngle * 1.05 && hl1 < 0.085) || (polar < irisAngle && hl2 < 0.032)) {
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#ffe4e6';
           ctx.fillText(hl1 < 0.055 ? '@' : '#', c * cellW, r * cellH);
           continue;
         }
@@ -645,7 +683,7 @@ function syncBackroomsEye(active) {
           const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
 
           if (inBand && hash2(c, r) > 0.72) {
-            ctx.fillStyle = hash2(r, c) > 0.45 ? '#22d3ee' : '#ff1e42';
+            ctx.fillStyle = hash2(r, c) > 0.45 ? '#fda4af' : '#ff1e42';
           } else if (tIris > 0.88) {
             ctx.fillStyle = PAL_IRIS[0];
           } else {
@@ -665,7 +703,7 @@ function syncBackroomsEye(active) {
         const isVein = absNx > 0.42 && veinWave > 0.60;
 
         if (inBand && hash2(c, r) > 0.78) {
-          ctx.fillStyle = '#38bdf8';
+          ctx.fillStyle = '#fb7185';
         } else if (isVein) {
           ctx.fillStyle = PAL_IRIS[Math.min(15, Math.floor(4 + lum * 9))];
         } else {
