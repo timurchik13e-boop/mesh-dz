@@ -25,6 +25,59 @@ const STORAGE_THEME_KEY = 'mesh_theme_v2';
 const STORAGE_XP_UNLOCKED_KEY = 'mesh_xp_unlocked_v1';
 const STORAGE_HACKER_UNLOCKED_KEY = 'mesh_hacker_unlocked_v1';
 const STORAGE_CUSTOM_THEMES_KEY = 'mesh_custom_themes_v1';
+const STORAGE_CHAT_NICK_KEY = 'mesh_chat_nick_v1';
+const STORAGE_SEEN_VER_KEY = 'mesh_seen_ver_v1';
+
+const APP_VERSION = '2.4';
+const CHANGELOG = [
+  {
+    ver: 'v2.4',
+    date: '06.12.2026',
+    title: 'Общий чат + список обновлений',
+    points: [
+      'Добавлена вкладка «Чат» — можно переписываться прямо на сайте и в Telegram Mini App в реальном времени',
+      'Автоподхват имени из Telegram и свой ник на сайте',
+      'Появилась кнопка ✨ в шапке со списком всех обновлений'
+    ]
+  },
+  {
+    ver: 'v2.3',
+    date: '06.12.2026',
+    title: 'Темы «Космос» и «Cloud» + вкладка «Редактор»',
+    points: [
+      'Новая космическая тема «Космос 🌌» с планетой, туманностью, мерцающими звёздами и метеорами',
+      'Спокойная светлая тема «Cloud ☁️» с чётким контрастом карточек без реби в глазах',
+      'Создание, редактирование и импорт своих тем вынесены в отдельную вкладку «Редактор»'
+    ]
+  },
+  {
+    ver: 'v2.2',
+    date: '06.12.2026',
+    title: 'Облачные коды тем в HD',
+    points: [
+      'Свои темы с фотографией теперь сохраняются в облако и делятся коротким кодом вида MESH-7K9A2Q',
+      'Друг вставляет 6-символьный код и получает тему с тем же HD-фото, блюром и цветами'
+    ]
+  },
+  {
+    ver: 'v2.1',
+    date: '06.12.2026',
+    title: 'Секретные темы',
+    points: [
+      'Добавлены 2 скрытые пасхалки: Windows XP (dreamcore) и Hacker // 0xFF (Матрица)',
+      'Подсказки по открытию спрятаны в меню тем и в подвале сайта'
+    ]
+  },
+  {
+    ver: 'v2.0',
+    date: '05.12.2026',
+    title: 'Расписание 7М, таймер уроков и Новый год',
+    points: [
+      'Добавлена вкладка «Расписание» на Пн–Пт с кабинетами и живым таймером текущего/следующего урока',
+      'Плавные свайпы влево/вправо, анимированные ползунки и новогодняя тема со снегом и гирляндами'
+    ]
+  }
+];
 
 const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
@@ -1299,9 +1352,224 @@ function animateContent(animClass) {
   el.classList.add(animClass);
 }
 
+function setupUpdatesModal() {
+  const btn = document.getElementById('updates-btn');
+  const dot = document.getElementById('updates-dot');
+  const modal = document.getElementById('updates-modal');
+  const listEl = document.getElementById('changelog-list');
+  const closeBtn = document.getElementById('close-updates');
+  if (!btn || !modal || !listEl) return;
+
+  if (dot) {
+    dot.hidden = localStorage.getItem(STORAGE_SEEN_VER_KEY) === APP_VERSION;
+  }
+
+  listEl.innerHTML = CHANGELOG.map((item) => `
+    <div class="changelog-item">
+      <div class="changelog-head">
+        <span class="changelog-ver">${escapeHtml(item.ver)}</span>
+        <span class="changelog-date">${escapeHtml(item.date)}</span>
+      </div>
+      <div class="changelog-title">${escapeHtml(item.title)}</div>
+      <ul class="changelog-points">
+        ${item.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+  btn.addEventListener('click', () => {
+    haptic('light');
+    modal.hidden = false;
+    localStorage.setItem(STORAGE_SEEN_VER_KEY, APP_VERSION);
+    if (dot) dot.hidden = true;
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => { modal.hidden = true; });
+  }
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.hidden = true;
+  });
+}
+
+let chatPollTimer = null;
+let chatLastMsgId = 0;
+let chatSending = false;
+
+function getDefaultChatNick() {
+  const saved = (localStorage.getItem(STORAGE_CHAT_NICK_KEY) || '').trim();
+  if (saved) return saved;
+  try {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u) {
+      if (u.username) return '@' + u.username;
+      if (u.first_name) return u.first_name;
+    }
+  } catch {
+    // ignore
+  }
+  return 'Ученик 7М';
+}
+
+function stopChatPolling() {
+  if (chatPollTimer) {
+    clearInterval(chatPollTimer);
+    chatPollTimer = null;
+  }
+}
+
+function formatChatTime(iso) {
+  try {
+    return new Date(iso).toLocaleTimeString('ru-RU', {
+      timeZone: 'Europe/Moscow',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch {
+    return '';
+  }
+}
+
+async function loadChatMessages(forceScroll = false) {
+  const box = document.getElementById('chat-box');
+  if (!box) return;
+  const nearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 80);
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_REST_URL}/chat_messages?select=id,author,text,created_at&order=id.desc&limit=60`,
+      { headers: { 'apikey': SUPABASE_API_KEY } }
+    );
+    if (!res.ok) {
+      if (res.status === 404 || res.status === 401) {
+        box.innerHTML = '<div class="chat-empty">Чат почти готов — нужно один раз создать таблицу <b>chat_messages</b> в Supabase.</div>';
+      }
+      return;
+    }
+    const rows = (await res.json()).reverse();
+    const myNick = getDefaultChatNick().toLowerCase();
+
+    if (!rows.length) {
+      box.innerHTML = '<div class="chat-empty">Пока тихо — напиши первое сообщение! 👋</div>';
+      return;
+    }
+
+    const newestId = rows[rows.length - 1].id;
+    if (!forceScroll && newestId === chatLastMsgId && box.querySelector('.chat-msg')) {
+      return;
+    }
+    chatLastMsgId = newestId;
+
+    box.innerHTML = rows.map((m) => {
+      const mine = String(m.author || '').trim().toLowerCase() === myNick;
+      return `
+        <div class="chat-msg ${mine ? 'is-mine' : ''}">
+          <div class="chat-msg-meta">
+            <span class="chat-msg-author">${escapeHtml(m.author || 'Аноним')}</span>
+            <span>${formatChatTime(m.created_at)}</span>
+          </div>
+          <div class="chat-bubble">${escapeHtml(m.text || '')}</div>
+        </div>
+      `;
+    }).join('');
+
+    if (nearBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function renderChatTab() {
+  const content = document.getElementById('content');
+  if (!content) return;
+  const nick = getDefaultChatNick();
+  chatLastMsgId = 0;
+
+  content.innerHTML = `
+    <div class="chat-panel">
+      <div class="chat-topbar">
+        <div class="chat-nick-wrap">
+          <span class="chat-nick-label">Ник:</span>
+          <input type="text" id="chat-nick-input" class="chat-nick-input" maxlength="24" value="${escapeHtml(nick)}" placeholder="Твой ник" />
+        </div>
+        <span class="chat-status-pill"><span class="chat-status-dot"></span>онлайн</span>
+      </div>
+
+      <div class="chat-box" id="chat-box">
+        <div class="chat-empty">Загружаем сообщения…</div>
+      </div>
+
+      <div class="chat-compose">
+        <input type="text" id="chat-input" class="chat-input" maxlength="500" placeholder="Написать сообщение…" autocomplete="off" />
+        <button type="button" id="chat-send-btn" class="chat-send-btn">Отправить</button>
+      </div>
+    </div>
+  `;
+
+  const nickInput = document.getElementById('chat-nick-input');
+  nickInput.addEventListener('change', () => {
+    const val = (nickInput.value || '').trim().slice(0, 24) || 'Ученик 7М';
+    nickInput.value = val;
+    localStorage.setItem(STORAGE_CHAT_NICK_KEY, val);
+    loadChatMessages(false);
+  });
+
+  const msgInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send-btn');
+
+  const sendMessage = async () => {
+    if (chatSending) return;
+    const text = (msgInput.value || '').trim();
+    if (!text) return;
+    const author = (nickInput.value || '').trim().slice(0, 24) || getDefaultChatNick();
+    localStorage.setItem(STORAGE_CHAT_NICK_KEY, author);
+
+    chatSending = true;
+    sendBtn.disabled = true;
+    try {
+      const res = await fetch(`${SUPABASE_REST_URL}/chat_messages`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_API_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ author, text })
+      });
+      if (!res.ok) throw new Error('Chat post failed: ' + res.status);
+      msgInput.value = '';
+      haptic('light');
+      await loadChatMessages(true);
+    } catch (err) {
+      console.error(err);
+      showToast('Не удалось отправить — проверь интернет или таблицу чата');
+    } finally {
+      setTimeout(() => {
+        chatSending = false;
+        sendBtn.disabled = false;
+      }, 900);
+    }
+  };
+
+  sendBtn.addEventListener('click', sendMessage);
+  msgInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  loadChatMessages(true);
+  stopChatPolling();
+  chatPollTimer = setInterval(() => {
+    if (activeMode === 'chat') loadChatMessages(false);
+  }, 3500);
+}
+
 function switchMode(mode, animate = true) {
   const prevMode = activeMode;
   activeMode = mode;
+
+  if (mode !== 'chat') stopChatPolling();
 
   const switchEl = document.getElementById('mode-switch');
   if (switchEl) switchEl.setAttribute('data-active', mode);
@@ -1311,10 +1579,12 @@ function switchMode(mode, animate = true) {
   });
 
   const dayTabsEl = document.getElementById('day-tabs');
-  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio');
+  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio' || mode === 'chat');
 
   if (mode === 'studio') {
     renderStudioTab();
+  } else if (mode === 'chat') {
+    renderChatTab();
   } else if (mode === 'schedule') {
     if (!activeWeekday) {
       const msk = getMoscowNow();
@@ -1328,7 +1598,7 @@ function switchMode(mode, animate = true) {
   }
 
   if (animate && prevMode !== mode) {
-    const order = ['homework', 'schedule', 'studio'];
+    const order = ['homework', 'schedule', 'chat', 'studio'];
     const dir = order.indexOf(mode) >= order.indexOf(prevMode) ? 'slide-from-right' : 'slide-from-left';
     animateContent(dir);
   }
@@ -1340,6 +1610,7 @@ async function init() {
   setupSecretXpTrigger();
   setupSecretHackerTrigger();
   setupThemeModals();
+  setupUpdatesModal();
   setupSwipeNavigation();
   window.addEventListener('resize', () => moveDaySlider(true));
 
@@ -1383,7 +1654,7 @@ async function init() {
     const params = new URLSearchParams(window.location.search);
     activeDate = params.get('date') || homeworkData.days[homeworkData.days.length - 1]?.date;
     const tabParam = params.get('tab');
-    const initialMode = (tabParam === 'schedule' || tabParam === 'studio') ? tabParam : 'homework';
+    const initialMode = (tabParam === 'schedule' || tabParam === 'chat' || tabParam === 'studio') ? tabParam : 'homework';
     switchMode(initialMode);
   } catch (err) {
     document.getElementById('content').innerHTML =
