@@ -34,7 +34,10 @@ const THEMES = [
 ];
 
 let homeworkData = null;
+let scheduleData = null;
+let activeMode = 'homework';
 let activeDate = null;
+let activeWeekday = null;
 
 function isXpUnlocked() {
   return localStorage.getItem(STORAGE_XP_UNLOCKED_KEY) === '1';
@@ -315,6 +318,163 @@ function renderDay(date) {
   renderMath();
 }
 
+function getMoscowNow() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Moscow',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).formatToParts(now);
+  const map = {};
+  for (const p of parts) map[p.type] = p.value;
+  const wdMap = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+  const weekday = wdMap[map.weekday] || 1;
+  const minutes = Number(map.hour) * 60 + Number(map.minute);
+  return { weekday, minutes };
+}
+
+function toMinutes(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function renderScheduleTabs() {
+  const tabsEl = document.getElementById('day-tabs');
+  if (!scheduleData) return;
+  tabsEl.innerHTML = scheduleData.days
+    .map((d) => `<button class="day-tab ${d.weekday === activeWeekday ? 'active' : ''}" data-weekday="${d.weekday}">${escapeHtml(d.short)}</button>`)
+    .join('');
+
+  tabsEl.querySelectorAll('.day-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('selection');
+      renderScheduleDay(Number(btn.dataset.weekday));
+    });
+  });
+}
+
+function renderHomeworkTabs() {
+  const tabsEl = document.getElementById('day-tabs');
+  if (!homeworkData) return;
+  tabsEl.innerHTML = homeworkData.days
+    .map((d) => `<button class="day-tab ${d.date === activeDate ? 'active' : ''}" data-date="${escapeHtml(d.date)}">${escapeHtml(d.shortLabel || d.label)}</button>`)
+    .join('');
+
+  tabsEl.querySelectorAll('.day-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('selection');
+      renderDay(btn.dataset.date);
+    });
+  });
+}
+
+function renderScheduleDay(weekday) {
+  activeWeekday = weekday;
+  if (!scheduleData) return;
+  const day = scheduleData.days.find((d) => d.weekday === weekday) || scheduleData.days[0];
+  if (!day) return;
+
+  document.querySelectorAll('.day-tab').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.weekday) === day.weekday);
+  });
+
+  const msk = getMoscowNow();
+  const isToday = msk.weekday === day.weekday;
+  let currentIdx = -1;
+  let nextIdx = -1;
+
+  if (isToday) {
+    for (let i = 0; i < day.lessons.length; i++) {
+      const s = toMinutes(day.lessons[i].start);
+      const e = toMinutes(day.lessons[i].end);
+      if (msk.minutes >= s && msk.minutes < e) {
+        currentIdx = i;
+        if (i + 1 < day.lessons.length) nextIdx = i + 1;
+        break;
+      }
+      if (msk.minutes < s) {
+        nextIdx = i;
+        break;
+      }
+    }
+  }
+
+  let liveHtml = '';
+  if (isToday) {
+    if (currentIdx !== -1) {
+      const cur = day.lessons[currentIdx];
+      const left = toMinutes(cur.end) - msk.minutes;
+      const nxt = nextIdx !== -1 ? day.lessons[nextIdx] : null;
+      liveHtml = `
+        <div class="schedule-live">
+          <div class="schedule-live-tag">Сейчас идёт · осталось ${left} мин</div>
+          <div class="schedule-live-main">${cur.num} урок — ${escapeHtml(cur.subject)} (каб. ${escapeHtml(cur.room)})</div>
+          <div class="schedule-live-sub">${nxt ? `Следующий: ${nxt.num} урок — ${escapeHtml(nxt.subject)} · каб. ${escapeHtml(nxt.room)} в ${nxt.start}` : 'Это последний урок сегодня'}</div>
+        </div>
+      `;
+    } else if (nextIdx !== -1) {
+      const nxt = day.lessons[nextIdx];
+      const wait = toMinutes(nxt.start) - msk.minutes;
+      liveHtml = `
+        <div class="schedule-live">
+          <div class="schedule-live-tag">Перемена · через ${wait} мин</div>
+          <div class="schedule-live-main">Следующий: ${nxt.num} урок — ${escapeHtml(nxt.subject)}</div>
+          <div class="schedule-live-sub">Кабинет № ${escapeHtml(nxt.room)} · начало в ${nxt.start}</div>
+        </div>
+      `;
+    } else {
+      liveHtml = `
+        <div class="schedule-live">
+          <div class="schedule-live-tag">На сегодня всё</div>
+          <div class="schedule-live-main">Уроки закончились</div>
+        </div>
+      `;
+    }
+  }
+
+  const rowsHtml = day.lessons.map((l, idx) => {
+    const cls = idx === currentIdx ? 'is-current' : (idx === nextIdx ? 'is-next' : '');
+    const extraBadge = l.extra ? '<span class="lesson-extra-tag">Внеурочная</span>' : '';
+    return `
+      <div class="lesson-row ${cls}">
+        <div class="lesson-num">${l.num}</div>
+        <div class="lesson-info">
+          <div class="lesson-title">${escapeHtml(l.subject)}${extraBadge}</div>
+          <div class="lesson-time">${escapeHtml(l.start)} – ${escapeHtml(l.end)}</div>
+        </div>
+        <div class="room-pill">каб. ${escapeHtml(l.room)}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <h2 class="day-heading">${escapeHtml(day.name)} · 7М класс</h2>
+    ${liveHtml}
+    <div class="schedule-list">${rowsHtml}</div>
+  `;
+}
+
+function switchMode(mode) {
+  activeMode = mode;
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+
+  if (mode === 'schedule') {
+    if (!activeWeekday) {
+      const msk = getMoscowNow();
+      activeWeekday = msk.weekday >= 1 && msk.weekday <= 5 ? msk.weekday : 1;
+    }
+    renderScheduleTabs();
+    renderScheduleDay(activeWeekday);
+  } else {
+    renderHomeworkTabs();
+    renderDay(activeDate || homeworkData.days[homeworkData.days.length - 1]?.date);
+  }
+}
+
 async function init() {
   const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || (tg && tg.colorScheme === 'light' ? 'light' : 'dark');
   applyTheme(savedTheme);
@@ -337,33 +497,33 @@ async function init() {
     }
   });
 
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('selection');
+      switchMode(btn.dataset.mode);
+    });
+  });
+
   try {
-    const res = await fetch('./data/homework.json?t=' + Date.now());
-    homeworkData = await res.json();
+    const [hwRes, schRes] = await Promise.all([
+      fetch('./data/homework.json?t=' + Date.now()),
+      fetch('./data/schedule.json?t=' + Date.now())
+    ]);
+    homeworkData = await hwRes.json();
+    scheduleData = await schRes.json();
 
     const updated = homeworkData.updatedAt
       ? new Date(homeworkData.updatedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : '';
     document.getElementById('updated-at').textContent = updated ? `Обновлено ${updated}` : '7М класс';
 
-    const tabsEl = document.getElementById('day-tabs');
-    tabsEl.innerHTML = homeworkData.days
-      .map((d) => `<button class="day-tab" data-date="${escapeHtml(d.date)}">${escapeHtml(d.shortLabel || d.label)}</button>`)
-      .join('');
-
-    tabsEl.querySelectorAll('.day-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('selection');
-        renderDay(btn.dataset.date);
-      });
-    });
-
     const params = new URLSearchParams(window.location.search);
-    const initialDate = params.get('date') || homeworkData.days[homeworkData.days.length - 1]?.date;
-    renderDay(initialDate);
+    activeDate = params.get('date') || homeworkData.days[homeworkData.days.length - 1]?.date;
+    const initialMode = params.get('tab') === 'schedule' ? 'schedule' : 'homework';
+    switchMode(initialMode);
   } catch (err) {
     document.getElementById('content').innerHTML =
-      '<div class="loading">Не удалось загрузить homework.json.</div>';
+      '<div class="loading">Не удалось загрузить данные.</div>';
     console.error(err);
   }
 }
