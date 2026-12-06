@@ -1,0 +1,78 @@
+{
+  "timezone": "Europe/Moscow",
+  "days": [
+    {
+      "weekday": 1,
+      "short": "Пн",
+      "name": "Понедельник",
+      "lessons": [
+        { "num": 1, "start": "08:30", "end": "09:10", "subject": "Разговоры о важном", "room": "108", "extra": true },
+        { "num": 2, "start": "09:20", "end": "10:00", "subject": "Английский язык", "room": "207", "extra": false },
+        { "num": 3, "start": "10:10", "end": "10:50", "subject": "Алгебра", "room": "401", "extra": false },
+        { "num": 4, "start": "11:10", "end": "11:50", "subject": "Физика", "room": "405", "extra": false },
+        { "num": 5, "start": "12:00", "end": "12:40", "subject": "Русский язык", "room": "108", "extra": false },
+        { "num": 6, "start": "12:50", "end": "13:30", "subject": "Русский язык", "room": "108", "extra": false },
+        { "num": 7, "start": "13:50", "end": "14:30", "subject": "Литература", "room": "108", "extra": false },
+        { "num": 8, "start": "14:50", "end": "15:30", "subject": "Консультация по русскому языку", "room": "108", "extra": true }
+      ]
+    },
+    {
+      "weekday": 2,
+      "short": "Вт",
+      "name": "Вторник",
+      "lessons": [
+        { "num": 1, "start": "08:30", "end": "09:10", "subject": "Физика", "room": "405", "extra": false },
+        { "num": 2, "start": "09:20", "end": "10:00", "subject": "История", "room": "419", "extra": false },
+        { "num": 3, "start": "10:10", "end": "10:50", "subject": "Геометрия", "room": "401", "extra": false },
+        { "num": 4, "start": "11:10", "end": "11:50", "subject": "Русский язык", "room": "108", "extra": false },
+        { "num": 5, "start": "12:00", "end": "12:40", "subject": "Русский язык", "room": "108", "extra": false },
+        { "num": 6, "start": "12:50", "end": "13:30", "subject": "Труд (технология)", "room": "117", "extra": false },
+        { "num": 7, "start": "13:50", "end": "14:30", "subject": "Информатика", "room": "313", "extra": false },
+        { "num": 8, "start": "14:50", "end": "15:30", "subject": "Олимпиадные задачи по математике", "room": "401", "extra": true }
+      ]
+    },
+    {
+      "weekday": 3,
+      "short": "Ср",
+      "name": "Среда",
+      "lessons": [
+        { "num": 1, "start": "08:30", "end": "09:10", "subject": "Алгебра", "room": "401", "extra": false },
+        { "num": 2, "start": "09:20", "end": "10:00", "subject": "Биология", "room": "411", "extra": false },
+        { "num": 3, "start": "10:10", "end": "10:50", "subject": "История", "room": "419", "extra": false },
+        { "num": 4, "start": "11:10", "end": "11:50", "subject": "Английский язык", "room": "207", "extra": false },
+        { "num": 5, "start": "12:00", "end": "12:40", "subject": "Вероятность и статистика", "room": "401", "extra": false },
+        { "num": 6, "start": "12:50", "end": "13:30", "subject": "Физика", "room": "405", "extra": false },
+        { "num": 7, "start": "14:50", "end": "15:30", "subject": "Логика и алгоритмы", "room": "313", "extra": true }
+      ]
+    },
+    {
+      "weekday": 4,
+      "short": "Чт",
+      "name": "Четверг",
+      "lessons": [
+        { "num": 1, "start": "08:30", "end": "09:10", "subject": "География", "room": "421", "extra": false },
+        { "num": 2, "start": "09:20", "end": "10:00", "subject": "Геометрия", "room": "401", "extra": false },
+        { "num": 3, "start": "10:10", "end": "10:50", "subject": "Литература", "room": "108", "extra": false },
+        { "num": 4, "start": "11:10", "end": "11:50", "subject": "Алгебра", "room": "401", "extra": false },
+        { "num": 5, "start": "12:00", "end": "12:40", "subject": "Алгебра", "room": "401", "extra": false },
+        { "num": 6, "start": "12:50", "end": "13:30", "subject": "Физическая культура", "room": "220", "extra": false },
+        { "num": 7, "start": "14:00", "end": "14:40", "subject": "Консультация по математике", "room": "401", "extra": true },
+        { "num": 8, "start": "16:00", "end": "16:40", "subject": "Россия — мои горизонты", "room": "108", "extra": true }
+      ]
+    },
+    {
+      "weekday": 5,
+      "short": "Пт",
+      "name": "Пятница",
+      "lessons": [
+        { "num": 1, "start": "08:30", "end": "09:10", "subject": "Физическая культура", "room": "220", "extra": false },
+        { "num": 2, "start": "09:20", "end": "10:00", "subject": "Геометрия", "room": "401", "extra": false },
+        { "num": 3, "start": "10:10", "end": "10:50", "subject": "История", "room": "419", "extra": false },
+        { "num": 4, "start": "11:10", "end": "11:50", "subject": "География", "room": "421", "extra": false },
+        { "num": 5, "start": "12:00", "end": "12:40", "subject": "Информатика", "room": "313", "extra": false },
+        { "num": 6, "start": "12:50", "end": "13:30", "subject": "Алгебра", "room": "401", "extra": false },
+        { "num": 7, "start": "13:50", "end": "14:30", "subject": "Основы теории делимости целых чисел", "room": "401", "extra": false }
+      ]
+    }
+  ]
+}
