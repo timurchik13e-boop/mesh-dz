@@ -26,7 +26,8 @@ const STORAGE_XP_UNLOCKED_KEY = 'mesh_xp_unlocked_v1';
 
 const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
-  { id: 'light',   name: 'Frost',         swatch: 'linear-gradient(135deg, #ffffff, #cbd5e1)', meta: '#eef2f9' },
+  { id: 'light',   name: 'Frost',         swatch: 'linear-gradient(135deg, #ffffff, #cbd5e1)', meta: '#dce5f2' },
+  { id: 'newyear', name: 'Новый год 🎄',  swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
   { id: 'sunset',  name: 'Sunset',        swatch: 'linear-gradient(135deg, #ff9f0a, #9a3412)', meta: '#140b07' },
@@ -65,11 +66,41 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
 }
 
+function syncSnow(active) {
+  const layer = document.getElementById('snow-layer');
+  if (!layer) return;
+  if (!active) {
+    layer.innerHTML = '';
+    return;
+  }
+  if (layer.childElementCount > 0) return;
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 24; i++) {
+    const flake = document.createElement('span');
+    flake.className = 'snowflake';
+    const size = (3 + (i % 4) * 1.4).toFixed(1);
+    const left = ((i * 4.2 + (i % 3) * 2.1) % 98).toFixed(1);
+    const dur = (7 + (i % 6) * 1.8).toFixed(1);
+    const delay = (-((i * 1.3) % 10)).toFixed(1);
+    const drift = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 8)) + 'px';
+    flake.style.width = `${size}px`;
+    flake.style.height = `${size}px`;
+    flake.style.left = `${left}%`;
+    flake.style.animationDuration = `${dur}s`;
+    flake.style.animationDelay = `${delay}s`;
+    flake.style.setProperty('--drift', drift);
+    frag.appendChild(flake);
+  }
+  layer.appendChild(frag);
+}
+
 function applyTheme(themeId) {
   const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', theme.id);
   document.body.setAttribute('data-theme', theme.id);
   localStorage.setItem(STORAGE_THEME_KEY, theme.id);
+  syncSnow(theme.id === 'newyear');
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme.meta);
