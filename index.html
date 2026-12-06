@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=34" />
+  <link rel="stylesheet" href="./styles.css?v=35" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
@@ -209,7 +209,57 @@
     </div>
   </div>
 
+  <!-- Modal: Secret Owner Admin Panel -->
+  <div class="modal-backdrop" id="admin-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="admin-title">Админ-панель · @tizuuk</h2>
+        <button class="modal-close" id="close-admin" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="studio-body">
+        <div class="admin-block">
+          <div class="field-label">Твои Тбаксы (сейчас: <b id="admin-cur-bal">₮ 0</b>)</div>
+          <div class="admin-btn-grid">
+            <button type="button" class="studio-btn" data-admin-add="100">+100 ₮</button>
+            <button type="button" class="studio-btn" data-admin-add="1000">+1 000 ₮</button>
+            <button type="button" class="studio-btn" data-admin-add="10000">+10 000 ₮</button>
+            <button type="button" class="studio-btn studio-btn-danger" id="admin-zero-bal">Сброс</button>
+          </div>
+          <div class="studio-import-row" style="margin-top:6px">
+            <input type="number" id="admin-set-bal-input" class="field-input" placeholder="Точный баланс (напр. 50000)" />
+            <button type="button" class="studio-import-btn" id="admin-set-bal-btn">Задать</button>
+          </div>
+        </div>
+
+        <div class="admin-block">
+          <div class="field-label">Выдать Тбаксы другому игроку (в лидерборд)</div>
+          <div class="studio-import-row">
+            <input type="text" id="admin-target-nick" class="field-input" placeholder="Ник игрока" />
+            <input type="number" id="admin-target-bal" class="field-input" style="max-width:96px" placeholder="₮" value="1000" />
+            <button type="button" class="studio-import-btn" id="admin-give-player-btn">Выдать</button>
+          </div>
+        </div>
+
+        <div class="admin-block">
+          <div class="field-label">Объявление в чат от [ADMIN]</div>
+          <div class="studio-import-row">
+            <input type="text" id="admin-chat-msg" class="field-input" placeholder="Текст объявления в чат…" />
+            <button type="button" class="studio-import-btn" id="admin-chat-send">Отпр.</button>
+          </div>
+        </div>
+
+        <div class="admin-block">
+          <div class="field-label">Быстрые инструменты</div>
+          <div class="admin-btn-grid" style="grid-template-columns:1fr 1fr">
+            <button type="button" class="studio-btn" id="admin-unlock-all">Открыть все секреты</button>
+            <button type="button" class="studio-btn" id="admin-open-stats">Статистика заходов</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=47"></script>
+  <script defer src="./app.js?v=48"></script>
 </body>
 </html>
