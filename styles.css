@@ -3072,3 +3072,158 @@ body[data-theme="casino"] .mode-btn.active {
 .casino-score b.lose-num {
   color: #f87171;
 }
+
+/* ===== Chat Message Reactions ===== */
+.chat-reactions-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+  padding: 0 2px;
+}
+
+.chat-msg.is-mine .chat-reactions-bar {
+  justify-content: flex-end;
+}
+
+.chat-react-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-inner);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background 0.14s ease, border-color 0.14s ease;
+}
+
+.chat-react-pill:active {
+  transform: scale(0.90);
+}
+
+.chat-react-pill.is-reacted {
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.22);
+  color: var(--text);
+}
+
+.chat-react-add {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px dashed var(--glass-border);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-react-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.chat-react-choice {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s var(--spring), background 0.14s ease;
+}
+
+.chat-react-choice:hover {
+  background: var(--pill-track);
+  transform: scale(1.18);
+}
+
+/* ===== Secret Theme: Backrooms // EYE (Crimson ASCII Tracking Eye) ===== */
+body[data-theme="backrooms"] {
+  --bg: #050203;
+  --text: #f5ecec;
+  --text-secondary: rgba(232, 200, 200, 0.72);
+  --text-tertiary: rgba(210, 160, 160, 0.46);
+
+  --glass-bg: rgba(12, 6, 7, 0.66);
+  --glass-bg-strong: rgba(14, 7, 8, 0.82);
+  --glass-inner: rgba(220, 38, 38, 0.08);
+  --glass-border: rgba(220, 38, 38, 0.28);
+  --glass-highlight: rgba(248, 113, 113, 0.22);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+
+  --pill-track: rgba(220, 38, 38, 0.14);
+  --pill-active-bg: #dc2626;
+  --pill-active-text: #ffffff;
+
+  --accent: #dc2626;
+  --green: #ef4444;
+  --amber: #eab308;
+}
+
+body[data-theme="backrooms"] .ambient {
+  background: radial-gradient(circle at 50% 45%, #120406 0%, #050203 75%);
+}
+
+body[data-theme="backrooms"] .orb {
+  display: none;
+}
+
+.backrooms-eye-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+body[data-theme="backrooms"] .backrooms-eye-canvas {
+  display: block;
+}
+
+body[data-theme="backrooms"] .crt-scanlines {
+  display: block;
+  opacity: 0.35;
+}
+
+body[data-theme="backrooms"] .title,
+body[data-theme="backrooms"] .day-heading,
+body[data-theme="backrooms"] .subject-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: -0.02em;
+}
+
+body[data-theme="backrooms"] .card,
+body[data-theme="backrooms"] .lesson-row,
+body[data-theme="backrooms"] .header-glass {
+  border-color: rgba(220, 38, 38, 0.30);
+  box-shadow: inset 0 1px 0 rgba(248, 113, 113, 0.16), 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+body[data-theme="backrooms"] .mode-slider {
+  background: linear-gradient(135deg, #dc2626, #7f1d1d);
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.48);
+}
