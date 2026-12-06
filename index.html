@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=29" />
+  <link rel="stylesheet" href="./styles.css?v=30" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
@@ -31,6 +31,7 @@
     <div class="space-bg"></div>
     <div class="stars-layer" id="stars-layer"></div>
     <div class="casino-layer" id="casino-layer"></div>
+    <canvas class="backrooms-eye-canvas" id="backrooms-eye-canvas"></canvas>
     <div class="matrix-layer" id="matrix-layer"></div>
     <div class="crt-scanlines"></div>
     <div class="custom-bg" id="custom-bg"></div>
@@ -49,7 +50,7 @@
           </div>
           <div class="header-actions">
             <button class="updates-pill-btn" id="updates-btn" title="Список обновлений" aria-label="Список обновлений">
-              <span>v2.5</span><span class="updates-dot" id="updates-dot" hidden></span>
+              <span>v2.6</span><span class="updates-dot" id="updates-dot" hidden></span>
             </button>
             <div class="theme-picker-wrap">
               <button class="theme-pill-btn" id="theme-toggle" title="Выбрать тему" aria-label="Выбрать тему" aria-expanded="false">
@@ -206,6 +207,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=31"></script>
+  <script defer src="./app.js?v=32"></script>
 </body>
 </html>
