@@ -1061,6 +1061,8 @@ body[data-theme="xp"] .xp-hills {
   width: 100%;
   height: 100%;
   background: #5ca2f5 url('./assets/dreamcore.jpg') center bottom / cover no-repeat;
+  filter: blur(4px);
+  transform: scale(1.04);
 }
 
 body[data-theme="xp"] .header-glass {
