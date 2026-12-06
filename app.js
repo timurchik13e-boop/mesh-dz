@@ -242,68 +242,93 @@ function applyCustomThemeObject(ct) {
   if (labelEl) labelEl.textContent = ct.name || 'Своя тема';
 }
 
-function makeCompactShareImage(dataUrl) {
-  return new Promise((resolve) => {
-    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-      resolve('');
-      return;
-    }
-    const img = new Image();
-    img.onload = () => {
-      // Try progressively smaller sizes so the full MESH-... code always fits in 1 Telegram message (< 3850 chars)
-      const attempts = [
-        { max: 180, q: 0.54 },
-        { max: 150, q: 0.46 },
-        { max: 120, q: 0.40 },
-        { max: 96,  q: 0.34 }
-      ];
-      let best = '';
-      for (const a of attempts) {
-        let w = img.width;
-        let h = img.height;
-        const k = Math.min(1, a.max / Math.max(w, h));
-        w = Math.max(1, Math.round(w * k));
-        h = Math.max(1, Math.round(h * k));
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const out = canvas.toDataURL('image/jpeg', a.q);
-        const rawB64 = out.split(',')[1] || '';
-        best = rawB64;
-        if (rawB64.length <= 2550) break; // stays comfortably under 3850 chars after outer base64
-      }
-      resolve(best);
-    };
-    img.onerror = () => resolve('');
-    img.src = dataUrl;
-  });
-}
+const SUPABASE_REST_URL = 'https://dvvzrjrxuhwfnfguxaax.supabase.co/rest/v1';
+const SUPABASE_API_KEY = 'sb_publishable_4EhqP62sw8a9mNx-3n1OPg_mOiQksZu';
 
-async function encodeThemeCode(ct) {
-  const payload = {
-    n: ct.name || 'Своя тема',
-    bg: ct.bg,
-    ac: ct.accent,
-    cd: ct.card,
-    tm: ct.textMode,
-    bl: ct.blur,
-    dm: ct.dim,
-    al: ct.alpha,
-    rd: ct.radius,
-    u: ct.bgUrl || ''
-  };
-  if (ct.bgData && !ct.bgUrl) {
-    const compactB64 = await makeCompactShareImage(ct.bgData);
-    if (compactB64) payload.d = compactB64;
+function randomShortCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) {
+    s += alphabet[Math.floor(Math.random() * alphabet.length)];
   }
-  const json = JSON.stringify(payload);
-  const b64 = btoa(unescape(encodeURIComponent(json)));
-  return 'MESH-' + b64;
+  return 'MESH-' + s;
 }
 
-function decodeThemeCode(raw) {
+async function uploadThemeToCloud(ct) {
+  if (ct.shareCode && /^MESH-[A-Z0-9]{6}$/.test(ct.shareCode)) {
+    return ct.shareCode;
+  }
+  const code = randomShortCode();
+  const payload = {
+    code,
+    data: {
+      name: ct.name || 'Своя тема',
+      bg: ct.bg,
+      accent: ct.accent,
+      card: ct.card,
+      textMode: ct.textMode,
+      blur: ct.blur,
+      dim: ct.dim,
+      alpha: ct.alpha,
+      radius: ct.radius,
+      bgUrl: ct.bgUrl || '',
+      bgData: ct.bgData || ''
+    }
+  };
+  const res = await fetch(`${SUPABASE_REST_URL}/shared_themes`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_API_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    throw new Error('Supabase insert failed: ' + res.status);
+  }
+  // Cache short code locally so repeated shares don't duplicate
+  const list = getCustomThemes();
+  const idx = list.findIndex((c) => c.id === ct.id);
+  if (idx !== -1) {
+    list[idx].shareCode = code;
+    saveCustomThemes(list);
+  }
+  return code;
+}
+
+async function fetchThemeFromCloud(code) {
+  const cleanCode = code.trim().toUpperCase();
+  const res = await fetch(
+    `${SUPABASE_REST_URL}/shared_themes?code=eq.${encodeURIComponent(cleanCode)}&select=data`,
+    {
+      headers: {
+        'apikey': SUPABASE_API_KEY
+      }
+    }
+  );
+  if (!res.ok) throw new Error('Supabase fetch failed: ' + res.status);
+  const rows = await res.json();
+  if (!rows || !rows.length || !rows[0].data) throw new Error('Not found');
+  const p = rows[0].data;
+  return {
+    id: 'custom_' + Date.now(),
+    shareCode: cleanCode,
+    name: String(p.name || 'Тема друга').slice(0, 24),
+    bg: p.bg || '#0b1020',
+    accent: p.accent || '#3b82f6',
+    card: p.card || '#141b2d',
+    textMode: p.textMode === 'dark' ? 'dark' : 'light',
+    blur: Number(p.blur ?? 4),
+    dim: Number(p.dim ?? 35),
+    alpha: Number(p.alpha ?? 78),
+    radius: Number(p.radius ?? 24),
+    bgUrl: p.bgUrl || '',
+    bgData: p.bgData || ''
+  };
+}
+
+function decodeLegacyThemeCode(raw) {
   const clean = (raw || '').replace(/\s+/g, '');
   if (!clean.startsWith('MESH-')) throw new Error('bad prefix');
   const b64 = clean.slice(5);
@@ -427,14 +452,18 @@ function renderThemeMenu() {
       haptic('light');
       const ct = getCustomThemes().find((c) => c.id === btn.dataset.shareId);
       if (!ct) return;
-      const code = await encodeThemeCode(ct);
+      showToast('Загружаю тему в облако…');
       try {
-        await navigator.clipboard.writeText(code);
-        showToast(ct.bgData || ct.bgUrl
-          ? 'Код с картинкой скопирован — отправь другу!'
-          : 'Код темы скопирован — отправь другу!');
-      } catch {
-        prompt('Скопируй код темы:', code);
+        const code = await uploadThemeToCloud(ct);
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast(`Код ${code} скопирован!`);
+        } catch {
+          prompt('Короткий код темы (отправь другу):', code);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Ошибка облака — проверь интернет');
       }
     });
   });
@@ -597,18 +626,31 @@ function setupThemeModals() {
   document.getElementById('close-import').addEventListener('click', () => { importModal.hidden = true; });
   importModal.addEventListener('click', (e) => { if (e.target === importModal) importModal.hidden = true; });
 
-  document.getElementById('apply-import-code').addEventListener('click', () => {
-    const raw = document.getElementById('import-code-input').value;
+  document.getElementById('apply-import-code').addEventListener('click', async () => {
+    const raw = (document.getElementById('import-code-input').value || '').trim();
+    if (!raw) return;
+    const importBtn = document.getElementById('apply-import-code');
+    importBtn.disabled = true;
+    importBtn.textContent = 'Загружаю…';
     try {
-      const ct = decodeThemeCode(raw);
+      let ct;
+      if (/^MESH-[A-Z0-9]{6}$/i.test(raw)) {
+        ct = await fetchThemeFromCloud(raw);
+      } else {
+        ct = decodeLegacyThemeCode(raw);
+      }
       const list = getCustomThemes();
       list.push(ct);
       saveCustomThemes(list);
       importModal.hidden = true;
       applyTheme(ct.id);
       showToast(`Тема «${ct.name}» добавлена!`);
-    } catch {
-      showToast('Неверный код темы');
+    } catch (err) {
+      console.error(err);
+      showToast('Код не найден или неверный');
+    } finally {
+      importBtn.disabled = false;
+      importBtn.textContent = 'Добавить и включить';
     }
   });
 }
