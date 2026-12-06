@@ -85,6 +85,7 @@ const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
   { id: 'space',   name: 'Космос',        swatch: 'linear-gradient(135deg, #a855f7, #06b6d4)', meta: '#050412' },
   { id: 'newyear', name: 'Новый год',     swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
+  { id: 'casino',  name: 'Казино',        swatch: 'linear-gradient(135deg, #f5c542, #065f46)', meta: '#05160e' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
   { id: 'cloud',   name: 'Cloud',         swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
@@ -271,12 +272,21 @@ function clearCustomThemeVars() {
   if (bgEl) bgEl.style.backgroundImage = '';
 }
 
+function syncCasinoTab(active) {
+  const btn = document.querySelector('.mode-btn-casino');
+  if (btn) btn.hidden = !active;
+  if (!active && activeMode === 'casino') {
+    switchMode('homework', false);
+  }
+}
+
 function applyCustomThemeObject(ct) {
   document.documentElement.setAttribute('data-theme', 'custom');
   document.body.setAttribute('data-theme', 'custom');
   syncSnow(false);
   syncStars(false);
   syncMatrix(false);
+  syncCasinoTab(false);
 
   const isLightText = ct.textMode !== 'dark';
   const cardRgb = hexToRgb(ct.card || '#141b2d');
@@ -460,6 +470,7 @@ function applyTheme(themeId) {
   syncSnow(theme.id === 'newyear');
   syncStars(theme.id === 'space');
   syncMatrix(theme.id === 'hacker');
+  syncCasinoTab(theme.id === 'casino');
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme.meta);
@@ -1740,6 +1751,113 @@ function renderChatTab() {
   }, 3500);
 }
 
+let casinoFlipping = false;
+
+function getCasinoScore() {
+  try {
+    return JSON.parse(localStorage.getItem('mesh_casino_score_v1') || '{"w":0,"l":0}');
+  } catch {
+    return { w: 0, l: 0 };
+  }
+}
+
+function renderCasinoTab() {
+  const content = document.getElementById('content');
+  if (!content) return;
+  const score = getCasinoScore();
+  casinoFlipping = false;
+
+  content.innerHTML = `
+    <div class="casino-panel">
+      <div class="casino-table-card">
+        <div class="casino-subtitle">Проверка удачи · 50 / 50</div>
+
+        <div class="coin-stage" id="coin-stage" title="Нажми, чтобы подбросить">
+          <div class="coin-jump-wrap" id="coin-jump-wrap">
+            <div class="coin-3d landed-win" id="coin-3d">
+              <div class="coin-face coin-face-win">
+                <span class="coin-symbol">777</span>
+                <span class="coin-caption">Везёт</span>
+              </div>
+              <div class="coin-face coin-face-lose">
+                <span class="coin-symbol">✕</span>
+                <span class="coin-caption">Мимо</span>
+              </div>
+            </div>
+          </div>
+          <div class="coin-shadow" id="coin-shadow"></div>
+        </div>
+
+        <div class="casino-result" id="casino-result">Подбрось монетку и проверь удачу</div>
+
+        <button type="button" class="casino-toss-btn" id="casino-toss-btn">Подбросить монетку</button>
+
+        <div class="casino-score" id="casino-score">
+          Везёт: <b class="win-num">${score.w}</b> · Не везёт: <b class="lose-num">${score.l}</b>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const stage = document.getElementById('coin-stage');
+  const jumpWrap = document.getElementById('coin-jump-wrap');
+  const coin3d = document.getElementById('coin-3d');
+  const shadow = document.getElementById('coin-shadow');
+  const resultEl = document.getElementById('casino-result');
+  const tossBtn = document.getElementById('casino-toss-btn');
+  const scoreEl = document.getElementById('casino-score');
+
+  const flipCoin = () => {
+    if (casinoFlipping) return;
+    casinoFlipping = true;
+    tossBtn.disabled = true;
+    haptic('light');
+
+    const isWin = Math.random() < 0.5;
+
+    // Reset animations cleanly
+    jumpWrap.classList.remove('is-tossing');
+    shadow.classList.remove('is-tossing');
+    coin3d.classList.remove('spin-win', 'spin-lose', 'landed-win', 'landed-lose');
+    resultEl.classList.remove('is-win', 'is-lose');
+    resultEl.textContent = 'Монетка в воздухе…';
+
+    void coin3d.offsetWidth; // trigger reflow
+
+    jumpWrap.classList.add('is-tossing');
+    shadow.classList.add('is-tossing');
+    coin3d.classList.add(isWin ? 'spin-win' : 'spin-lose');
+
+    setTimeout(() => {
+      jumpWrap.classList.remove('is-tossing');
+      shadow.classList.remove('is-tossing');
+      coin3d.classList.remove('spin-win', 'spin-lose');
+      coin3d.classList.add(isWin ? 'landed-win' : 'landed-lose');
+
+      const sc = getCasinoScore();
+      if (isWin) {
+        sc.w += 1;
+        resultEl.textContent = 'Вам сегодня везёт!';
+        resultEl.classList.add('is-win');
+        haptic('medium');
+      } else {
+        sc.l += 1;
+        resultEl.textContent = 'Сегодня не ваш день';
+        resultEl.classList.add('is-lose');
+        haptic('heavy');
+      }
+      localStorage.setItem('mesh_casino_score_v1', JSON.stringify(sc));
+      scoreEl.innerHTML = `Везёт: <b class="win-num">${sc.w}</b> · Не везёт: <b class="lose-num">${sc.l}</b>`;
+
+      casinoFlipping = false;
+      tossBtn.disabled = false;
+    }, 1360);
+  };
+
+  tossBtn.addEventListener('click', flipCoin);
+  stage.addEventListener('click', flipCoin);
+}
+
 function switchMode(mode, animate = true) {
   const prevMode = activeMode;
   activeMode = mode;
@@ -1754,9 +1872,11 @@ function switchMode(mode, animate = true) {
   });
 
   const dayTabsEl = document.getElementById('day-tabs');
-  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio' || mode === 'chat');
+  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio' || mode === 'chat' || mode === 'casino');
 
-  if (mode === 'studio') {
+  if (mode === 'casino') {
+    renderCasinoTab();
+  } else if (mode === 'studio') {
     renderStudioTab();
   } else if (mode === 'chat') {
     renderChatTab();
@@ -1773,7 +1893,7 @@ function switchMode(mode, animate = true) {
   }
 
   if (animate && prevMode !== mode) {
-    const order = ['homework', 'schedule', 'chat', 'studio'];
+    const order = ['homework', 'schedule', 'chat', 'studio', 'casino'];
     const dir = order.indexOf(mode) >= order.indexOf(prevMode) ? 'slide-from-right' : 'slide-from-left';
     animateContent(dir);
   }
