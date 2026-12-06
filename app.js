@@ -23,6 +23,7 @@ function haptic(type = 'light') {
 const STORAGE_CDZ_KEY = 'mesh_cdz_done_v1';
 const STORAGE_THEME_KEY = 'mesh_theme_v2';
 const STORAGE_XP_UNLOCKED_KEY = 'mesh_xp_unlocked_v1';
+const STORAGE_HACKER_UNLOCKED_KEY = 'mesh_hacker_unlocked_v1';
 
 const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
@@ -31,7 +32,8 @@ const THEMES = [
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
   { id: 'sunset',  name: 'Sunset',        swatch: 'linear-gradient(135deg, #ff9f0a, #9a3412)', meta: '#140b07' },
-  { id: 'xp',      name: 'Windows XP',    swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: true }
+  { id: 'xp',      name: 'Windows XP',    swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: 'xp' },
+  { id: 'hacker',  name: 'Hacker // 0xFF', swatch: 'linear-gradient(135deg, #00ff41, #020804)', meta: '#020804', secret: 'hacker' }
 ];
 
 let homeworkData = null;
@@ -42,6 +44,17 @@ let activeWeekday = null;
 
 function isXpUnlocked() {
   return localStorage.getItem(STORAGE_XP_UNLOCKED_KEY) === '1';
+}
+
+function isHackerUnlocked() {
+  return localStorage.getItem(STORAGE_HACKER_UNLOCKED_KEY) === '1';
+}
+
+function isThemeUnlocked(theme) {
+  if (!theme.secret) return true;
+  if (theme.secret === 'xp') return isXpUnlocked();
+  if (theme.secret === 'hacker') return isHackerUnlocked();
+  return false;
 }
 
 function getDoneMap() {
@@ -107,12 +120,41 @@ function syncSnow(active) {
   layer.appendChild(frag);
 }
 
+function syncMatrix(active) {
+  const layer = document.getElementById('matrix-layer');
+  if (!layer) return;
+  if (!active) {
+    layer.innerHTML = '';
+    return;
+  }
+  if (layer.childElementCount > 0) return;
+
+  const chars = '01010110ｱｶｻﾀﾅﾊﾏﾔﾗﾜ0xFF><#_';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 28; i++) {
+    const col = document.createElement('div');
+    col.className = 'matrix-col';
+    let str = '';
+    const len = 8 + (i % 6) * 2;
+    for (let j = 0; j < len; j++) {
+      str += chars[(i * 7 + j * 5) % chars.length] + '\n';
+    }
+    col.textContent = str;
+    col.style.left = `${((i * 3.6 + 1) % 98).toFixed(1)}%`;
+    col.style.animationDuration = `${(5.5 + (i % 7) * 1.4).toFixed(1)}s`;
+    col.style.animationDelay = `${(-((i * 1.1) % 10)).toFixed(1)}s`;
+    frag.appendChild(col);
+  }
+  layer.appendChild(frag);
+}
+
 function applyTheme(themeId) {
   const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', theme.id);
   document.body.setAttribute('data-theme', theme.id);
   localStorage.setItem(STORAGE_THEME_KEY, theme.id);
   syncSnow(theme.id === 'newyear');
+  syncMatrix(theme.id === 'hacker');
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme.meta);
@@ -121,8 +163,16 @@ function applyTheme(themeId) {
   if (labelEl) labelEl.textContent = theme.name;
 
   const secretHintEl = document.getElementById('secret-hint-text');
-  if (secretHintEl && isXpUnlocked()) {
-    secretHintEl.textContent = 'секретная тема Windows XP открыта';
+  if (secretHintEl) {
+    if (isXpUnlocked() && isHackerUnlocked()) {
+      secretHintEl.textContent = 'все секретные темы открыты';
+    } else if (isXpUnlocked()) {
+      secretHintEl.textContent = 'кто ищет root-доступ — стучит в @tizuuk…';
+    } else if (isHackerUnlocked()) {
+      secretHintEl.textContent = 'заголовок «Дневник» всё ещё хранит секрет…';
+    } else {
+      secretHintEl.textContent = 'говорят, «Дневник» и @tizuuk хранят секреты…';
+    }
   }
 
   renderThemeMenu();
@@ -133,9 +183,10 @@ function renderThemeMenu() {
   if (!menu) return;
   const current = document.body.getAttribute('data-theme') || 'dark';
   const xpUnlocked = isXpUnlocked();
+  const hackerUnlocked = isHackerUnlocked();
 
   const itemsHtml = THEMES
-    .filter((t) => !t.secret || xpUnlocked)
+    .filter((t) => isThemeUnlocked(t))
     .map((t) => `
       <button class="theme-option ${t.id === current ? 'active' : ''}" data-theme-id="${t.id}">
         <span>${t.name}</span>
@@ -144,9 +195,12 @@ function renderThemeMenu() {
     `)
     .join('');
 
-  const hintHtml = xpUnlocked
-    ? ''
-    : '<div class="theme-secret-hint">🔒 ??? · нажми ×5 на «Дневник»</div>';
+  const hints = [];
+  if (!xpUnlocked) hints.push('🔒 ??? · нажми ×5 на «Дневник»');
+  if (!hackerUnlocked) hints.push('🔒 0x?? · взломай @tizuuk внизу (×7)');
+  const hintHtml = hints.length
+    ? `<div class="theme-secret-hint">${hints.join('<br/>')}</div>`
+    : '';
 
   menu.innerHTML = itemsHtml + hintHtml;
 
@@ -157,6 +211,49 @@ function renderThemeMenu() {
       menu.hidden = true;
       document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
     });
+  });
+}
+
+function unlockHackerTheme() {
+  localStorage.setItem(STORAGE_HACKER_UNLOCKED_KEY, '1');
+  haptic('medium');
+  applyTheme('hacker');
+  showToast('> ACCESS GRANTED // Hacker разблокирована!');
+}
+
+function setupSecretHackerTrigger() {
+  const triggerEl = document.getElementById('hacker-trigger');
+  if (triggerEl) {
+    let taps = 0;
+    let resetTimer = null;
+    triggerEl.addEventListener('click', () => {
+      taps += 1;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { taps = 0; }, 2000);
+
+      if (taps === 4 && !isHackerUnlocked()) {
+        haptic('light');
+        showToast('> access_attempt: 4/7…');
+      } else if (taps === 6 && !isHackerUnlocked()) {
+        haptic('light');
+        showToast('> bypassing firewall… (6/7)');
+      } else if (taps >= 7) {
+        taps = 0;
+        unlockHackerTheme();
+      }
+    });
+  }
+
+  // Bonus desktop easter egg: type "hack" anywhere on the page
+  let keyBuf = '';
+  document.addEventListener('keydown', (e) => {
+    if (e.key && e.key.length === 1) {
+      keyBuf = (keyBuf + e.key.toLowerCase()).slice(-4);
+      if (keyBuf === 'hack') {
+        keyBuf = '';
+        unlockHackerTheme();
+      }
+    }
   });
 }
 
@@ -627,6 +724,7 @@ async function init() {
   const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || (tg && tg.colorScheme === 'light' ? 'light' : 'dark');
   applyTheme(savedTheme);
   setupSecretXpTrigger();
+  setupSecretHackerTrigger();
   setupSwipeNavigation();
   window.addEventListener('resize', () => moveDaySlider(true));
 
