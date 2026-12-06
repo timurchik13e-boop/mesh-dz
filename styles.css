@@ -3842,3 +3842,20 @@ body[data-theme="casino"] .card:hover {
   color: #fde047;
   white-space: nowrap;
 }
+
+/* ===== Secret Admin Panel ===== */
+.admin-block {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
