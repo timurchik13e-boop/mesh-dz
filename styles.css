@@ -531,7 +531,7 @@ body[data-theme="light"] ::-webkit-scrollbar-thumb {
 .mode-btn {
   position: relative;
   z-index: 1;
-  padding: 7px 4px;
+  padding: 7px 6px;
   border-radius: 999px;
   border: none;
   background: transparent;
@@ -539,9 +539,18 @@ body[data-theme="light"] ::-webkit-scrollbar-thumb {
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.25s ease, transform 0.18s var(--spring);
+}
+
+@media (max-width: 430px) {
+  .mode-btn {
+    font-size: 0.70rem;
+    padding: 7px 4px;
+    letter-spacing: -0.02em;
+  }
 }
 
 .mode-btn:active {
@@ -2323,28 +2332,33 @@ body[data-theme="space"] .mode-slider {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  gap: 5px;
   height: 34px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
   background: var(--pill-track);
-  color: var(--text);
-  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   cursor: pointer;
   box-shadow: inset 0 1px 0 var(--glass-highlight);
-  transition: transform 0.2s var(--spring), background 0.2s ease;
+  transition: transform 0.2s var(--spring), background 0.2s ease, color 0.2s ease;
+}
+
+.updates-pill-btn:hover {
+  color: var(--text);
 }
 
 .updates-pill-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.94);
 }
 
 .updates-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
