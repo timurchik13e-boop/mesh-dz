@@ -1,0 +1,34 @@
+name: Next Lesson Telegram Notifier
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: "Send test notification (1 = yes, 0 = normal)"
+        default: "1"
+  schedule:
+    # Moscow Time (UTC+3) -> UTC (Mon-Fri)
+    - cron: "20 5 * * 1-5"   # 08:20 MSK (10 min before 1st lesson)
+    - cron: "10 6 * * 1-5"   # 09:10 MSK (end of 1st)
+    - cron: "0 7 * * 1-5"    # 10:00 MSK (end of 2nd)
+    - cron: "50 7 * * 1-5"   # 10:50 MSK (end of 3rd)
+    - cron: "50 8 * * 1-5"   # 11:50 MSK (end of 4th)
+    - cron: "40 9 * * 1-5"   # 12:40 MSK (end of 5th)
+    - cron: "30 10 * * 1-5"  # 13:30 MSK (end of 6th)
+    - cron: "30 11 * * 1-5"  # 14:30 MSK (end of 7th Mon/Tue/Fri)
+    - cron: "40 11 * * 4"    # 14:40 MSK (end of 7th Thu)
+    - cron: "30 12 * * 1-3"  # 15:30 MSK (end of 8th Mon/Tue/Wed)
+    - cron: "40 13 * * 4"    # 16:40 MSK (end of 8th Thu)
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send next lesson notification
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          SITE_URL: "https://timurchik13e-boop.github.io/mesh-dz"
+          TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.test_mode || '1') || '0' }}
+        run: python3 scripts/cloud_notify.py
