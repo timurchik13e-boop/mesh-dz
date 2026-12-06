@@ -695,32 +695,159 @@
       c.fill();
     }
 
-    // Pure silky minimalist 3D shaded sphere (no messy textures!)
-    const hlX = sx + ndx * r * 0.46;
-    const hlY = sy + ndy * r * 0.46;
-    const sphereGrad = c.createRadialGradient(hlX, hlY, r * 0.06, sx - ndx * r * 0.16, sy - ndy * r * 0.16, r * 1.28);
-    if (ndz < -0.45) {
-      // Backlit eclipse phase when orbiting behind planet!
-      sphereGrad.addColorStop(0, body.midCol);
-      sphereGrad.addColorStop(0.55, body.darkCol);
-      sphereGrad.addColorStop(1, '#04060e');
-    } else {
-      sphereGrad.addColorStop(0, body.litCol);
-      sphereGrad.addColorStop(0.45, body.midCol);
-      sphereGrad.addColorStop(0.86, body.darkCol);
-      sphereGrad.addColorStop(1, '#03050c');
-    }
-
-    c.beginPath();
-    c.arc(sx, sy, r, 0, Math.PI * 2);
-    c.fillStyle = sphereGrad;
-    c.fill();
-
-    // Subtle sunlit atmospheric Fresnel crescent along the lit limb
+    // Pure silky minimalist 3D sphere + clean distinctive vector planetary features!
     c.save();
     c.beginPath();
     c.arc(sx, sy, r, 0, Math.PI * 2);
     c.clip();
+
+    // Base clean sphere color
+    c.fillStyle = body.midCol;
+    c.fillRect(sx - r, sy - r, r * 2, r * 2);
+
+    const spin = t * (body.speed > 0 ? Math.max(0.35, body.speed * 1.6) : 0.2) + cam.yaw;
+    const pitchTiltY = Math.sin(cam.pitch) * 0.42;
+
+    // Minimalist distinctive landmarks per planet (clean smooth shapes, zero pixel noise!)
+    if (body.id === 'mercury') {
+      const craters = [
+        { ph: 0.4, lat: -0.25, sz: 0.22 },
+        { ph: 1.9, lat: 0.28, sz: 0.16 },
+        { ph: 3.4, lat: -0.05, sz: 0.26 },
+        { ph: 5.0, lat: 0.18, sz: 0.14 }
+      ];
+      for (const cr of craters) {
+        const a = spin + cr.ph;
+        const vis = Math.cos(a);
+        if (vis > -0.15) {
+          const cxp = sx + Math.sin(a) * r * 0.82;
+          const cyp = sy + (cr.lat - pitchTiltY * 0.5) * r;
+          c.beginPath();
+          c.ellipse(cxp, cyp, r * cr.sz * Math.max(0.25, vis), r * cr.sz * 0.9, 0, 0, Math.PI * 2);
+          c.fillStyle = 'rgba(68, 64, 60, 0.34)';
+          c.fill();
+        }
+      }
+    } else if (body.id === 'venus') {
+      for (let i = -2; i <= 2; i++) {
+        const yy = sy + (i * 0.34 - pitchTiltY * 0.3) * r;
+        const shift = Math.sin(spin + i * 1.1) * r * 0.25;
+        c.beginPath();
+        c.ellipse(sx + shift, yy, r * 1.35, r * 0.14, 0.08, 0, Math.PI * 2);
+        c.fillStyle = i % 2 === 0 ? 'rgba(254, 243, 199, 0.34)' : 'rgba(180, 118, 48, 0.26)';
+        c.fill();
+      }
+    } else if (body.id === 'earth') {
+      // Clean stylized emerald continents wrapping around the 3D globe!
+      const lands = [
+        { ph: 0.3,  lat: -0.18, rx: 0.38, ry: 0.24, rot: 0.2 },
+        { ph: 0.7,  lat:  0.22, rx: 0.22, ry: 0.26, rot: -0.15 },
+        { ph: 2.3,  lat: -0.22, rx: 0.44, ry: 0.22, rot: -0.1 },
+        { ph: 2.8,  lat:  0.14, rx: 0.26, ry: 0.28, rot: 0.1 },
+        { ph: 4.5,  lat:  0.02, rx: 0.34, ry: 0.22, rot: 0.25 }
+      ];
+      for (const ln of lands) {
+        const a = spin + ln.ph;
+        const vis = Math.cos(a);
+        if (vis > -0.25) {
+          const cxp = sx + Math.sin(a) * r * 0.84;
+          const cyp = sy + (ln.lat - pitchTiltY * 0.55) * r;
+          c.beginPath();
+          c.ellipse(cxp, cyp, r * ln.rx * Math.max(0.22, vis), r * ln.ry, ln.rot, 0, Math.PI * 2);
+          c.fillStyle = '#34d399';
+          c.fill();
+        }
+      }
+      // Crisp polar ice cap (shifts smoothly with 3D pitch!)
+      c.beginPath();
+      c.ellipse(sx, sy + (-0.90 - pitchTiltY * 0.45) * r, r * 0.52, r * 0.20, 0, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(248, 250, 252, 0.78)';
+      c.fill();
+      // 2 minimalist soft white cloud ribbons
+      for (let i = 0; i < 2; i++) {
+        const a = spin * 1.18 + i * 3.1;
+        if (Math.cos(a) > -0.2) {
+          c.beginPath();
+          c.ellipse(sx + Math.sin(a) * r * 0.65, sy + (i === 0 ? -0.34 : 0.30) * r, r * 0.46, r * 0.08, -0.06, 0, Math.PI * 2);
+          c.fillStyle = 'rgba(255, 255, 255, 0.38)';
+          c.fill();
+        }
+      }
+    } else if (body.id === 'mars') {
+      // Minimalist dark basalt plains + small white polar cap
+      const plains = [
+        { ph: 0.6, lat: 0.08, rx: 0.40, ry: 0.22 },
+        { ph: 2.7, lat: -0.18, rx: 0.34, ry: 0.18 },
+        { ph: 4.8, lat: 0.22, rx: 0.36, ry: 0.20 }
+      ];
+      for (const pl of plains) {
+        const a = spin + pl.ph;
+        const vis = Math.cos(a);
+        if (vis > -0.2) {
+          c.beginPath();
+          c.ellipse(sx + Math.sin(a) * r * 0.80, sy + (pl.lat - pitchTiltY * 0.45) * r, r * pl.rx * Math.max(0.24, vis), r * pl.ry, 0.15, 0, Math.PI * 2);
+          c.fillStyle = 'rgba(124, 45, 18, 0.42)';
+          c.fill();
+        }
+      }
+      c.beginPath();
+      c.ellipse(sx, sy + (-0.91 - pitchTiltY * 0.45) * r, r * 0.36, r * 0.14, 0, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(255, 247, 237, 0.72)';
+      c.fill();
+    } else if (body.id === 'jupiter') {
+      // Smooth clean minimalist gas-giant bands (NO red spot!)
+      const bands = [
+        { y: -0.64, h: 0.16, col: 'rgba(254, 240, 218, 0.55)' },
+        { y: -0.34, h: 0.18, col: 'rgba(154, 78, 32, 0.48)' },
+        { y: -0.02, h: 0.20, col: 'rgba(254, 243, 224, 0.65)' },
+        { y:  0.30, h: 0.17, col: 'rgba(146, 64, 14, 0.45)' },
+        { y:  0.60, h: 0.15, col: 'rgba(253, 230, 198, 0.48)' }
+      ];
+      for (const b of bands) {
+        c.fillStyle = b.col;
+        c.fillRect(sx - r, sy + (b.y - b.h / 2 - pitchTiltY * 0.25) * r, r * 2, b.h * r);
+      }
+    } else if (body.id === 'saturn') {
+      // Delicate minimalist golden-cream bands
+      const bands = [
+        { y: -0.46, h: 0.18, col: 'rgba(254, 243, 199, 0.45)' },
+        { y: -0.08, h: 0.22, col: 'rgba(180, 138, 62, 0.34)' },
+        { y:  0.32, h: 0.18, col: 'rgba(254, 249, 215, 0.40)' }
+      ];
+      for (const b of bands) {
+        c.fillStyle = b.col;
+        c.fillRect(sx - r, sy + (b.y - b.h / 2 - pitchTiltY * 0.22) * r, r * 2, b.h * r);
+      }
+    } else if (body.id === 'uranus') {
+      // Subtle icy cyan mist band
+      c.fillStyle = 'rgba(207, 250, 254, 0.30)';
+      c.fillRect(sx - r, sy - r * 0.22, r * 2, r * 0.44);
+    } else {
+      // Neptune: sleek azure storm bands
+      c.fillStyle = 'rgba(147, 197, 253, 0.32)';
+      c.fillRect(sx - r, sy - r * 0.36, r * 2, r * 0.16);
+      c.fillStyle = 'rgba(30, 58, 138, 0.48)';
+      c.fillRect(sx - r, sy + r * 0.08, r * 2, r * 0.22);
+    }
+
+    // Overlay true 3D directional solar light & terminator shadow across all minimalist features!
+    const hlX = sx + ndx * r * 0.46;
+    const hlY = sy + ndy * r * 0.46;
+    const lightOverlay = c.createRadialGradient(hlX, hlY, r * 0.06, sx - ndx * r * 0.22, sy - ndy * r * 0.22, r * 1.42);
+    if (ndz < -0.45) {
+      lightOverlay.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+      lightOverlay.addColorStop(0.45, 'rgba(4, 6, 18, 0.58)');
+      lightOverlay.addColorStop(1, 'rgba(2, 4, 14, 0.92)');
+    } else {
+      lightOverlay.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
+      lightOverlay.addColorStop(0.46, 'rgba(0, 0, 0, 0)');
+      lightOverlay.addColorStop(0.80, 'rgba(3, 6, 18, 0.62)');
+      lightOverlay.addColorStop(1, 'rgba(2, 4, 14, 0.88)');
+    }
+    c.fillStyle = lightOverlay;
+    c.fillRect(sx - r, sy - r, r * 2, r * 2);
+
+    // Subtle sunlit atmospheric Fresnel crescent along the lit limb
     const rimGrad = c.createRadialGradient(sx - ndx * r * 0.12, sy - ndy * r * 0.12, r * 0.78, sx, sy, r * 1.05);
     rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
     rimGrad.addColorStop(0.84, 'rgba(255, 255, 255, 0)');
