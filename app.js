@@ -67,6 +67,7 @@ function showToast(msg) {
 
 function applyTheme(themeId) {
   const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
+  document.documentElement.setAttribute('data-theme', theme.id);
   document.body.setAttribute('data-theme', theme.id);
   localStorage.setItem(STORAGE_THEME_KEY, theme.id);
 
