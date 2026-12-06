@@ -2901,17 +2901,16 @@ body[data-theme="casino"] .mode-btn.active {
 }
 
 .coin-jump-wrap.is-tossing {
-  animation: coinJumpArc 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: coinJumpArc 2.6s cubic-bezier(0.33, 0.0, 0.22, 1) both;
 }
 
 @keyframes coinJumpArc {
   0%   { transform: translateY(0) scale(1); }
-  18%  { transform: translateY(-102px) scale(1.18); }
-  36%  { transform: translateY(-134px) scale(1.25); }
-  54%  { transform: translateY(-138px) scale(1.27); }
-  72%  { transform: translateY(-116px) scale(1.20); }
-  88%  { transform: translateY(7px) scale(0.95); }
-  94%  { transform: translateY(-5px) scale(1.02); }
+  20%  { transform: translateY(-96px) scale(1.16); }
+  42%  { transform: translateY(-130px) scale(1.24); }
+  58%  { transform: translateY(-126px) scale(1.22); }
+  78%  { transform: translateY(-54px) scale(1.09); }
+  92%  { transform: translateY(2px) scale(0.985); }
   100% { transform: translateY(0) scale(1); }
 }
 
@@ -2920,16 +2919,16 @@ body[data-theme="casino"] .mode-btn.active {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.2s ease;
+  transition: transform 0.25s ease-out;
   will-change: transform;
 }
 
 .coin-3d.spin-win {
-  animation: coinSpinWin 2.6s linear forwards;
+  animation: coinSpinWin 2.6s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
 }
 
 .coin-3d.spin-lose {
-  animation: coinSpinLose 2.6s linear forwards;
+  animation: coinSpinLose 2.6s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
 }
 
 .coin-3d.landed-win {
@@ -2940,22 +2939,20 @@ body[data-theme="casino"] .mode-btn.active {
   transform: rotateX(180deg);
 }
 
-/* Dramatic slow-motion spin: fast launch -> slow cinematic float at apex -> crisp landing */
+/* Smooth slow-motion spin with gentle ease-out landing */
 @keyframes coinSpinWin {
   0%   { transform: rotateX(0deg) rotateZ(0deg); }
-  22%  { transform: rotateX(540deg) rotateZ(8deg); }
-  45%  { transform: rotateX(810deg) rotateZ(12deg); }
-  68%  { transform: rotateX(1020deg) rotateZ(6deg); }
-  88%  { transform: rotateX(1410deg) rotateZ(-3deg); }
+  35%  { transform: rotateX(680deg) rotateZ(8deg); }
+  65%  { transform: rotateX(1140deg) rotateZ(4deg); }
+  88%  { transform: rotateX(1405deg) rotateZ(1deg); }
   100% { transform: rotateX(1440deg) rotateZ(0deg); }
 }
 
 @keyframes coinSpinLose {
   0%   { transform: rotateX(0deg) rotateZ(0deg); }
-  22%  { transform: rotateX(540deg) rotateZ(-8deg); }
-  45%  { transform: rotateX(840deg) rotateZ(-12deg); }
-  68%  { transform: rotateX(1110deg) rotateZ(-6deg); }
-  88%  { transform: rotateX(1585deg) rotateZ(3deg); }
+  35%  { transform: rotateX(740deg) rotateZ(-8deg); }
+  65%  { transform: rotateX(1280deg) rotateZ(-4deg); }
+  88%  { transform: rotateX(1585deg) rotateZ(-1deg); }
   100% { transform: rotateX(1620deg) rotateZ(0deg); }
 }
 
@@ -3016,15 +3013,15 @@ body[data-theme="casino"] .mode-btn.active {
 }
 
 .coin-shadow.is-tossing {
-  animation: coinShadowArc 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: coinShadowArc 2.6s cubic-bezier(0.33, 0.0, 0.22, 1) both;
 }
 
 @keyframes coinShadowArc {
   0%   { transform: scale(1); opacity: 0.9; }
-  36%  { transform: scale(0.42); opacity: 0.28; }
-  54%  { transform: scale(0.38); opacity: 0.24; }
-  72%  { transform: scale(0.48); opacity: 0.35; }
-  88%  { transform: scale(1.10); opacity: 0.95; }
+  42%  { transform: scale(0.42); opacity: 0.28; }
+  58%  { transform: scale(0.44); opacity: 0.30; }
+  78%  { transform: scale(0.76); opacity: 0.65; }
+  92%  { transform: scale(1.03); opacity: 0.94; }
   100% { transform: scale(1); opacity: 0.9; }
 }
 
