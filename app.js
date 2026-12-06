@@ -37,7 +37,7 @@ const CHANGELOG = [
     points: [
       'Добавлена вкладка «Чат» — можно переписываться прямо на сайте и в Telegram Mini App в реальном времени',
       'Автоподхват имени из Telegram и свой ник на сайте',
-      'Появилась кнопка ✨ в шапке со списком всех обновлений'
+      'Появилась кнопка версии в шапке со списком всех обновлений'
     ]
   },
   {
@@ -45,8 +45,8 @@ const CHANGELOG = [
     date: '06.12.2026',
     title: 'Темы «Космос» и «Cloud» + вкладка «Редактор»',
     points: [
-      'Новая космическая тема «Космос 🌌» с планетой, туманностью, мерцающими звёздами и метеорами',
-      'Спокойная светлая тема «Cloud ☁️» с чётким контрастом карточек без реби в глазах',
+      'Новая космическая тема «Космос» с планетой, туманностью, мерцающими звёздами и метеорами',
+      'Спокойная светлая тема «Cloud» с чётким контрастом карточек без реби в глазах',
       'Создание, редактирование и импорт своих тем вынесены в отдельную вкладку «Редактор»'
     ]
   },
@@ -81,11 +81,11 @@ const CHANGELOG = [
 
 const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
-  { id: 'space',   name: 'Космос 🌌',     swatch: 'linear-gradient(135deg, #a855f7, #06b6d4)', meta: '#050412' },
-  { id: 'newyear', name: 'Новый год 🎄',  swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
+  { id: 'space',   name: 'Космос',        swatch: 'linear-gradient(135deg, #a855f7, #06b6d4)', meta: '#050412' },
+  { id: 'newyear', name: 'Новый год',     swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
-  { id: 'cloud',   name: 'Cloud ☁️',      swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
+  { id: 'cloud',   name: 'Cloud',         swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
   { id: 'xp',      name: 'Windows XP',    swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: 'xp' },
   { id: 'hacker',  name: 'Hacker // 0xFF', swatch: 'linear-gradient(135deg, #00ff41, #020804)', meta: '#020804', secret: 'hacker' }
 ];
