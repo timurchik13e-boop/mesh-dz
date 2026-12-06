@@ -30,12 +30,24 @@ const STORAGE_CHAT_NICK_KEY = 'mesh_chat_nick_v1';
 const STORAGE_CHAT_REACTS_KEY = 'mesh_chat_my_reacts_v1';
 const STORAGE_SEEN_VER_KEY = 'mesh_seen_ver_v1';
 const STORAGE_VISITOR_ID_KEY = 'mesh_visitor_id_v1';
+const STORAGE_TBUCKS_KEY = 'mesh_tbucks_v1';
 const OWNER_TG_ID = 8210947048;
 
 const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
 
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const CHANGELOG = [
+  {
+    ver: 'v2.7',
+    date: '06.12.2026',
+    title: 'Тбаксы (₮), кликер, онлайн-рулетка и лидерборд',
+    points: [
+      'В теме «Казино» появилась валюта Тбаксы (₮) — счётчик отображается прямо в шапке',
+      'Добавлен кликер Тбаксов (+1 ₮ за клик) с анимацией',
+      'Онлайн-рулетка Красное / Чёрное (×2) с общими раундами каждые 15 секунд и списком ставок игроков в реальном времени с никами из чата',
+      'Добавлен общий лидерборд игроков с наибольшим количеством Тбаксов'
+    ]
+  },
   {
     ver: 'v2.6',
     date: '06.12.2026',
@@ -304,7 +316,13 @@ function clearCustomThemeVars() {
 function syncCasinoTab(active) {
   const btn = document.querySelector('.mode-btn-casino');
   if (btn) btn.hidden = !active;
+  const pill = document.getElementById('tbucks-pill');
+  if (pill) {
+    pill.hidden = !active;
+    if (active) updateTBucksUI();
+  }
   if (!active && activeMode === 'casino') {
+    stopCasinoTimers();
     switchMode('homework', false);
   }
 
@@ -2324,6 +2342,68 @@ function renderChatTab() {
 }
 
 let casinoFlipping = false;
+let casinoTickTimer = null;
+let casinoPollTimer = null;
+let tbuckSyncTimer = null;
+const myRoundBets = {}; // { [roundId]: [{ side, amount, settled }] }
+
+function getTBucks() {
+  const v = Number(localStorage.getItem(STORAGE_TBUCKS_KEY));
+  return Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+}
+
+function updateTBucksUI() {
+  const bal = getTBucks();
+  const hEl = document.getElementById('tbucks-header-val');
+  if (hEl) hEl.textContent = String(bal);
+  const cEl = document.getElementById('clicker-bal-val');
+  if (cEl) cEl.textContent = `₮ ${bal}`;
+}
+
+function setTBucks(nextVal) {
+  const clean = Math.max(0, Math.floor(Number(nextVal) || 0));
+  localStorage.setItem(STORAGE_TBUCKS_KEY, String(clean));
+  updateTBucksUI();
+  scheduleTBucksSync();
+}
+
+function scheduleTBucksSync(immediate = false) {
+  clearTimeout(tbuckSyncTimer);
+  tbuckSyncTimer = setTimeout(async () => {
+    try {
+      const author = getDefaultChatNick();
+      const balance = getTBucks();
+      await fetch(`${SUPABASE_REST_URL}/casino_players?on_conflict=author`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_API_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ author, balance, updated_at: new Date().toISOString() })
+      });
+    } catch {
+      // silent
+    }
+  }, immediate ? 100 : 1200);
+}
+
+function stopCasinoTimers() {
+  if (casinoTickTimer) {
+    clearInterval(casinoTickTimer);
+    casinoTickTimer = null;
+  }
+  if (casinoPollTimer) {
+    clearInterval(casinoPollTimer);
+    casinoPollTimer = null;
+  }
+}
+
+function rouletteOutcomeForRound(roundId) {
+  const x = Math.sin(roundId * 9301 + 49297) * 233280;
+  const frac = x - Math.floor(x);
+  return frac < 0.5 ? 'red' : 'black';
+}
 
 function getCasinoScore() {
   try {
@@ -2333,20 +2413,178 @@ function getCasinoScore() {
   }
 }
 
+async function fetchLiveRouletteBets(roundId) {
+  const listEl = document.getElementById('live-bets-list');
+  const countEl = document.getElementById('live-bets-count');
+  if (!listEl) return;
+  try {
+    const res = await fetch(
+      `${SUPABASE_REST_URL}/casino_bets?round_id=eq.${roundId}&select=id,author,side,amount&order=id.desc&limit=40`,
+      { headers: { 'apikey': SUPABASE_API_KEY } }
+    );
+    if (!res.ok) {
+      if (res.status === 404 || res.status === 401) {
+        listEl.innerHTML = '<div class="chat-empty" style="padding:8px">Нужно создать таблицы <b>casino_bets</b> и <b>casino_players</b> в Supabase.</div>';
+      }
+      return;
+    }
+    const rows = await res.json();
+    if (countEl) countEl.textContent = `${rows.length}`;
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="chat-empty" style="padding:8px">Пока никто не поставил в этом раунде</div>';
+      return;
+    }
+    listEl.innerHTML = rows.map((b) => `
+      <div class="live-bet-item">
+        <div class="live-bet-left">
+          <span class="live-bet-badge ${b.side === 'red' ? 'is-red' : 'is-black'}"></span>
+          <span class="live-bet-author">${escapeHtml(b.author || 'Игрок')}</span>
+        </div>
+        <span class="live-bet-amt">₮ ${Number(b.amount || 0)}</span>
+      </div>
+    `).join('');
+  } catch {
+    // silent
+  }
+}
+
+async function fetchCasinoLeaderboard() {
+  const lbEl = document.getElementById('casino-lb-list');
+  if (!lbEl) return;
+  try {
+    const res = await fetch(
+      `${SUPABASE_REST_URL}/casino_players?select=author,balance&order=balance.desc&limit=15`,
+      { headers: { 'apikey': SUPABASE_API_KEY } }
+    );
+    if (!res.ok) {
+      if (res.status === 404 || res.status === 401) {
+        lbEl.innerHTML = '<div class="chat-empty" style="padding:8px">Лидерборд заработает после создания таблицы <b>casino_players</b> в Supabase.</div>';
+      }
+      return;
+    }
+    const rows = await res.json();
+    if (!rows.length) {
+      lbEl.innerHTML = '<div class="chat-empty" style="padding:8px">Пока никого нет — кликни монетку и стань первым!</div>';
+      return;
+    }
+    const myNick = getDefaultChatNick().toLowerCase();
+    lbEl.innerHTML = rows.map((p, idx) => {
+      const rankCls = idx === 0 ? 'is-top1' : (idx === 1 ? 'is-top2' : (idx === 2 ? 'is-top3' : ''));
+      const meCls = String(p.author || '').toLowerCase() === myNick ? 'is-me' : '';
+      return `
+        <div class="lb-row ${rankCls} ${meCls}">
+          <div class="lb-left">
+            <span class="lb-rank">${idx + 1}</span>
+            <span class="lb-name">${escapeHtml(p.author || 'Игрок')}</span>
+          </div>
+          <span class="lb-bal">₮ ${Number(p.balance || 0)}</span>
+        </div>
+      `;
+    }).join('');
+  } catch {
+    // silent
+  }
+}
+
 function renderCasinoTab() {
   const content = document.getElementById('content');
   if (!content) return;
+  stopCasinoTimers();
   const score = getCasinoScore();
+  const bal = getTBucks();
+  const nick = getDefaultChatNick();
   casinoFlipping = false;
 
-  // Build 13 stacked golden rim layers (-6px .. +6px) for a genuine 14px-thick 3D coin
+  // Build 13 stacked golden rim layers (-6px .. +6px) for the 3D coin
   let edgesHtml = '';
   for (let z = -6; z <= 6; z++) {
     edgesHtml += `<div class="coin-edge" style="transform: translateZ(${z}px)"></div>`;
   }
 
+  // Build 60-tile alternating red/black roulette strip (even = red, odd = black)
+  let tilesHtml = '';
+  for (let i = 0; i < 60; i++) {
+    const isRed = i % 2 === 0;
+    tilesHtml += `<div class="roulette-tile ${isRed ? 'is-red' : 'is-black'}">${isRed ? 'К' : 'Ч'}</div>`;
+  }
+
   content.innerHTML = `
     <div class="casino-panel">
+      <!-- 1. TBucks Clicker -->
+      <div class="casino-section-card">
+        <div class="clicker-head">
+          <div>
+            <div class="casino-subtitle" style="margin-bottom:2px;text-align:left">Кликер Тбаксов</div>
+            <div class="clicker-bal" id="clicker-bal-val">₮ ${bal}</div>
+          </div>
+          <span class="clicker-nick-tag">${escapeHtml(nick)}</span>
+        </div>
+        <div class="clicker-stage" id="clicker-stage">
+          <button type="button" class="tbuck-tap-btn" id="tbuck-tap-btn">
+            <span class="tbuck-tap-sym">₮</span>
+            <span class="tbuck-tap-sub">+1 Тбакс</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Online Red/Black Roulette -->
+      <div class="casino-section-card">
+        <div class="roulette-header">
+          <div class="casino-subtitle" style="margin:0;text-align:left">Онлайн-рулетка · ×2</div>
+          <span class="roulette-timer-pill" id="roulette-timer">Ставки · 10с</span>
+        </div>
+
+        <div class="roulette-viewport" id="roulette-viewport">
+          <div class="roulette-pointer"></div>
+          <div class="roulette-track" id="roulette-track">${tilesHtml}</div>
+        </div>
+
+        <div class="roulette-history" id="roulette-history"></div>
+
+        <div class="roulette-bet-row">
+          <input type="number" id="roulette-bet-input" class="roulette-bet-input" min="1" value="10" />
+          <button type="button" class="roulette-quick-btn" data-qbet="10">10</button>
+          <button type="button" class="roulette-quick-btn" data-qbet="50">50</button>
+          <button type="button" class="roulette-quick-btn" data-qbet="half">½</button>
+          <button type="button" class="roulette-quick-btn" data-qbet="all">Всё</button>
+        </div>
+
+        <div class="roulette-sides">
+          <button type="button" class="roulette-side-btn is-red" id="bet-red-btn">
+            <span>Красное</span>
+            <span class="roulette-side-sub">Выигрыш ×2</span>
+          </button>
+          <button type="button" class="roulette-side-btn is-black" id="bet-black-btn">
+            <span>Чёрное</span>
+            <span class="roulette-side-sub">Выигрыш ×2</span>
+          </button>
+        </div>
+
+        <div class="roulette-status-msg" id="roulette-status">Выбери цвет и сделай ставку в Тбаксах</div>
+
+        <div class="live-bets-box">
+          <div class="live-bets-title">
+            <span>Ставки игроков онлайн</span>
+            <span id="live-bets-count">0</span>
+          </div>
+          <div class="live-bets-list" id="live-bets-list">
+            <div class="chat-empty" style="padding:8px">Загружаем ставки…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Leaderboard -->
+      <div class="casino-section-card">
+        <div class="roulette-header">
+          <div class="casino-subtitle" style="margin:0;text-align:left">Лидерборд Тбаксов</div>
+          <span class="roulette-timer-pill">Топ 15</span>
+        </div>
+        <div class="lb-list" id="casino-lb-list">
+          <div class="chat-empty" style="padding:8px">Загружаем рейтинг…</div>
+        </div>
+      </div>
+
+      <!-- 4. 3D Lucky Coin -->
       <div class="casino-table-card">
         <div class="casino-subtitle">Проверка удачи · 50 / 50</div>
 
@@ -2379,6 +2617,204 @@ function renderCasinoTab() {
     </div>
   `;
 
+  // === Wire up Clicker ===
+  const tapBtn = document.getElementById('tbuck-tap-btn');
+  const clickerStage = document.getElementById('clicker-stage');
+  tapBtn.addEventListener('click', (e) => {
+    haptic('light');
+    setTBucks(getTBucks() + 1);
+    const pop = document.createElement('span');
+    pop.className = 'tbuck-float-pop';
+    pop.textContent = '+1 ₮';
+    const rect = clickerStage.getBoundingClientRect();
+    const x = e.clientX ? (e.clientX - rect.left) : rect.width / 2;
+    const y = e.clientY ? (e.clientY - rect.top - 10) : rect.height / 2;
+    pop.style.left = `${x}px`;
+    pop.style.top = `${y}px`;
+    clickerStage.appendChild(pop);
+    setTimeout(() => pop.remove(), 660);
+  });
+
+  // === Wire up Synchronized Online Roulette ===
+  const ROUND_MS = 15000;
+  const BET_PHASE_MS = 10000;
+  const timerEl = document.getElementById('roulette-timer');
+  const trackEl = document.getElementById('roulette-track');
+  const viewportEl = document.getElementById('roulette-viewport');
+  const histEl = document.getElementById('roulette-history');
+  const betInput = document.getElementById('roulette-bet-input');
+  const redBtn = document.getElementById('bet-red-btn');
+  const blackBtn = document.getElementById('bet-black-btn');
+  const statusEl = document.getElementById('roulette-status');
+
+  content.querySelectorAll('[data-qbet]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.qbet;
+      const curBal = getTBucks();
+      if (mode === 'all') betInput.value = String(Math.max(1, curBal));
+      else if (mode === 'half') betInput.value = String(Math.max(1, Math.floor(curBal / 2)));
+      else betInput.value = mode;
+    });
+  });
+
+  let lastSpunRound = -1;
+  let lastSettledRound = -1;
+  let activeRoundId = Math.floor(Date.now() / ROUND_MS);
+
+  const renderRouletteHistory = (curRound) => {
+    if (!histEl) return;
+    let h = '';
+    for (let r = curRound - 10; r < curRound; r++) {
+      const side = rouletteOutcomeForRound(r);
+      h += `<span class="roulette-hist-dot ${side === 'red' ? 'is-red' : 'is-black'}" title="${side === 'red' ? 'Красное' : 'Чёрное'}"></span>`;
+    }
+    histEl.innerHTML = h;
+  };
+
+  const placeBet = async (side) => {
+    const now = Date.now();
+    const rId = Math.floor(now / ROUND_MS);
+    const msInRound = now % ROUND_MS;
+    if (msInRound >= BET_PHASE_MS) {
+      showToast('Ставки закрыты — идёт прокрутка!');
+      return;
+    }
+    const amt = Math.floor(Number(betInput.value) || 0);
+    if (amt < 1) {
+      showToast('Укажи ставку от 1 ₮');
+      return;
+    }
+    const curBal = getTBucks();
+    if (amt > curBal) {
+      showToast('Не хватает Тбаксов — накликай ещё!');
+      return;
+    }
+
+    haptic('medium');
+    setTBucks(curBal - amt);
+    if (!myRoundBets[rId]) myRoundBets[rId] = [];
+    myRoundBets[rId].push({ side, amount: amt, settled: false });
+
+    statusEl.className = 'roulette-status-msg';
+    statusEl.textContent = `Ставка ₮ ${amt} на ${side === 'red' ? 'Красное' : 'Чёрное'} принята!`;
+
+    try {
+      await fetch(`${SUPABASE_REST_URL}/casino_bets`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_API_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          round_id: rId,
+          author: getDefaultChatNick(),
+          side,
+          amount: amt
+        })
+      });
+      fetchLiveRouletteBets(rId);
+      scheduleTBucksSync(true);
+    } catch {
+      // silent
+    }
+  };
+
+  redBtn.addEventListener('click', () => placeBet('red'));
+  blackBtn.addEventListener('click', () => placeBet('black'));
+
+  const updateRouletteClock = () => {
+    if (activeMode !== 'casino') return;
+    const now = Date.now();
+    const rId = Math.floor(now / ROUND_MS);
+    const msInRound = now % ROUND_MS;
+
+    if (rId !== activeRoundId) {
+      activeRoundId = rId;
+      // Reset track instantly for new round
+      trackEl.style.transition = 'none';
+      trackEl.style.transform = 'translateX(0px)';
+      renderRouletteHistory(rId);
+      fetchLiveRouletteBets(rId);
+    }
+
+    if (msInRound < BET_PHASE_MS) {
+      const leftSec = Math.ceil((BET_PHASE_MS - msInRound) / 1000);
+      timerEl.textContent = `Ставки · ${leftSec}с`;
+      timerEl.classList.remove('is-spinning');
+      redBtn.disabled = false;
+      blackBtn.disabled = false;
+    } else {
+      timerEl.textContent = 'Крутится…';
+      timerEl.classList.add('is-spinning');
+      redBtn.disabled = true;
+      blackBtn.disabled = true;
+
+      if (lastSpunRound !== rId) {
+        lastSpunRound = rId;
+        const winner = rouletteOutcomeForRound(rId);
+        // Tile width 54px + gap 6px = 60px; even index = red (42), odd index = black (43)
+        const targetIdx = winner === 'red' ? 42 : 43;
+        const vpW = viewportEl ? viewportEl.clientWidth : 300;
+        const jitter = ((rId * 17) % 24) - 12; // deterministic small offset inside winning tile
+        const offsetPx = targetIdx * 60 + 27 - vpW / 2 + jitter;
+
+        trackEl.style.transition = 'none';
+        trackEl.style.transform = 'translateX(0px)';
+        void trackEl.offsetWidth;
+        const remMs = Math.max(800, ROUND_MS - msInRound - 700);
+        trackEl.style.transition = `transform ${remMs}ms cubic-bezier(0.12, 0.86, 0.18, 1)`;
+        trackEl.style.transform = `translateX(${-offsetPx}px)`;
+      }
+
+      if (msInRound >= ROUND_MS - 650 && lastSettledRound !== rId) {
+        lastSettledRound = rId;
+        const winner = rouletteOutcomeForRound(rId);
+        const myBets = myRoundBets[rId] || [];
+        let wonTotal = 0;
+        let betTotal = 0;
+        for (const b of myBets) {
+          if (b.settled) continue;
+          b.settled = true;
+          betTotal += b.amount;
+          if (b.side === winner) wonTotal += b.amount * 2;
+        }
+        if (betTotal > 0) {
+          if (wonTotal > 0) {
+            setTBucks(getTBucks() + wonTotal);
+            statusEl.className = 'roulette-status-msg is-win';
+            statusEl.textContent = `Выпало ${winner === 'red' ? 'Красное' : 'Чёрное'}! Выигрыш +₮ ${wonTotal}`;
+            haptic('medium');
+          } else {
+            statusEl.className = 'roulette-status-msg is-lose';
+            statusEl.textContent = `Выпало ${winner === 'red' ? 'Красное' : 'Чёрное'} — ставка не зашла`;
+            haptic('heavy');
+          }
+          scheduleTBucksSync(true);
+          setTimeout(fetchCasinoLeaderboard, 600);
+        } else {
+          statusEl.className = 'roulette-status-msg';
+          statusEl.textContent = `Выпало ${winner === 'red' ? 'Красное' : 'Чёрное'}!`;
+        }
+      }
+    }
+  };
+
+  renderRouletteHistory(activeRoundId);
+  updateRouletteClock();
+  fetchLiveRouletteBets(activeRoundId);
+  fetchCasinoLeaderboard();
+  scheduleTBucksSync(true);
+
+  casinoTickTimer = setInterval(updateRouletteClock, 250);
+  casinoPollTimer = setInterval(() => {
+    if (activeMode === 'casino') {
+      fetchLiveRouletteBets(activeRoundId);
+      fetchCasinoLeaderboard();
+    }
+  }, 2400);
+
+  // === Wire up 3D Lucky Coin ===
   const stage = document.getElementById('coin-stage');
   const jumpWrap = document.getElementById('coin-jump-wrap');
   const coin3d = document.getElementById('coin-3d');
@@ -2400,7 +2836,7 @@ function renderCasinoTab() {
     const targetMod = isWin ? 0 : 180;
     const deltaMod = (targetMod - currentFaceMod + 360) % 360;
     const startAngle = currentFaceMod + TABLE_TILT;
-    const totalSpin = 1440 + deltaMod; // lands cleanly at targetMod + TABLE_TILT
+    const totalSpin = 1440 + deltaMod;
     const flightDuration = 2350;
     const settleDuration = 520;
     const totalDuration = flightDuration + settleDuration;
@@ -2415,7 +2851,6 @@ function renderCasinoTab() {
 
       if (elapsed < flightDuration) {
         const t = Math.min(1, elapsed / flightDuration);
-        // Normal fast launch -> cinema slow-motion in mid-air -> smooth fall to table
         const s = 1 - Math.pow(1 - t, 1.38);
         const u = Math.min(1, Math.max(0, s + 0.118 * Math.sin(2 * Math.PI * s)));
 
@@ -2435,7 +2870,6 @@ function renderCasinoTab() {
           impactHapticFired = true;
           haptic('light');
         }
-        // Metallic bounce & damped wobble onto the casino table
         const p = Math.min(1, (elapsed - flightDuration) / settleDuration);
         const decay = Math.pow(1 - p, 2);
         const bounce = Math.abs(Math.sin(p * Math.PI * 2)) * 16 * decay;
@@ -2487,6 +2921,7 @@ function switchMode(mode, animate = true) {
   activeMode = mode;
 
   if (mode !== 'chat') stopChatPolling();
+  if (mode !== 'casino') stopCasinoTimers();
 
   const switchEl = document.getElementById('mode-switch');
   if (switchEl) switchEl.setAttribute('data-active', mode);
@@ -2552,6 +2987,14 @@ async function init() {
       themeBtn.setAttribute('aria-expanded', 'false');
     }
   });
+
+  const tbucksPill = document.getElementById('tbucks-pill');
+  if (tbucksPill) {
+    tbucksPill.addEventListener('click', () => {
+      haptic('selection');
+      switchMode('casino');
+    });
+  }
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
