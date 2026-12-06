@@ -36,8 +36,18 @@ const OWNER_TG_ID = 8210947048;
 
 const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
 
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const CHANGELOG = [
+  {
+    ver: 'v3.3',
+    date: '06.12.2026',
+    title: 'Онлайн «Арена джекпота» в Казино',
+    points: [
+      'Добавлена новая минималистичная онлайн-игра «Арена джекпота» для 2 и более игроков',
+      'Чем больше твоя ставка в Тбаксах (₮) относительно других, тем больше закрашенной территории и выше процент на победу',
+      'Как только заходит 2-й игрок, начинается отсчёт, после чего по арене запускается шарик и забирает весь банк тот, на чьей зоне он остановился'
+    ]
+  },
   {
     ver: 'v3.2',
     date: '06.12.2026',
@@ -2726,6 +2736,9 @@ function stopCasinoTimers() {
     cancelAnimationFrame(casinoWheelRafId);
     casinoWheelRafId = null;
   }
+  if (typeof window.stopCasinoArena === 'function') {
+    window.stopCasinoArena();
+  }
 }
 
 function getTBucks() {
@@ -3222,6 +3235,40 @@ function renderCasinoTab() {
         </div>
       </div>
 
+      <!-- 2.5. Minimalist Online Jackpot Arena (2+ Players) -->
+      <div class="casino-section-card">
+        <div class="roulette-header">
+          <div class="casino-subtitle" style="margin:0;text-align:left">Арена джекпота · от 2 игроков</div>
+          <span class="roulette-timer-pill" id="arena-timer-pill">Игроки · 0/2</span>
+        </div>
+
+        <div class="arena-canvas-wrap">
+          <canvas class="arena-canvas" id="arena-canvas"></canvas>
+        </div>
+
+        <div class="roulette-bet-row">
+          <input type="number" id="arena-bet-input" class="roulette-bet-input" min="1" value="10" />
+          <button type="button" class="roulette-quick-btn" data-aqbet="10">10</button>
+          <button type="button" class="roulette-quick-btn" data-aqbet="50">50</button>
+          <button type="button" class="roulette-quick-btn" data-aqbet="half">½</button>
+          <button type="button" class="roulette-quick-btn" data-aqbet="all">Всё</button>
+        </div>
+
+        <button type="button" class="arena-enter-btn" id="arena-bet-btn">Поставить на арену</button>
+
+        <div class="roulette-status-msg" id="arena-status-msg">Ожидание игроков (0 / 2)</div>
+
+        <div class="live-bets-box">
+          <div class="live-bets-title">
+            <span>Участники арены</span>
+            <span id="arena-bank-pill">Банк: ₮ 0</span>
+          </div>
+          <div class="live-bets-list" id="arena-players-list">
+            <div class="chat-empty" style="padding:8px">Сделай первую ставку — раунд начнётся от 2 игроков</div>
+          </div>
+        </div>
+      </div>
+
       <!-- 3. Leaderboard -->
       <div class="casino-section-card">
         <div class="roulette-header">
@@ -3555,6 +3602,19 @@ function renderCasinoTab() {
       fetchCasinoLeaderboard();
     }
   }, 2400);
+
+  // Expose helpers for arena.js & mount Jackpot Arena
+  window.MESH_SUPABASE_URL = SUPABASE_REST_URL;
+  window.MESH_SUPABASE_KEY = SUPABASE_API_KEY;
+  window.getTBucks = getTBucks;
+  window.setTBucks = setTBucks;
+  window.scheduleTBucksSync = scheduleTBucksSync;
+  window.getDefaultChatNick = getDefaultChatNick;
+  window.escapeHtml = escapeHtml;
+  window.showToast = showToast;
+  if (typeof window.mountCasinoArena === 'function') {
+    window.mountCasinoArena();
+  }
 
   // === Wire up 3D Lucky Coin ===
   const stage = document.getElementById('coin-stage');
