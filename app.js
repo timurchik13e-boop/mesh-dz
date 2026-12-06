@@ -429,21 +429,34 @@ function syncBackroomsEye(active) {
       shimmerTick += motionEnergy * 2.2;
     }
 
-    // Smooth 60fps eye tracking
-    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.14;
-    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.14;
-    const yaw = eyeCurr.x * 0.72;
-    const pitch = eyeCurr.y * 0.52;
+    // Smooth 60fps eye tracking + nervous micro-saccade pupil tremor!
+    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.16;
+    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.16;
+
+    // Trigger extra glitch burst when moving cursor fast or periodically
+    if (now > glitchUntil && (Math.random() < 0.042 || (motionEnergy > 0.55 && Math.random() < 0.22))) {
+      glitchUntil = now + 130 + Math.random() * 220;
+      glitchSeed = Math.random() * 100;
+    }
+    const isGlitch = now < glitchUntil;
+
+    const tremorAmp = 0.038 + motionEnergy * 0.055 + (isGlitch ? 0.085 : 0);
+    const tremorX = (Math.sin(now * 0.053) * 0.6 + Math.cos(now * 0.117) * 0.4) * tremorAmp;
+    const tremorY = (Math.cos(now * 0.061) * 0.6 + Math.sin(now * 0.131) * 0.4) * tremorAmp;
+
+    const yaw = eyeCurr.x * 0.74 + tremorX;
+    const pitch = eyeCurr.y * 0.54 + tremorY;
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch);
     const sinP = Math.sin(pitch);
 
-    // Dynamic pupil dilation: constricts when cursor approaches center or moves fast, dilates wide when distant/calm
+    // Dynamic pupil dilation + nervous pulsing tremor
     const distFromCenter = Math.min(1, Math.hypot(eyeTarget.x, eyeTarget.y));
-    const breathe = Math.sin(now * 0.0022) * 0.025;
-    const pupilTarget = 0.165 + distFromCenter * 0.105 - motionEnergy * 0.045 + breathe;
-    pupilCurr += (Math.max(0.14, Math.min(0.31, pupilTarget)) - pupilCurr) * 0.10;
+    const breathe = Math.sin(now * 0.0028) * 0.028;
+    const pupilTremor = Math.sin(now * 0.048) * (0.012 + motionEnergy * 0.018) + (isGlitch ? (Math.sin(now * 0.19) * 0.032) : 0);
+    const pupilTarget = 0.165 + distFromCenter * 0.105 - motionEnergy * 0.045 + breathe + pupilTremor;
+    pupilCurr += (Math.max(0.125, Math.min(0.32, pupilTarget)) - pupilCurr) * 0.16;
     const irisAngle = 0.52;
 
     // Realistic blink
@@ -459,52 +472,59 @@ function syncBackroomsEye(active) {
       }
     }
 
-    // Periodic chromatic glitch burst
-    if (now > glitchUntil && Math.random() < 0.012) {
-      glitchUntil = now + 100 + Math.random() * 170;
-      glitchSeed = Math.random() * 100;
-    }
-    const isGlitch = now < glitchUntil;
-
     ctx.fillStyle = '#040102';
     ctx.fillRect(0, 0, vw, vh);
 
     const cellW = vw < 520 ? 5.6 : 6.8;
     const cellH = vw < 520 ? 7.6 : 9.2;
     const centerPxX = vw * 0.5;
-    const centerPxY = vh * 0.45;
+    const centerPxY = vh * 0.46;
 
-    const eyeW = Math.min(vw * 0.44, vh * 0.62);
-    const eyeH = eyeW * 0.42;
+    // Bigger, dramatic close-up eye filling the viewport!
+    const eyeW = Math.min(vw * 0.56, vh * 0.80);
+    const eyeH = eyeW * 0.43;
     const sphereR = eyeW * 0.66;
 
-    // Only iterate over the eye's bounding box -> 80% faster (buttery 60fps!)
-    const minC = Math.max(0, Math.floor((centerPxX - eyeW * 1.18) / cellW));
-    const maxC = Math.min(Math.ceil(vw / cellW), Math.ceil((centerPxX + eyeW * 1.18) / cellW));
-    const minR = Math.max(0, Math.floor((centerPxY - eyeH * 1.55) / cellH));
-    const maxR = Math.min(Math.ceil(vh / cellH), Math.ceil((centerPxY + eyeH * 1.35) / cellH));
+    // Only iterate over the eye's bounding box -> silky 60fps
+    const minC = Math.max(0, Math.floor((centerPxX - eyeW * 1.16) / cellW));
+    const maxC = Math.min(Math.ceil(vw / cellW), Math.ceil((centerPxX + eyeW * 1.16) / cellW));
+    const minR = Math.max(0, Math.floor((centerPxY - eyeH * 1.50) / cellH));
+    const maxR = Math.min(Math.ceil(vh / cellH), Math.ceil((centerPxY + eyeH * 1.32) / cellH));
 
     ctx.font = `700 ${Math.round(cellH + 0.5)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     ctx.textBaseline = 'top';
 
     const glitchRow1 = isGlitch ? minR + Math.floor(hash2(glitchSeed, 1) * (maxR - minR)) : -999;
     const glitchRow2 = isGlitch ? minR + Math.floor(hash2(glitchSeed, 2) * (maxR - minR)) : -999;
+    const glitchRow3 = isGlitch ? minR + Math.floor(hash2(glitchSeed, 3) * (maxR - minR)) : -999;
+    const glitchRow4 = isGlitch ? minR + Math.floor(hash2(glitchSeed, 4) * (maxR - minR)) : -999;
     const shimmerInt = Math.floor(shimmerTick);
     const openFactor = Math.max(0.015, 1 - blink * 0.97);
 
-    // Sparse eerie ambient static specks outside the eye (very cheap)
-    const staticTick = Math.floor(now / 160);
-    for (let s = 0; s < 38; s++) {
+    // Ambient gothic static & glitch streaks outside the eye
+    const staticTick = Math.floor(now / 120);
+    const staticCount = isGlitch ? 95 : 44;
+    for (let s = 0; s < staticCount; s++) {
       const sx = hash2(s + 1, staticTick) * vw;
       const sy = hash2(s + 99, staticTick) * vh;
-      ctx.fillStyle = s % 5 === 0 ? 'rgba(220, 38, 38, 0.48)' : 'rgba(170, 130, 130, 0.22)';
-      ctx.fillText(s % 3 === 0 ? '#' : (s % 2 === 0 ? ':' : '.'), sx, sy);
+      if (isGlitch && s % 4 === 0) {
+        ctx.fillStyle = s % 8 === 0 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(255, 30, 66, 0.75)';
+        ctx.fillText('===##', sx, sy);
+      } else {
+        ctx.fillStyle = s % 5 === 0 ? 'rgba(220, 38, 38, 0.52)' : 'rgba(170, 130, 130, 0.24)';
+        ctx.fillText(s % 3 === 0 ? '#' : (s % 2 === 0 ? ':' : '.'), sx, sy);
+      }
     }
 
     for (let r = minR; r <= maxR; r++) {
       const rawPy = r * cellH - centerPxY;
-      const inBand = isGlitch && (Math.abs(r - glitchRow1) < 3 || Math.abs(r - glitchRow2) < 2);
-      const bandShiftPx = inBand ? ((hash2(r, Math.floor(now / 50)) - 0.5) * 28) : 0;
+      const inBand = isGlitch && (
+        Math.abs(r - glitchRow1) < 4 ||
+        Math.abs(r - glitchRow2) < 3 ||
+        Math.abs(r - glitchRow3) < 3 ||
+        Math.abs(r - glitchRow4) < 2
+      );
+      const bandShiftPx = inBand ? ((hash2(r, Math.floor(now / 40)) - 0.5) * 48) : 0;
 
       for (let c = minC; c <= maxC; c++) {
         const rawPx = c * cellW - centerPxX + bandShiftPx;
