@@ -5138,3 +5138,99 @@ body.has-mini-player .app {
     display: none;
   }
 }
+
+
+/* Online Music Search & Download to Library (v3.5) */
+.music-search-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.music-search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.music-search-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+
+.music-search-btn:active {
+  transform: scale(0.95);
+}
+
+.music-genre-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.music-genre-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.music-genre-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--pill-track);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.music-genre-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.music-row-save {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.music-row-save:active {
+  transform: scale(0.92);
+}
+
+.music-row-save.saved {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34d399;
+}
+
+.music-row-save:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
