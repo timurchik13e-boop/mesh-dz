@@ -2154,6 +2154,43 @@ function setupAdminPanel() {
     });
   }
 
+  // Send Global Fullscreen Red Emergency Alert to ALL online users!
+  const alertBtn = document.getElementById('admin-alert-send');
+  const alertInp = document.getElementById('admin-alert-msg');
+  if (alertBtn && alertInp) {
+    const fireAlert = async () => {
+      const text = (alertInp.value || '').trim();
+      if (!text) {
+        showToast('Введи текст тревоги');
+        return;
+      }
+      alertBtn.disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_REST_URL}/chat_messages`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_API_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({ author: '__SYS_ALERT__', text: text.slice(0, 120) })
+        });
+        if (!res.ok) throw new Error('err');
+        alertInp.value = '';
+        modal.hidden = true;
+        showGlobalAlert(text.slice(0, 120));
+      } catch {
+        showToast('Ошибка отправки тревоги');
+      } finally {
+        alertBtn.disabled = false;
+      }
+    };
+    alertBtn.addEventListener('click', fireAlert);
+    alertInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fireAlert();
+    });
+  }
+
   // Unlock all 3 secret themes at once
   const unlockAllBtn = document.getElementById('admin-unlock-all');
   if (unlockAllBtn) {
@@ -2188,6 +2225,61 @@ function setupAdminPanel() {
       }
     }
   });
+}
+
+let globalAlertTimer = null;
+let lastSeenAlertId = Number(sessionStorage.getItem('mesh_last_alert_id_v1') || 0);
+
+function showGlobalAlert(text) {
+  const overlay = document.getElementById('global-alert-overlay');
+  const textEl = document.getElementById('global-alert-text');
+  if (!overlay || !textEl) return;
+  textEl.textContent = text;
+  overlay.hidden = false;
+  haptic('heavy');
+  clearTimeout(globalAlertTimer);
+  globalAlertTimer = setTimeout(() => {
+    overlay.hidden = true;
+  }, 9000);
+}
+
+function setupGlobalAlertListener() {
+  const overlay = document.getElementById('global-alert-overlay');
+  const dismissBtn = document.getElementById('global-alert-dismiss');
+  if (dismissBtn && overlay) {
+    dismissBtn.addEventListener('click', () => {
+      clearTimeout(globalAlertTimer);
+      overlay.hidden = true;
+    });
+  }
+
+  const checkAlert = async () => {
+    try {
+      const res = await fetch(
+        `${SUPABASE_REST_URL}/chat_messages?author=eq.__SYS_ALERT__&select=id,text,created_at&order=id.desc&limit=1`,
+        { headers: { 'apikey': SUPABASE_API_KEY } }
+      );
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!rows || !rows.length) return;
+      const row = rows[0];
+      const id = Number(row.id || 0);
+      if (!id || id <= lastSeenAlertId) return;
+
+      // Only show if alert was fired within the last 25 seconds (online users!)
+      const ageMs = Date.now() - new Date(row.created_at).getTime();
+      lastSeenAlertId = id;
+      sessionStorage.setItem('mesh_last_alert_id_v1', String(id));
+      if (Number.isFinite(ageMs) && ageMs >= -5000 && ageMs <= 25000) {
+        showGlobalAlert(String(row.text || 'ТРЕВОГА'));
+      }
+    } catch {
+      // silent
+    }
+  };
+
+  checkAlert();
+  setInterval(checkAlert, 3500);
 }
 
 function setupOwnerStats() {
@@ -2449,7 +2541,7 @@ async function loadChatMessages(forceScroll = false) {
       }
       return;
     }
-    const rows = (await res.json()).reverse();
+    const rows = (await res.json()).filter((r) => r.author !== '__SYS_ALERT__').reverse();
     const sig = JSON.stringify(rows.map((r) => [r.id, r.reactions || null]));
     if (!forceScroll && sig === chatLastSig && box.querySelector('.chat-msg')) {
       return;
@@ -3568,6 +3660,7 @@ async function init() {
   setupUpdatesModal();
   setupOwnerStats();
   setupAdminPanel();
+  setupGlobalAlertListener();
   logSiteVisit();
   setupSwipeNavigation();
   window.addEventListener('resize', () => moveDaySlider(true));
