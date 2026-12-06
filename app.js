@@ -431,9 +431,9 @@ function syncBackroomsEye(active) {
       shimmerTick += motionEnergy * 2.2;
     }
 
-    // Ultra-smooth cinematic eye tracking (no harsh tremor)
-    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.085;
-    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.085;
+    // Instant responsive eye tracking right with the cursor
+    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.42;
+    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.42;
 
     // Periodic chromatic glitch burst
     if (now > glitchUntil && (Math.random() < 0.032 || (motionEnergy > 0.65 && Math.random() < 0.16))) {
@@ -449,14 +449,14 @@ function syncBackroomsEye(active) {
     const cosP = Math.cos(pitch);
     const sinP = Math.sin(pitch);
 
-    // Smooth organic pupil size changes (pinpoint focus <-> wide dilation)
+    // Fast chaotic organic pupil dilation/constriction
     if (now >= nextPupilShiftAt) {
-      const modes = [0.115, 0.155, 0.22, 0.29, 0.34];
+      const modes = [0.095, 0.13, 0.19, 0.27, 0.33, 0.37];
       pupilGoal = modes[Math.floor(Math.random() * modes.length)];
-      nextPupilShiftAt = now + 2200 + Math.random() * 3200;
+      nextPupilShiftAt = now + 260 + Math.random() * 680;
     }
-    const breathe = Math.sin(now * 0.002) * 0.015;
-    pupilCurr += (Math.max(0.10, Math.min(0.36, pupilGoal + breathe)) - pupilCurr) * 0.045;
+    const breathe = Math.sin(now * 0.009) * 0.018;
+    pupilCurr += (Math.max(0.085, Math.min(0.38, pupilGoal + breathe)) - pupilCurr) * 0.18;
     const irisAngle = 0.52;
 
     // Realistic blink
