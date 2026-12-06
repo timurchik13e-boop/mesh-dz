@@ -17,10 +17,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body data-theme="dark">
-  <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix -->
+  <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
   <div class="ambient" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -30,6 +30,7 @@
     <div class="snow-layer" id="snow-layer"></div>
     <div class="matrix-layer" id="matrix-layer"></div>
     <div class="crt-scanlines"></div>
+    <div class="custom-bg" id="custom-bg"></div>
   </div>
 
   <div class="app">
@@ -71,7 +72,102 @@
     </footer>
   </div>
 
+  <!-- Modal: Theme Studio -->
+  <div class="modal-backdrop" id="theme-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="studio-title">Создать свою тему</h2>
+        <button class="modal-close" id="close-studio" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="studio-body">
+        <label class="field">
+          <span class="field-label">Название темы</span>
+          <input type="text" id="ct-name" class="field-input" placeholder="Например: Неон, Космос…" maxlength="24" />
+        </label>
+
+        <div class="color-grid">
+          <label class="color-field">
+            <span>Фон</span>
+            <input type="color" id="ct-bg" value="#0b1020" />
+          </label>
+          <label class="color-field">
+            <span>Акцент</span>
+            <input type="color" id="ct-accent" value="#3b82f6" />
+          </label>
+          <label class="color-field">
+            <span>Карточки</span>
+            <input type="color" id="ct-card" value="#141b2d" />
+          </label>
+          <label class="color-field">
+            <span>Стиль текста</span>
+            <select id="ct-text-mode" class="field-select">
+              <option value="light">Светлый</option>
+              <option value="dark">Тёмный</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Фото на фон (с устройства или по ссылке)</span>
+          <div class="photo-row">
+            <label class="file-btn">
+              Выбрать фото
+              <input type="file" id="ct-file" accept="image/*" hidden />
+            </label>
+            <button type="button" class="ghost-btn" id="ct-clear-photo">Убрать</button>
+          </div>
+          <input type="url" id="ct-bg-url" class="field-input" placeholder="Или вставь URL картинки (передастся другу по коду)" />
+          <span class="field-hint" id="ct-photo-status">Фото не выбрано</span>
+        </div>
+
+        <label class="slider-field">
+          <div class="slider-top"><span>Блюр фона</span><span id="ct-blur-val">4 px</span></div>
+          <input type="range" id="ct-blur" min="0" max="20" step="1" value="4" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-top"><span>Затемнение фона</span><span id="ct-dim-val">35%</span></div>
+          <input type="range" id="ct-dim" min="0" max="80" step="5" value="35" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-top"><span>Прозрачность карточек</span><span id="ct-alpha-val">78%</span></div>
+          <input type="range" id="ct-alpha" min="45" max="96" step="1" value="78" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-top"><span>Скругление углов</span><span id="ct-radius-val">24 px</span></div>
+          <input type="range" id="ct-radius" min="4" max="30" step="2" value="24" />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="primary-btn" id="save-custom-theme">Сохранить тему</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Theme by Code -->
+  <div class="modal-backdrop" id="import-modal" hidden>
+    <div class="modal-sheet modal-sheet-sm" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="import-title">Импорт темы по коду</h2>
+        <button class="modal-close" id="close-import" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="studio-body">
+        <label class="field">
+          <span class="field-label">Вставь код от друга (начинается с MESH-)</span>
+          <textarea id="import-code-input" class="field-textarea" rows="3" placeholder="MESH-..."></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="primary-btn" id="apply-import-code">Добавить и включить</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=16"></script>
+  <script defer src="./app.js?v=17"></script>
 </body>
 </html>
