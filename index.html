@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=36" />
+  <link rel="stylesheet" href="./styles.css?v=37" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
@@ -256,6 +256,14 @@
         </div>
 
         <div class="admin-block">
+          <div class="field-label">ТРЕВОГА на весь экран (всем онлайн)</div>
+          <div class="studio-import-row">
+            <input type="text" id="admin-alert-msg" class="field-input" maxlength="120" placeholder="Текст тревоги большими буквами…" />
+            <button type="button" class="studio-import-btn admin-alert-fire-btn" id="admin-alert-send">ТРЕВОГА</button>
+          </div>
+        </div>
+
+        <div class="admin-block">
           <div class="field-label">Быстрые инструменты</div>
           <div class="admin-btn-grid" style="grid-template-columns:1fr 1fr">
             <button type="button" class="studio-btn" id="admin-unlock-all">Открыть все секреты</button>
@@ -322,8 +330,19 @@
     </nav>
   </div>
 
+  <!-- Fullscreen Global Red Emergency Alert Overlay -->
+  <div class="global-alert-overlay" id="global-alert-overlay" hidden>
+    <div class="global-alert-stripes global-alert-stripes-top" aria-hidden="true"></div>
+    <div class="global-alert-inner">
+      <div class="global-alert-kicker">ВНИМАНИЕ // СИГНАЛ ТРЕВОГИ</div>
+      <div class="global-alert-text" id="global-alert-text">ТРЕВОГА</div>
+      <button type="button" class="global-alert-dismiss" id="global-alert-dismiss">Закрыть</button>
+    </div>
+    <div class="global-alert-stripes global-alert-stripes-bottom" aria-hidden="true"></div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=51"></script>
+  <script defer src="./app.js?v=52"></script>
   <script defer src="./solar.js?v=5"></script>
 </body>
 </html>
