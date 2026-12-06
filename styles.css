@@ -2978,12 +2978,27 @@ body[data-theme="casino"] .mode-btn.active {
 }
 
 .coin-shadow {
-  width: 112px;
-  height: 18px;
-  margin-top: 14px;
+  width: 124px;
+  height: 44px;
+  margin-top: -26px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.25) 48%, transparent 74%);
   will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.coin-table-mat {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 186px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(22, 101, 66, 0.55) 0%, rgba(7, 34, 22, 0.35) 68%, transparent 100%);
+  border: 1.5px solid rgba(245, 197, 66, 0.30);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }
 
 .casino-result {
