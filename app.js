@@ -515,7 +515,7 @@ function renderStudioTab() {
 
   content.innerHTML = `
     <div class="studio-panel">
-      <h2 class="day-heading">Студия тем</h2>
+      <h2 class="day-heading">Редактор тем</h2>
 
       <div class="studio-hero-card">
         <button type="button" class="primary-btn" id="studio-create-btn">+ Создать новую тему</button>
