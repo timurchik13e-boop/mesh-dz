@@ -403,7 +403,9 @@ function syncBackroomsEye(active) {
   let prevTargetY = eyeTarget.y;
   let motionEnergy = 0;
   let shimmerTick = 0;
-  let pupilCurr = 0.23;
+  let pupilCurr = 0.22;
+  let pupilGoal = 0.22;
+  let nextPupilShiftAt = performance.now() + 2000;
 
   const hash2 = (x, y) => {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -429,34 +431,32 @@ function syncBackroomsEye(active) {
       shimmerTick += motionEnergy * 2.2;
     }
 
-    // Smooth 60fps eye tracking + nervous micro-saccade pupil tremor!
-    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.16;
-    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.16;
+    // Ultra-smooth cinematic eye tracking (no harsh tremor)
+    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.085;
+    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.085;
 
-    // Trigger extra glitch burst when moving cursor fast or periodically
-    if (now > glitchUntil && (Math.random() < 0.042 || (motionEnergy > 0.55 && Math.random() < 0.22))) {
-      glitchUntil = now + 130 + Math.random() * 220;
+    // Periodic chromatic glitch burst
+    if (now > glitchUntil && (Math.random() < 0.032 || (motionEnergy > 0.65 && Math.random() < 0.16))) {
+      glitchUntil = now + 120 + Math.random() * 200;
       glitchSeed = Math.random() * 100;
     }
     const isGlitch = now < glitchUntil;
 
-    const tremorAmp = 0.038 + motionEnergy * 0.055 + (isGlitch ? 0.085 : 0);
-    const tremorX = (Math.sin(now * 0.053) * 0.6 + Math.cos(now * 0.117) * 0.4) * tremorAmp;
-    const tremorY = (Math.cos(now * 0.061) * 0.6 + Math.sin(now * 0.131) * 0.4) * tremorAmp;
-
-    const yaw = eyeCurr.x * 0.74 + tremorX;
-    const pitch = eyeCurr.y * 0.54 + tremorY;
+    const yaw = eyeCurr.x * 0.72;
+    const pitch = eyeCurr.y * 0.52;
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch);
     const sinP = Math.sin(pitch);
 
-    // Dynamic pupil dilation + nervous pulsing tremor
-    const distFromCenter = Math.min(1, Math.hypot(eyeTarget.x, eyeTarget.y));
-    const breathe = Math.sin(now * 0.0028) * 0.028;
-    const pupilTremor = Math.sin(now * 0.048) * (0.012 + motionEnergy * 0.018) + (isGlitch ? (Math.sin(now * 0.19) * 0.032) : 0);
-    const pupilTarget = 0.165 + distFromCenter * 0.105 - motionEnergy * 0.045 + breathe + pupilTremor;
-    pupilCurr += (Math.max(0.125, Math.min(0.32, pupilTarget)) - pupilCurr) * 0.16;
+    // Smooth organic pupil size changes (pinpoint focus <-> wide dilation)
+    if (now >= nextPupilShiftAt) {
+      const modes = [0.115, 0.155, 0.22, 0.29, 0.34];
+      pupilGoal = modes[Math.floor(Math.random() * modes.length)];
+      nextPupilShiftAt = now + 2200 + Math.random() * 3200;
+    }
+    const breathe = Math.sin(now * 0.002) * 0.015;
+    pupilCurr += (Math.max(0.10, Math.min(0.36, pupilGoal + breathe)) - pupilCurr) * 0.045;
     const irisAngle = 0.52;
 
     // Realistic blink
