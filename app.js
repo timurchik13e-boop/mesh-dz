@@ -357,6 +357,7 @@ function applyTheme(themeId) {
       localStorage.setItem(STORAGE_THEME_KEY, ct.id);
       applyCustomThemeObject(ct);
       renderThemeMenu();
+      if (activeMode === 'studio') renderStudioTab();
       return;
     }
   }
@@ -389,6 +390,7 @@ function applyTheme(themeId) {
   }
 
   renderThemeMenu();
+  if (activeMode === 'studio') renderStudioTab();
 }
 
 function renderThemeMenu() {
@@ -411,22 +413,12 @@ function renderThemeMenu() {
 
   const customHtml = customList.length
     ? '<div class="theme-menu-divider"></div>' + customList.map((ct) => `
-        <div class="theme-row-custom">
-          <button class="theme-option ${ct.id === current ? 'active' : ''}" data-theme-id="${escapeHtml(ct.id)}">
-            <span>${escapeHtml(ct.name)}</span>
-            <span class="theme-check">${ct.id === current ? '✓' : ''}</span>
-          </button>
-          <button class="theme-mini-btn" data-share-id="${escapeHtml(ct.id)}" title="Скопировать код темы">📋</button>
-          <button class="theme-mini-btn" data-del-id="${escapeHtml(ct.id)}" title="Удалить тему">✕</button>
-        </div>
+        <button class="theme-option ${ct.id === current ? 'active' : ''}" data-theme-id="${escapeHtml(ct.id)}">
+          <span>${escapeHtml(ct.name)}</span>
+          <span class="theme-check">${ct.id === current ? '✓' : ''}</span>
+        </button>
       `).join('')
     : '';
-
-  const actionsHtml = `
-    <div class="theme-menu-divider"></div>
-    <button class="theme-action-btn" id="open-studio-btn">+ Создать свою тему</button>
-    <button class="theme-action-btn" id="open-import-btn">↓ Импорт по коду</button>
-  `;
 
   const hints = [];
   if (!xpUnlocked) hints.push('🔒 ??? · нажми ×5 на «Дневник»');
@@ -435,7 +427,7 @@ function renderThemeMenu() {
     ? `<div class="theme-secret-hint">${hints.join('<br/>')}</div>`
     : '';
 
-  menu.innerHTML = builtInHtml + customHtml + actionsHtml + hintHtml;
+  menu.innerHTML = builtInHtml + customHtml + hintHtml;
 
   menu.querySelectorAll('.theme-option').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -445,71 +437,179 @@ function renderThemeMenu() {
       document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
     });
   });
+}
 
-  menu.querySelectorAll('[data-share-id]').forEach((btn) => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      haptic('light');
-      const ct = getCustomThemes().find((c) => c.id === btn.dataset.shareId);
-      if (!ct) return;
-      showToast('Загружаю тему в облако…');
-      try {
-        const code = await uploadThemeToCloud(ct);
-        try {
-          await navigator.clipboard.writeText(code);
-          showToast(`Код ${code} скопирован!`);
-        } catch {
-          prompt('Короткий код темы (отправь другу):', code);
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('Ошибка облака — проверь интернет');
-      }
+async function shareCustomThemeById(id) {
+  const ct = getCustomThemes().find((c) => c.id === id);
+  if (!ct) return;
+  showToast('Загружаю тему в облако…');
+  try {
+    const code = await uploadThemeToCloud(ct);
+    if (activeMode === 'studio') renderStudioTab();
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast(`Код ${code} скопирован!`);
+    } catch {
+      prompt('Короткий код темы (отправь другу):', code);
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Ошибка облака — проверь интернет');
+  }
+}
+
+async function importThemeByCode(raw) {
+  const clean = (raw || '').trim();
+  if (!clean) return false;
+  let ct;
+  if (/^MESH-[A-Z0-9]{6}$/i.test(clean)) {
+    ct = await fetchThemeFromCloud(clean);
+  } else {
+    ct = decodeLegacyThemeCode(clean);
+  }
+  const list = getCustomThemes();
+  list.push(ct);
+  saveCustomThemes(list);
+  applyTheme(ct.id);
+  showToast(`Тема «${ct.name}» добавлена!`);
+  return true;
+}
+
+function renderStudioTab() {
+  const content = document.getElementById('content');
+  if (!content) return;
+  const current = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
+  const customList = getCustomThemes();
+
+  const cardsHtml = customList.length
+    ? customList.map((ct) => {
+        const isActive = ct.id === current;
+        const photo = ct.bgData || ct.bgUrl;
+        const previewStyle = photo
+          ? `background-image: url('${photo.replace(/'/g, "\\'")}')`
+          : `background: linear-gradient(135deg, ${ct.bg || '#0b1020'}, ${ct.accent || '#3b82f6'})`;
+        const codePill = ct.shareCode
+          ? `<span class="studio-code-pill">${escapeHtml(ct.shareCode)}</span>`
+          : '<span>Локальная тема</span>';
+        return `
+          <div class="studio-theme-card ${isActive ? 'is-active' : ''}">
+            <div class="studio-theme-top">
+              <div class="studio-theme-preview" style="${previewStyle}"></div>
+              <div class="studio-theme-meta">
+                <div class="studio-theme-name">${escapeHtml(ct.name)}</div>
+                <div class="studio-theme-sub">${codePill}</div>
+              </div>
+            </div>
+            <div class="studio-theme-actions">
+              <button type="button" class="studio-btn ${isActive ? 'studio-btn-primary' : ''}" data-studio-apply="${escapeHtml(ct.id)}">
+                ${isActive ? '✓ Активна' : 'Включить'}
+              </button>
+              <button type="button" class="studio-btn" data-studio-edit="${escapeHtml(ct.id)}" title="Редактировать тему">✏️ Редактор</button>
+              <button type="button" class="studio-btn" data-studio-share="${escapeHtml(ct.id)}" title="Поделиться кодом">📋 Код</button>
+              <button type="button" class="studio-btn studio-btn-icon studio-btn-danger" data-studio-del="${escapeHtml(ct.id)}" title="Удалить тему">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="studio-empty">Пока нет своих тем.<br/>Создай первую со своим фото и цветами или вставь код от друга выше.</div>';
+
+  content.innerHTML = `
+    <div class="studio-panel">
+      <h2 class="day-heading">Студия тем</h2>
+
+      <div class="studio-hero-card">
+        <button type="button" class="primary-btn" id="studio-create-btn">+ Создать новую тему</button>
+        <div class="studio-import-block">
+          <span class="field-label">Импорт темы по коду от друга</span>
+          <div class="studio-import-row">
+            <input type="text" id="studio-import-input" class="field-input" placeholder="MESH-7K9A2Q" autocomplete="off" />
+            <button type="button" class="studio-import-btn" id="studio-import-btn">Добавить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-section-title">Мои темы (${customList.length})</div>
+      <div class="studio-list">${cardsHtml}</div>
+    </div>
+  `;
+
+  document.getElementById('studio-create-btn').addEventListener('click', () => {
+    haptic('light');
+    openThemeStudio(null);
+  });
+
+  const importBtn = document.getElementById('studio-import-btn');
+  const importInput = document.getElementById('studio-import-input');
+  const runInlineImport = async () => {
+    const raw = (importInput.value || '').trim();
+    if (!raw) {
+      showToast('Вставь код темы');
+      return;
+    }
+    importBtn.disabled = true;
+    importBtn.textContent = '…';
+    try {
+      await importThemeByCode(raw);
+      importInput.value = '';
+    } catch (err) {
+      console.error(err);
+      showToast('Код не найден или неверный');
+    } finally {
+      importBtn.disabled = false;
+      importBtn.textContent = 'Добавить';
+    }
+  };
+  importBtn.addEventListener('click', runInlineImport);
+  importInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') runInlineImport();
+  });
+
+  content.querySelectorAll('[data-studio-apply]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('selection');
+      applyTheme(btn.dataset.studioApply);
     });
   });
 
-  menu.querySelectorAll('[data-del-id]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
+  content.querySelectorAll('[data-studio-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
       haptic('light');
-      const id = btn.dataset.delId;
+      const ct = getCustomThemes().find((c) => c.id === btn.dataset.studioEdit);
+      if (ct) openThemeStudio(ct);
+    });
+  });
+
+  content.querySelectorAll('[data-studio-share]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('light');
+      shareCustomThemeById(btn.dataset.studioShare);
+    });
+  });
+
+  content.querySelectorAll('[data-studio-del]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('light');
+      const id = btn.dataset.studioDel;
       const next = getCustomThemes().filter((c) => c.id !== id);
       saveCustomThemes(next);
       if (localStorage.getItem(STORAGE_THEME_KEY) === id) {
         applyTheme('dark');
       } else {
         renderThemeMenu();
+        renderStudioTab();
       }
       showToast('Тема удалена');
     });
   });
-
-  const openStudioBtn = document.getElementById('open-studio-btn');
-  if (openStudioBtn) {
-    openStudioBtn.addEventListener('click', () => {
-      menu.hidden = true;
-      document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
-      openThemeStudio();
-    });
-  }
-
-  const openImportBtn = document.getElementById('open-import-btn');
-  if (openImportBtn) {
-    openImportBtn.addEventListener('click', () => {
-      menu.hidden = true;
-      document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
-      document.getElementById('import-code-input').value = '';
-      document.getElementById('import-modal').hidden = false;
-    });
-  }
 }
 
 let studioDraftBgData = '';
 let studioPrevThemeId = 'dark';
+let editingCustomThemeId = null;
 
 function readStudioDraft() {
   return {
-    id: 'custom_' + Date.now(),
+    id: editingCustomThemeId || ('custom_' + Date.now()),
     name: (document.getElementById('ct-name').value || '').trim() || 'Моя тема',
     bg: document.getElementById('ct-bg').value,
     accent: document.getElementById('ct-accent').value,
@@ -531,12 +631,29 @@ function updateStudioLabels() {
   document.getElementById('ct-radius-val').textContent = `${document.getElementById('ct-radius').value} px`;
 }
 
-function openThemeStudio() {
+function openThemeStudio(existingTheme = null) {
   studioPrevThemeId = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
-  studioDraftBgData = '';
-  document.getElementById('ct-name').value = '';
-  document.getElementById('ct-bg-url').value = '';
-  document.getElementById('ct-photo-status').textContent = 'Фото не выбрано';
+  editingCustomThemeId = existingTheme ? existingTheme.id : null;
+  studioDraftBgData = existingTheme ? (existingTheme.bgData || '') : '';
+
+  document.getElementById('studio-title').textContent = existingTheme ? 'Редактор темы' : 'Создать свою тему';
+  document.getElementById('save-custom-theme').textContent = existingTheme ? 'Сохранить изменения' : 'Сохранить тему';
+
+  document.getElementById('ct-name').value = existingTheme ? (existingTheme.name || '') : '';
+  document.getElementById('ct-bg').value = existingTheme ? (existingTheme.bg || '#0b1020') : '#0b1020';
+  document.getElementById('ct-accent').value = existingTheme ? (existingTheme.accent || '#3b82f6') : '#3b82f6';
+  document.getElementById('ct-card').value = existingTheme ? (existingTheme.card || '#141b2d') : '#141b2d';
+  document.getElementById('ct-text-mode').value = existingTheme ? (existingTheme.textMode || 'light') : 'light';
+  document.getElementById('ct-blur').value = existingTheme ? String(existingTheme.blur ?? 4) : '4';
+  document.getElementById('ct-dim').value = existingTheme ? String(existingTheme.dim ?? 35) : '35';
+  document.getElementById('ct-alpha').value = existingTheme ? String(existingTheme.alpha ?? 78) : '78';
+  document.getElementById('ct-radius').value = existingTheme ? String(existingTheme.radius ?? 24) : '24';
+  document.getElementById('ct-bg-url').value = existingTheme ? (existingTheme.bgUrl || '') : '';
+  document.getElementById('ct-file').value = '';
+  document.getElementById('ct-photo-status').textContent = studioDraftBgData
+    ? `Фото загружено (${Math.round(studioDraftBgData.length / 1024)} КБ)`
+    : 'Фото не выбрано (при шаринге сохраняется в облако в HD!)';
+
   updateStudioLabels();
   document.getElementById('theme-modal').hidden = false;
   applyCustomThemeObject(readStudioDraft());
@@ -603,6 +720,7 @@ function setupThemeModals() {
 
   const cancelStudio = () => {
     themeModal.hidden = true;
+    editingCustomThemeId = null;
     applyTheme(studioPrevThemeId);
   };
 
@@ -612,12 +730,24 @@ function setupThemeModals() {
   document.getElementById('save-custom-theme').addEventListener('click', () => {
     const ct = readStudioDraft();
     const list = getCustomThemes();
-    list.push(ct);
+    const isEdit = Boolean(editingCustomThemeId);
+    if (isEdit) {
+      const idx = list.findIndex((c) => c.id === editingCustomThemeId);
+      if (idx !== -1) {
+        // Clear old shareCode so sharing generates a fresh cloud code with new edits
+        list[idx] = ct;
+      } else {
+        list.push(ct);
+      }
+    } else {
+      list.push(ct);
+    }
     try {
       saveCustomThemes(list);
+      editingCustomThemeId = null;
       themeModal.hidden = true;
       applyTheme(ct.id);
-      showToast(`Тема «${ct.name}» сохранена!`);
+      showToast(isEdit ? `Тема «${ct.name}» обновлена!` : `Тема «${ct.name}» сохранена!`);
     } catch {
       showToast('Слишком большое фото — попробуй URL или фото поменьше');
     }
@@ -1144,7 +1274,12 @@ function switchMode(mode, animate = true) {
     btn.classList.toggle('active', btn.dataset.mode === mode);
   });
 
-  if (mode === 'schedule') {
+  const dayTabsEl = document.getElementById('day-tabs');
+  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio');
+
+  if (mode === 'studio') {
+    renderStudioTab();
+  } else if (mode === 'schedule') {
     if (!activeWeekday) {
       const msk = getMoscowNow();
       activeWeekday = msk.weekday >= 1 && msk.weekday <= 5 ? msk.weekday : 1;
@@ -1157,7 +1292,9 @@ function switchMode(mode, animate = true) {
   }
 
   if (animate && prevMode !== mode) {
-    animateContent(mode === 'schedule' ? 'slide-from-right' : 'slide-from-left');
+    const order = ['homework', 'schedule', 'studio'];
+    const dir = order.indexOf(mode) >= order.indexOf(prevMode) ? 'slide-from-right' : 'slide-from-left';
+    animateContent(dir);
   }
 }
 
@@ -1209,7 +1346,8 @@ async function init() {
 
     const params = new URLSearchParams(window.location.search);
     activeDate = params.get('date') || homeworkData.days[homeworkData.days.length - 1]?.date;
-    const initialMode = params.get('tab') === 'schedule' ? 'schedule' : 'homework';
+    const tabParam = params.get('tab');
+    const initialMode = (tabParam === 'schedule' || tabParam === 'studio') ? tabParam : 'homework';
     switchMode(initialMode);
   } catch (err) {
     document.getElementById('content').innerHTML =
