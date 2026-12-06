@@ -1793,6 +1793,12 @@ function renderCasinoTab() {
   const score = getCasinoScore();
   casinoFlipping = false;
 
+  // Build 13 stacked golden rim layers (-6px .. +6px) for a genuine 14px-thick 3D coin
+  let edgesHtml = '';
+  for (let z = -6; z <= 6; z++) {
+    edgesHtml += `<div class="coin-edge" style="transform: translateZ(${z}px)"></div>`;
+  }
+
   content.innerHTML = `
     <div class="casino-panel">
       <div class="casino-table-card">
@@ -1800,7 +1806,8 @@ function renderCasinoTab() {
 
         <div class="coin-stage" id="coin-stage" title="Нажми, чтобы подбросить">
           <div class="coin-jump-wrap" id="coin-jump-wrap">
-            <div class="coin-3d landed-win" id="coin-3d">
+            <div class="coin-3d" id="coin-3d" style="transform: rotateX(0deg)">
+              ${edgesHtml}
               <div class="coin-face coin-face-win">
                 <span class="coin-symbol">✓</span>
                 <span class="coin-caption">Везёт</span>
@@ -1833,6 +1840,8 @@ function renderCasinoTab() {
   const tossBtn = document.getElementById('casino-toss-btn');
   const scoreEl = document.getElementById('casino-score');
 
+  let currentBaseAngle = 0; // 0 = win (✓), 180 = lose (✕)
+
   const flipCoin = () => {
     if (casinoFlipping) return;
     casinoFlipping = true;
@@ -1840,44 +1849,64 @@ function renderCasinoTab() {
     haptic('light');
 
     const isWin = Math.random() < 0.5;
+    const targetMod = isWin ? 0 : 180;
+    const deltaMod = (targetMod - currentBaseAngle + 360) % 360;
+    const totalSpin = 1440 + deltaMod; // 4 or 4.5 crisp full 3D flips
+    const startAngle = currentBaseAngle;
+    const duration = 2500;
+    const t0 = performance.now();
 
-    // Reset animations cleanly
-    jumpWrap.classList.remove('is-tossing');
-    shadow.classList.remove('is-tossing');
-    coin3d.classList.remove('spin-win', 'spin-lose', 'landed-win', 'landed-lose');
     resultEl.classList.remove('is-win', 'is-lose');
     resultEl.textContent = 'Монетка в воздухе…';
 
-    void coin3d.offsetWidth; // trigger reflow
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
 
-    jumpWrap.classList.add('is-tossing');
-    shadow.classList.add('is-tossing');
-    coin3d.classList.add(isWin ? 'spin-win' : 'spin-lose');
+      // Physics time-warp: normal fast launch -> cinema slow-motion in mid-air -> smooth settle
+      const s = 1 - Math.pow(1 - t, 1.38);
+      const u = Math.min(1, Math.max(0, s + 0.118 * Math.sin(2 * Math.PI * s)));
 
-    setTimeout(() => {
-      jumpWrap.classList.remove('is-tossing');
-      shadow.classList.remove('is-tossing');
-      coin3d.classList.remove('spin-win', 'spin-lose');
-      coin3d.classList.add(isWin ? 'landed-win' : 'landed-lose');
+      const arc = 4 * u * (1 - u); // 0 -> 1 -> 0 exact parabola
+      const y = -arc * 134;
+      const sc = 1 + arc * 0.24;
+      const rx = startAngle + totalSpin * u;
+      const ry = Math.sin(u * Math.PI) * 16; // slight 3D tilt so golden rim catches light
 
-      const sc = getCasinoScore();
-      if (isWin) {
-        sc.w += 1;
-        resultEl.textContent = 'Вам сегодня везёт!';
-        resultEl.classList.add('is-win');
-        haptic('medium');
+      jumpWrap.style.transform = `translateY(${y.toFixed(2)}px) scale(${sc.toFixed(3)})`;
+      coin3d.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+      shadow.style.transform = `scale(${(1 - arc * 0.54).toFixed(3)})`;
+      shadow.style.opacity = (0.92 - arc * 0.62).toFixed(3);
+
+      if (t < 1) {
+        requestAnimationFrame(step);
       } else {
-        sc.l += 1;
-        resultEl.textContent = 'Сегодня не ваш день';
-        resultEl.classList.add('is-lose');
-        haptic('heavy');
-      }
-      localStorage.setItem('mesh_casino_score_v1', JSON.stringify(sc));
-      scoreEl.innerHTML = `Везёт: <b class="win-num">${sc.w}</b> · Не везёт: <b class="lose-num">${sc.l}</b>`;
+        currentBaseAngle = targetMod;
+        jumpWrap.style.transform = 'translateY(0px) scale(1)';
+        coin3d.style.transform = `rotateY(0deg) rotateX(${currentBaseAngle}deg)`;
+        shadow.style.transform = 'scale(1)';
+        shadow.style.opacity = '0.92';
 
-      casinoFlipping = false;
-      tossBtn.disabled = false;
-    }, 2620);
+        const scData = getCasinoScore();
+        if (isWin) {
+          scData.w += 1;
+          resultEl.textContent = 'Вам сегодня везёт!';
+          resultEl.classList.add('is-win');
+          haptic('medium');
+        } else {
+          scData.l += 1;
+          resultEl.textContent = 'Сегодня не ваш день';
+          resultEl.classList.add('is-lose');
+          haptic('heavy');
+        }
+        localStorage.setItem('mesh_casino_score_v1', JSON.stringify(scData));
+        scoreEl.innerHTML = `Везёт: <b class="win-num">${scData.w}</b> · Не везёт: <b class="lose-num">${scData.l}</b>`;
+
+        casinoFlipping = false;
+        tossBtn.disabled = false;
+      }
+    };
+
+    requestAnimationFrame(step);
   };
 
   tossBtn.addEventListener('click', flipCoin);
