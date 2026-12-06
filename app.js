@@ -513,28 +513,29 @@ function syncBackroomsEye(active) {
     const shimmerInt = Math.floor(shimmerTick);
     const openFactor = Math.max(0.015, 1 - blink * 0.97);
 
-    // Structural anomaly deformation: iris & pupil swell oversized and burst OUT of the eyelids, then retract back!
+    // Smooth, subtle anomaly swell: iris & pupil gently peek past the eyelid rim and glide back in
     let deformAmt = 0;
     if (now >= nextDeformAt && deformStart === 0) {
       deformStart = now;
-      deformDur = 650 + Math.random() * 850;
-      deformStretchX = (Math.random() - 0.5) * 0.22; // slight chaotic iris/pupil offset during surge
-      deformStretchY = (Math.random() - 0.5) * 0.22;
-      deformWaveAmp = 0.26 + Math.random() * 0.22;   // how big it swells past the eyelids
+      deformDur = 1200 + Math.random() * 900;
+      deformStretchX = (Math.random() - 0.5) * 0.07;
+      deformStretchY = (Math.random() - 0.5) * 0.07;
+      deformWaveAmp = 0.09 + Math.random() * 0.08;
       deformPhase = Math.random() < 0.5 ? 1 : -1;
     }
     if (deformStart > 0) {
       const dp = (now - deformStart) / deformDur;
       if (dp >= 1) {
         deformStart = 0;
-        nextDeformAt = now + 1400 + Math.random() * 2600;
+        nextDeformAt = now + 1800 + Math.random() * 2800;
       } else {
-        deformAmt = Math.sin(dp * Math.PI); // 0 -> swells out of eyelids -> 0 back inside
+        const s = Math.sin(dp * Math.PI);
+        deformAmt = s * s; // C1-smooth bell curve: 0 -> gentle swell -> 0
       }
     }
 
     const activeIrisAngle = irisAngle + deformAmt * deformWaveAmp;
-    const activePupilAngle = pupilCurr + deformAmt * (deformWaveAmp * 0.85);
+    const activePupilAngle = pupilCurr + deformAmt * (deformWaveAmp * 0.80);
 
     // Ambient gothic static & glitch streaks outside the eye (red & crisp white)
     const staticTick = Math.floor(now / 120);
@@ -593,7 +594,8 @@ function syncBackroomsEye(active) {
         const z2 = sy * sinP + z1 * cosP;
         const polar = Math.acos(Math.max(-1, Math.min(1, z2)));
 
-        const isOverflowing = deformAmt > 0.12 && polar < activeIrisAngle && r2 < 1.05;
+        const overflowMargin = 0.18 * deformAmt;
+        const isOverflowing = deformAmt > 0.08 && polar < activeIrisAngle && ny >= upperLid - overflowMargin && ny <= lowerLid + overflowMargin && absNx < 1.04;
         const insideLids = absNx < 1.04 && ny >= upperLid && ny <= lowerLid;
 
         if (!insideLids && !isOverflowing) {
