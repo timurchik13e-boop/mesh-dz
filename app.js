@@ -2365,11 +2365,44 @@ function setupUpdatesModal() {
     </div>
   `).join('');
 
+  let verTaps = 0;
+  let verResetTimer = null;
+  let verOpenModalTimer = null;
+  let secretPhotoTimer = null;
+
   btn.addEventListener('click', () => {
     haptic('light');
-    modal.hidden = false;
-    localStorage.setItem(STORAGE_SEEN_VER_KEY, APP_VERSION);
-    if (dot) dot.hidden = true;
+    verTaps += 1;
+    clearTimeout(verResetTimer);
+    clearTimeout(verOpenModalTimer);
+
+    if (verTaps >= 10) {
+      verTaps = 0;
+      modal.hidden = true;
+      const photoOverlay = document.getElementById('secret-photo-overlay');
+      if (photoOverlay) {
+        photoOverlay.hidden = false;
+        haptic('heavy');
+        clearTimeout(secretPhotoTimer);
+        secretPhotoTimer = setTimeout(() => {
+          photoOverlay.hidden = true;
+        }, 5000);
+      }
+      return;
+    }
+
+    // If user is tapping rapidly, hold off opening the modal so they can easily reach 10 taps
+    verOpenModalTimer = setTimeout(() => {
+      if (verTaps === 1) {
+        modal.hidden = false;
+        localStorage.setItem(STORAGE_SEEN_VER_KEY, APP_VERSION);
+        if (dot) dot.hidden = true;
+      }
+    }, 240);
+
+    verResetTimer = setTimeout(() => {
+      verTaps = 0;
+    }, 1800);
   });
 
   if (closeBtn) {
