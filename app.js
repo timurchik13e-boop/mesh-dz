@@ -1805,8 +1805,9 @@ function renderCasinoTab() {
         <div class="casino-subtitle">Проверка удачи · 50 / 50</div>
 
         <div class="coin-stage" id="coin-stage" title="Нажми, чтобы подбросить">
+          <div class="coin-table-mat" aria-hidden="true"></div>
           <div class="coin-jump-wrap" id="coin-jump-wrap">
-            <div class="coin-3d" id="coin-3d" style="transform: rotateX(0deg)">
+            <div class="coin-3d" id="coin-3d" style="transform: rotateX(48deg)">
               ${edgesHtml}
               <div class="coin-face coin-face-win">
                 <span class="coin-symbol">✓</span>
@@ -1840,7 +1841,8 @@ function renderCasinoTab() {
   const tossBtn = document.getElementById('casino-toss-btn');
   const scoreEl = document.getElementById('casino-score');
 
-  let currentBaseAngle = 0; // 0 = win (✓), 180 = lose (✕)
+  const TABLE_TILT = 48; // resting perspective angle on the casino felt table
+  let currentFaceMod = 0; // 0 = win (✓), 180 = lose (✕)
 
   const flipCoin = () => {
     if (casinoFlipping) return;
@@ -1850,41 +1852,62 @@ function renderCasinoTab() {
 
     const isWin = Math.random() < 0.5;
     const targetMod = isWin ? 0 : 180;
-    const deltaMod = (targetMod - currentBaseAngle + 360) % 360;
-    const totalSpin = 1440 + deltaMod; // 4 or 4.5 crisp full 3D flips
-    const startAngle = currentBaseAngle;
-    const duration = 2500;
+    const deltaMod = (targetMod - currentFaceMod + 360) % 360;
+    const startAngle = currentFaceMod + TABLE_TILT;
+    const totalSpin = 1440 + deltaMod; // lands cleanly at targetMod + TABLE_TILT
+    const flightDuration = 2350;
+    const settleDuration = 520;
+    const totalDuration = flightDuration + settleDuration;
     const t0 = performance.now();
+    let impactHapticFired = false;
 
     resultEl.classList.remove('is-win', 'is-lose');
     resultEl.textContent = 'Монетка в воздухе…';
 
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / duration);
+      const elapsed = now - t0;
 
-      // Physics time-warp: normal fast launch -> cinema slow-motion in mid-air -> smooth settle
-      const s = 1 - Math.pow(1 - t, 1.38);
-      const u = Math.min(1, Math.max(0, s + 0.118 * Math.sin(2 * Math.PI * s)));
+      if (elapsed < flightDuration) {
+        const t = Math.min(1, elapsed / flightDuration);
+        // Normal fast launch -> cinema slow-motion in mid-air -> smooth fall to table
+        const s = 1 - Math.pow(1 - t, 1.38);
+        const u = Math.min(1, Math.max(0, s + 0.118 * Math.sin(2 * Math.PI * s)));
 
-      const arc = 4 * u * (1 - u); // 0 -> 1 -> 0 exact parabola
-      const y = -arc * 134;
-      const sc = 1 + arc * 0.24;
-      const rx = startAngle + totalSpin * u;
-      const ry = Math.sin(u * Math.PI) * 16; // slight 3D tilt so golden rim catches light
+        const arc = 4 * u * (1 - u);
+        const y = -arc * 142;
+        const sc = 1 + arc * 0.22;
+        const rx = startAngle + totalSpin * u;
+        const ry = Math.sin(u * Math.PI) * 16;
 
-      jumpWrap.style.transform = `translateY(${y.toFixed(2)}px) scale(${sc.toFixed(3)})`;
-      coin3d.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
-      shadow.style.transform = `scale(${(1 - arc * 0.54).toFixed(3)})`;
-      shadow.style.opacity = (0.92 - arc * 0.62).toFixed(3);
+        jumpWrap.style.transform = `translateY(${y.toFixed(2)}px) scale(${sc.toFixed(3)})`;
+        coin3d.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+        shadow.style.transform = `scale(${(1 - arc * 0.56).toFixed(3)})`;
+        shadow.style.opacity = (0.95 - arc * 0.65).toFixed(3);
+        requestAnimationFrame(step);
+      } else if (elapsed < totalDuration) {
+        if (!impactHapticFired) {
+          impactHapticFired = true;
+          haptic('light');
+        }
+        // Metallic bounce & damped wobble onto the casino table
+        const p = Math.min(1, (elapsed - flightDuration) / settleDuration);
+        const decay = Math.pow(1 - p, 2);
+        const bounce = Math.abs(Math.sin(p * Math.PI * 2)) * 16 * decay;
+        const wobbleX = Math.sin(p * Math.PI * 3.5) * 14 * decay;
+        const wobbleY = Math.cos(p * Math.PI * 2.5) * 8 * decay;
+        const endAngle = targetMod + TABLE_TILT;
 
-      if (t < 1) {
+        jumpWrap.style.transform = `translateY(${(-bounce).toFixed(2)}px) scale(${(1 + bounce * 0.004).toFixed(3)})`;
+        coin3d.style.transform = `rotateY(${wobbleY.toFixed(2)}deg) rotateX(${(endAngle + wobbleX).toFixed(2)}deg)`;
+        shadow.style.transform = `scale(${(1 - bounce * 0.014).toFixed(3)})`;
+        shadow.style.opacity = (0.95 - bounce * 0.015).toFixed(3);
         requestAnimationFrame(step);
       } else {
-        currentBaseAngle = targetMod;
+        currentFaceMod = targetMod;
         jumpWrap.style.transform = 'translateY(0px) scale(1)';
-        coin3d.style.transform = `rotateY(0deg) rotateX(${currentBaseAngle}deg)`;
+        coin3d.style.transform = `rotateY(0deg) rotateX(${currentFaceMod + TABLE_TILT}deg)`;
         shadow.style.transform = 'scale(1)';
-        shadow.style.opacity = '0.92';
+        shadow.style.opacity = '0.95';
 
         const scData = getCasinoScore();
         if (isWin) {
