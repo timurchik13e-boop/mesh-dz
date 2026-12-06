@@ -3227,3 +3227,472 @@ body[data-theme="backrooms"] .mode-slider {
   background: linear-gradient(135deg, #dc2626, #7f1d1d);
   box-shadow: 0 4px 16px rgba(220, 38, 38, 0.48);
 }
+
+/* ===== TBucks Header Pill (visible only in Casino theme) ===== */
+.tbucks-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 197, 66, 0.48);
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.22), rgba(180, 125, 16, 0.24));
+  color: #fde047;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.35), 0 4px 12px rgba(0, 0, 0, 0.30);
+  transition: transform 0.16s var(--spring);
+}
+
+.tbucks-pill-btn:active {
+  transform: scale(0.94);
+}
+
+.tbucks-pill-btn[hidden] {
+  display: none;
+}
+
+.tbuck-sym {
+  font-weight: 900;
+  color: #f5c542;
+}
+
+/* ===== Casino Clicker Card ===== */
+.casino-section-card {
+  position: relative;
+  padding: 18px 16px;
+  border-radius: var(--radius-xl, 24px);
+  background: radial-gradient(circle at 50% 25%, rgba(20, 83, 55, 0.62) 0%, rgba(6, 26, 17, 0.92) 85%);
+  border: 1.5px solid rgba(245, 197, 66, 0.34);
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 14px 36px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clicker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.clicker-bal {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: -0.02em;
+}
+
+.clicker-nick-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 197, 66, 0.12);
+  border: 1px solid rgba(245, 197, 66, 0.25);
+}
+
+.clicker-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0 4px;
+}
+
+.tbuck-tap-btn {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 5px solid #fde047;
+  background: radial-gradient(circle at 32% 28%, #fef08a 0%, #eab308 45%, #a16207 100%);
+  color: #1c1202;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.45),
+    0 10px 28px rgba(234, 179, 8, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.50);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tbuck-tap-btn:active {
+  transform: scale(0.91);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 4px 14px rgba(234, 179, 8, 0.45);
+}
+
+.tbuck-tap-sym {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tbuck-tap-sub {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.tbuck-float-pop {
+  position: absolute;
+  pointer-events: none;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  animation: tbuckFloatUp 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  z-index: 6;
+}
+
+@keyframes tbuckFloatUp {
+  0%   { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(1.15); }
+}
+
+/* ===== Live Online Roulette (Red / Black) ===== */
+.roulette-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roulette-timer-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid rgba(245, 197, 66, 0.34);
+  color: #fde047;
+}
+
+.roulette-timer-pill.is-spinning {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.48);
+  color: #fca5a5;
+}
+
+.roulette-viewport {
+  position: relative;
+  height: 68px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(3, 14, 9, 0.88);
+  border: 1.5px solid rgba(245, 197, 66, 0.36);
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+.roulette-pointer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.95);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.roulette-pointer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid #fde047;
+}
+
+.roulette-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 8px 0;
+  will-change: transform;
+}
+
+.roulette-tile {
+  flex: 0 0 54px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.roulette-tile.is-red {
+  background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+}
+
+.roulette-tile.is-black {
+  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+}
+
+.roulette-history {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.roulette-hist-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.roulette-hist-dot.is-red { background: #dc2626; }
+.roulette-hist-dot.is-black { background: #1e293b; }
+
+.roulette-bet-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.roulette-bet-input {
+  width: 86px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 197, 66, 0.34);
+  background: rgba(3, 14, 9, 0.72);
+  color: #fde047;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+}
+
+.roulette-quick-btn {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 197, 66, 0.25);
+  background: rgba(245, 197, 66, 0.10);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.roulette-quick-btn:active {
+  transform: scale(0.95);
+}
+
+.roulette-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.roulette-side-btn {
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.14s var(--spring), opacity 0.14s ease;
+}
+
+.roulette-side-btn:active {
+  transform: scale(0.96);
+}
+
+.roulette-side-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.roulette-side-btn.is-red {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.30);
+}
+
+.roulette-side-btn.is-black {
+  background: linear-gradient(135deg, #334155, #0f172a);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.45);
+}
+
+.roulette-side-sub {
+  font-size: 0.70rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+.roulette-status-msg {
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  min-height: 20px;
+}
+
+.roulette-status-msg.is-win { color: #4ade80; }
+.roulette-status-msg.is-lose { color: #f87171; }
+
+.live-bets-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(245, 197, 66, 0.18);
+}
+
+.live-bets-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(245, 197, 66, 0.80);
+  display: flex;
+  justify-content: space-between;
+}
+
+.live-bets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.live-bet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(3, 14, 9, 0.56);
+  border: 1px solid rgba(245, 197, 66, 0.16);
+  font-size: 0.80rem;
+}
+
+.live-bet-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.live-bet-badge {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.live-bet-badge.is-red { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); }
+.live-bet-badge.is-black { background: #94a3b8; }
+
+.live-bet-author {
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-bet-amt {
+  font-weight: 800;
+  color: #fde047;
+  white-space: nowrap;
+}
+
+/* ===== TBucks Leaderboard ===== */
+.lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(3, 14, 9, 0.55);
+  border: 1px solid rgba(245, 197, 66, 0.16);
+  font-size: 0.84rem;
+}
+
+.lb-row.is-me {
+  border-color: rgba(253, 224, 71, 0.60);
+  background: rgba(245, 197, 66, 0.14);
+}
+
+.lb-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.lb-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(245, 197, 66, 0.15);
+  color: #fde047;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lb-row.is-top1 .lb-rank { background: #f5c542; color: #1c1202; }
+.lb-row.is-top2 .lb-rank { background: #cbd5e1; color: #0f172a; }
+.lb-row.is-top3 .lb-rank { background: #d97706; color: #ffffff; }
+
+.lb-name {
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-bal {
+  font-weight: 900;
+  color: #fde047;
+  white-space: nowrap;
+}
