@@ -173,8 +173,15 @@ body {
 .xp-hills,
 .ny-bg,
 .snow-layer,
-.garland {
+.garland,
+.matrix-layer,
+.crt-scanlines {
   display: none;
+}
+
+.footer-trigger {
+  cursor: pointer;
+  user-select: none;
 }
 
 .app {
@@ -1354,6 +1361,166 @@ body[data-theme="newyear"] .schedule-live {
 body[data-theme="newyear"] .footer-hint {
   color: rgba(255, 240, 210, 0.72);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* =========================================================
+   SECRET THEME #2: HACKER // MATRIX TERMINAL
+   ========================================================= */
+body[data-theme="hacker"] {
+  --bg: #020804;
+  --text: #b7ffca;
+  --text-secondary: rgba(0, 255, 65, 0.68);
+  --text-tertiary: rgba(0, 255, 65, 0.42);
+
+  --glass-bg: rgba(3, 16, 7, 0.84);
+  --glass-bg-strong: rgba(4, 18, 8, 0.90);
+  --glass-inner: rgba(0, 255, 65, 0.05);
+  --glass-border: rgba(0, 255, 65, 0.36);
+  --glass-highlight: rgba(0, 255, 65, 0.45);
+  --glass-shadow: 0 0 20px rgba(0, 255, 65, 0.10), 0 8px 24px rgba(0, 0, 0, 0.65);
+
+  --pill-track: rgba(0, 255, 65, 0.08);
+  --pill-active-bg: #00ff41;
+  --pill-active-text: #020804;
+
+  --accent: #00ff41;
+  --green: #00ff41;
+  --amber: #ffe600;
+
+  --radius-xl: 6px;
+  --radius-lg: 4px;
+  --radius-md: 3px;
+  font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "Courier New", monospace;
+}
+
+body[data-theme="hacker"] .orb {
+  display: none;
+}
+
+body[data-theme="hacker"] .matrix-layer {
+  display: block;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body[data-theme="hacker"] .crt-scanlines {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 65, 0.03) 0px,
+    rgba(0, 255, 65, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.matrix-col {
+  position: absolute;
+  top: -180px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.15;
+  color: rgba(0, 255, 65, 0.32);
+  text-shadow: 0 0 6px rgba(0, 255, 65, 0.45);
+  white-space: pre;
+  user-select: none;
+  animation-name: matrixFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes matrixFall {
+  0% {
+    transform: translate3d(0, -160px, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0);
+    opacity: 0;
+  }
+}
+
+body[data-theme="hacker"] .title::before {
+  content: "> ";
+  color: #00ff41;
+}
+
+body[data-theme="hacker"] .title::after {
+  content: "_";
+  color: #00ff41;
+  animation: blinkCursor 1s steps(2, start) infinite;
+}
+
+@keyframes blinkCursor {
+  to { visibility: hidden; }
+}
+
+body[data-theme="hacker"] .header-glass,
+body[data-theme="hacker"] .card,
+body[data-theme="hacker"] .lesson-row,
+body[data-theme="hacker"] .schedule-live {
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(0, 255, 65, 0.42);
+  box-shadow: 0 0 18px rgba(0, 255, 65, 0.12), inset 0 1px 0 rgba(0, 255, 65, 0.25);
+}
+
+body[data-theme="hacker"] .mode-switch,
+body[data-theme="hacker"] .day-tabs,
+body[data-theme="hacker"] .mode-slider,
+body[data-theme="hacker"] .day-slider,
+body[data-theme="hacker"] .mode-btn,
+body[data-theme="hacker"] .day-tab,
+body[data-theme="hacker"] .theme-pill-btn,
+body[data-theme="hacker"] .copy-btn,
+body[data-theme="hacker"] .room-pill,
+body[data-theme="hacker"] .badge {
+  border-radius: 4px;
+}
+
+body[data-theme="hacker"] .mode-btn.active {
+  color: #020804;
+  font-weight: 700;
+}
+
+body[data-theme="hacker"] .theme-menu {
+  border-radius: 4px;
+  border: 1px solid #00ff41;
+  background: #031208;
+}
+
+body[data-theme="hacker"] .theme-option {
+  border-radius: 3px;
+}
+
+body[data-theme="hacker"] .cdz-item input[type="checkbox"] {
+  border-radius: 2px;
+  border-color: #00ff41;
+}
+
+body[data-theme="hacker"] .cdz-item input[type="checkbox"]:checked {
+  background: #00ff41;
+}
+
+body[data-theme="hacker"] .cdz-item input[type="checkbox"]:checked::after {
+  border-color: #020804;
+}
+
+body[data-theme="hacker"] .toast {
+  border-radius: 4px;
+  border: 1px solid #00ff41;
+  background: #031208;
+  color: #00ff41;
 }
 
 body[data-theme="xp"] .theme-menu {
