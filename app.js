@@ -28,7 +28,7 @@ const STORAGE_CUSTOM_THEMES_KEY = 'mesh_custom_themes_v1';
 
 const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
-  { id: 'light',   name: 'Frost',         swatch: 'linear-gradient(135deg, #ffffff, #cbd5e1)', meta: '#dce5f2' },
+  { id: 'space',   name: 'Космос 🌌',     swatch: 'linear-gradient(135deg, #a855f7, #06b6d4)', meta: '#050412' },
   { id: 'newyear', name: 'Новый год 🎄',  swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
@@ -78,6 +78,39 @@ function showToast(msg) {
   toast.classList.add('show');
   clearTimeout(window.__toastTimer);
   window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function syncStars(active) {
+  const layer = document.getElementById('stars-layer');
+  if (!layer) return;
+  if (!active) {
+    layer.innerHTML = '';
+    return;
+  }
+  if (layer.childElementCount > 0) return;
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement('span');
+    s.className = 'twinkle-star';
+    const size = (1.5 + Math.random() * 2.2).toFixed(1);
+    s.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+    s.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+    s.style.width = `${size}px`;
+    s.style.height = `${size}px`;
+    s.style.setProperty('--twinkle-dur', `${(2.4 + Math.random() * 3.6).toFixed(2)}s`);
+    s.style.setProperty('--twinkle-delay', `${(Math.random() * 4).toFixed(2)}s`);
+    frag.appendChild(s);
+  }
+  for (let i = 0; i < 2; i++) {
+    const m = document.createElement('span');
+    m.className = 'shooting-star';
+    m.style.top = `${10 + i * 28}%`;
+    m.style.left = `${15 + i * 35}%`;
+    m.style.setProperty('--shoot-delay', `${i * 5.5 + 1.5}s`);
+    frag.appendChild(m);
+  }
+  layer.appendChild(frag);
 }
 
 function syncSnow(active) {
@@ -187,6 +220,7 @@ function applyCustomThemeObject(ct) {
   document.documentElement.setAttribute('data-theme', 'custom');
   document.body.setAttribute('data-theme', 'custom');
   syncSnow(false);
+  syncStars(false);
   syncMatrix(false);
 
   const isLightText = ct.textMode !== 'dark';
@@ -363,11 +397,13 @@ function applyTheme(themeId) {
   }
 
   clearCustomThemeVars();
-  const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
+  const normalizedId = themeId === 'light' ? 'space' : themeId;
+  const theme = THEMES.find((t) => t.id === normalizedId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', theme.id);
   document.body.setAttribute('data-theme', theme.id);
   localStorage.setItem(STORAGE_THEME_KEY, theme.id);
   syncSnow(theme.id === 'newyear');
+  syncStars(theme.id === 'space');
   syncMatrix(theme.id === 'hacker');
 
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -1299,7 +1335,7 @@ function switchMode(mode, animate = true) {
 }
 
 async function init() {
-  const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || (tg && tg.colorScheme === 'light' ? 'light' : 'dark');
+  const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
   applyTheme(savedTheme);
   setupSecretXpTrigger();
   setupSecretHackerTrigger();
