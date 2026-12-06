@@ -1,6 +1,6 @@
 import json
 import os
-import urllib.request
+import subprocess
 from datetime import datetime, timezone, timedelta
 
 MSK = timezone(timedelta(hours=3))
@@ -29,14 +29,23 @@ def send_telegram(token: str, chat_id: str, text: str, site_url: str) -> None:
                 ]
             ]
         }
-    req = urllib.request.Request(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json; charset=utf-8"},
-        method="POST",
+    res = subprocess.run(
+        [
+            "curl", "-4", "-fsS",
+            "--retry", "4", "--retry-delay", "2", "--retry-all-errors",
+            "-X", "POST",
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            "-H", "Content-Type: application/json; charset=utf-8",
+            "-d", json.dumps(payload, ensure_ascii=False),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=45,
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        print("Telegram response:", resp.read().decode("utf-8"))
+    print("Telegram response:", res.stdout)
+    if res.returncode != 0:
+        print("Telegram stderr:", res.stderr)
+        raise SystemExit(res.returncode)
 
 
 def main() -> None:
