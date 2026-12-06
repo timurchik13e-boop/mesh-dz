@@ -75,21 +75,33 @@ function syncSnow(active) {
   }
   if (layer.childElementCount > 0) return;
 
+  const glyphs = ['❄', '❅', '✻', '❄'];
   const frag = document.createDocumentFragment();
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 55; i++) {
     const flake = document.createElement('span');
-    flake.className = 'snowflake';
-    const size = (3 + (i % 4) * 1.4).toFixed(1);
-    const left = ((i * 4.2 + (i % 3) * 2.1) % 98).toFixed(1);
-    const dur = (7 + (i % 6) * 1.8).toFixed(1);
-    const delay = (-((i * 1.3) % 10)).toFixed(1);
-    const drift = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 8)) + 'px';
-    flake.style.width = `${size}px`;
-    flake.style.height = `${size}px`;
+    const isGlyph = i % 2 === 0;
+    flake.className = isGlyph ? 'snowflake' : 'snowflake dot';
+    const left = ((i * 1.85 + (i % 5) * 3.7) % 99).toFixed(1);
+    const dur = (6.5 + (i % 8) * 1.5).toFixed(1);
+    const delay = (-((i * 0.9) % 14)).toFixed(1);
+    const drift = ((i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 9)) + 'px';
+    const rot = ((i % 2 === 0 ? 1 : -1) * (120 + (i % 4) * 60)) + 'deg';
+    const op = (0.55 + (i % 4) * 0.12).toFixed(2);
+
+    if (isGlyph) {
+      flake.textContent = glyphs[i % glyphs.length];
+      flake.style.fontSize = `${(9 + (i % 5) * 2.4).toFixed(1)}px`;
+    } else {
+      const size = (3.5 + (i % 4) * 1.5).toFixed(1);
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+    }
     flake.style.left = `${left}%`;
     flake.style.animationDuration = `${dur}s`;
     flake.style.animationDelay = `${delay}s`;
     flake.style.setProperty('--drift', drift);
+    flake.style.setProperty('--rot', rot);
+    flake.style.setProperty('--op', op);
     frag.appendChild(flake);
   }
   layer.appendChild(frag);
@@ -104,9 +116,6 @@ function applyTheme(themeId) {
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme.meta);
-
-  const dotEl = document.getElementById('theme-dot');
-  if (dotEl) dotEl.style.background = theme.swatch;
 
   const labelEl = document.getElementById('theme-label');
   if (labelEl) labelEl.textContent = theme.name;
@@ -129,10 +138,7 @@ function renderThemeMenu() {
     .filter((t) => !t.secret || xpUnlocked)
     .map((t) => `
       <button class="theme-option ${t.id === current ? 'active' : ''}" data-theme-id="${t.id}">
-        <span class="theme-option-left">
-          <span class="theme-swatch" style="background:${t.swatch}"></span>
-          <span>${t.name}</span>
-        </span>
+        <span>${t.name}</span>
         <span class="theme-check">${t.id === current ? '✓' : ''}</span>
       </button>
     `)
