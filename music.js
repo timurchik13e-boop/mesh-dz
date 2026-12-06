@@ -1,9 +1,10 @@
 /* =====================================================================
-   МЭШ Дневник — Встроенная музыкальная библиотека и плеер (v3.4)
-   - 6 встроенных Lo-Fi / Chill / Ambient треков (Web Audio API, 100% без обрывов)
-   - Загрузка своих MP3 / M4A / WAV / OGG с устройства (сохраняются в IndexedDB)
+   МЭШ Дневник — Музыкальная библиотека + Онлайн-поиск (SoundCloud/Audius) v3.5
+   - Онлайн-поиск полных треков и «Тренды» через Audius Public API (без ключей)
+   - Скачивание/сохранение найденных треков прямо в библиотеку сайта (IndexedDB)
+   - Загрузка своих MP3 / M4A / WAV с устройства + 6 встроенных Lo-Fi/Chill треков
    - Плавная громкость через GainNode (работает и на iPhone / Telegram Mini App)
-   - Постоянный мини-плеер внизу (музыка не прерывается при смене вкладок)
+   - Постоянный мини-плеер внизу (не прерывается при смене вкладок)
    ===================================================================== */
 (function () {
   const VOL_KEY = 'mesh_music_vol_v1';
@@ -12,9 +13,19 @@
   const SHUFFLE_KEY = 'mesh_music_shuffle_v1';
   const DB_NAME = 'mesh_music_db_v1';
   const DB_STORE = 'tracks';
+  const AUDIUS_API = 'https://api.audius.co/v1';
+  const AUDIUS_APP = 'mesh_dz';
+
+  const QUICK_GENRES = [
+    { label: '🔥 Тренды', query: '' },
+    { label: 'Phonk', query: 'phonk' },
+    { label: 'Lo-Fi', query: 'lofi chill' },
+    { label: 'Hip-Hop', query: 'hip hop' },
+    { label: 'Electronic', query: 'electronic' },
+    { label: 'Synthwave', query: 'synthwave' }
+  ];
 
   // ---- Built-in curated study/chill tracks (Web Audio engine) ----
-  // Frequencies in Hz for lush jazz/chill chord voicings
   const BUILTIN_TRACKS = [
     {
       id: 'builtin_midnight_lofi',
@@ -26,10 +37,10 @@
       bpm: 76,
       style: 'lofi',
       chords: [
-        [146.83, 220.00, 261.63, 329.63, 392.00], // Dm9
-        [196.00, 246.94, 329.63, 349.23, 440.00], // G13
-        [130.81, 196.00, 246.94, 293.66, 329.63], // Cmaj9
-        [110.00, 164.81, 207.65, 261.63, 329.63]  // Am9
+        [146.83, 220.00, 261.63, 329.63, 392.00],
+        [196.00, 246.94, 329.63, 349.23, 440.00],
+        [130.81, 196.00, 246.94, 293.66, 329.63],
+        [110.00, 164.81, 207.65, 261.63, 329.63]
       ],
       melody: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.5],
       vinyl: 0.018,
@@ -45,10 +56,10 @@
       bpm: 70,
       style: 'rain',
       chords: [
-        [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
-        [164.81, 196.00, 246.94, 293.66, 392.00], // Em7
-        [146.83, 174.61, 220.00, 261.63, 329.63], // Dm9
-        [130.81, 164.81, 196.00, 246.94, 293.66]  // Cmaj9
+        [174.61, 220.00, 261.63, 329.63, 392.00],
+        [164.81, 196.00, 246.94, 293.66, 392.00],
+        [146.83, 174.61, 220.00, 261.63, 329.63],
+        [130.81, 164.81, 196.00, 246.94, 293.66]
       ],
       melody: [440.00, 523.25, 587.33, 659.25, 783.99],
       vinyl: 0.01,
@@ -64,10 +75,10 @@
       bpm: 62,
       style: 'ambient',
       chords: [
-        [130.81, 196.00, 246.94, 329.63, 392.00], // Cmaj7
-        [110.00, 164.81, 196.00, 261.63, 329.63], // Am7
-        [174.61, 220.00, 261.63, 329.63, 440.00], // Fmaj7
-        [196.00, 246.94, 293.66, 392.00, 440.00]  // G6
+        [130.81, 196.00, 246.94, 329.63, 392.00],
+        [110.00, 164.81, 196.00, 261.63, 329.63],
+        [174.61, 220.00, 261.63, 329.63, 440.00],
+        [196.00, 246.94, 293.66, 392.00, 440.00]
       ],
       melody: [523.25, 659.25, 783.99, 987.77, 1046.5],
       vinyl: 0,
@@ -83,10 +94,10 @@
       bpm: 94,
       style: 'synth',
       chords: [
-        [110.00, 164.81, 220.00, 261.63, 329.63], // Am
-        [174.61, 220.00, 261.63, 349.23, 440.00], // F
-        [130.81, 196.00, 261.63, 329.63, 392.00], // C
-        [196.00, 246.94, 293.66, 392.00, 493.88]  // G
+        [110.00, 164.81, 220.00, 261.63, 329.63],
+        [174.61, 220.00, 261.63, 349.23, 440.00],
+        [130.81, 196.00, 261.63, 329.63, 392.00],
+        [196.00, 246.94, 293.66, 392.00, 493.88]
       ],
       melody: [440.00, 523.25, 587.33, 659.25, 783.99, 880.00],
       vinyl: 0.008,
@@ -102,10 +113,10 @@
       bpm: 82,
       style: 'lofi',
       chords: [
-        [164.81, 246.94, 293.66, 392.00, 440.00], // Em9
-        [110.00, 196.00, 246.94, 277.18, 329.63], // A13
-        [146.83, 220.00, 277.18, 329.63, 369.99], // Dmaj9
-        [123.47, 185.00, 220.00, 293.66, 369.99]  // Bm9
+        [164.81, 246.94, 293.66, 392.00, 440.00],
+        [110.00, 196.00, 246.94, 277.18, 329.63],
+        [146.83, 220.00, 277.18, 329.63, 369.99],
+        [123.47, 185.00, 220.00, 293.66, 369.99]
       ],
       melody: [587.33, 659.25, 739.99, 880.00, 987.77],
       vinyl: 0.02,
@@ -121,10 +132,10 @@
       bpm: 58,
       style: 'ambient',
       chords: [
-        [146.83, 220.00, 261.63, 329.63], // Dm7
-        [116.54, 174.61, 220.00, 293.66], // Bbmaj7
-        [174.61, 220.00, 261.63, 349.23], // Fmaj7
-        [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+        [146.83, 220.00, 261.63, 329.63],
+        [116.54, 174.61, 220.00, 293.66],
+        [174.61, 220.00, 261.63, 349.23],
+        [130.81, 196.00, 246.94, 329.63]
       ],
       melody: [440.00, 523.25, 587.33, 698.46, 880.00],
       vinyl: 0,
@@ -133,10 +144,18 @@
   ];
 
   // ---- State ----
-  let userTracks = [];
-  let activeFilter = 'all'; // 'all' | 'lofi' | 'custom'
-  let currentTrackId = BUILTIN_TRACKS[0].id;
+  let userTracks = [];        // Saved in IndexedDB (uploaded MP3s + downloaded/saved online tracks)
+  let onlineResults = [];     // Current Audius search / trending tracks
+  let onlineQuery = '';
+  let onlineLoading = false;
+  let onlineError = '';
+  let onlineLoadedOnce = false;
+  let downloadingIds = new Set();
+
+  let activeFilter = 'discover'; // 'discover' | 'custom' | 'lofi'
+  let currentTrack = BUILTIN_TRACKS[0];
   let isPlaying = false;
+  let isBuffering = false;
   let hasStartedOnce = false;
   let volume = clampNum(parseFloat(localStorage.getItem(VOL_KEY) ?? '0.72'), 0, 1);
   let lastNonZeroVol = volume > 0.05 ? volume : 0.72;
@@ -149,7 +168,9 @@
   let masterGain = null;
   let masterFilter = null;
   let analyser = null;
-  let audioEl = null;
+  let audioEl = null;          // CORS-enabled <audio> routed through Web Audio GainNode
+  let fallbackAudioEl = null;  // Plain <audio> fallback if a node lacks CORS headers
+  let activeAudio = null;
   let mediaSourceNode = null;
   let activeObjectUrl = null;
 
@@ -160,28 +181,13 @@
   let synthElapsedBeforePause = 0;
   let noiseNodes = [];
 
-  // Visualizer animation frame
+  // Visualizer & UI timers
   let vizRaf = 0;
   let uiTickTimer = null;
 
   function clampNum(v, min, max) {
     if (!Number.isFinite(v)) return min;
     return Math.max(min, Math.min(max, v));
-  }
-
-  function getAllTracks() {
-    return [...userTracks, ...BUILTIN_TRACKS];
-  }
-
-  function getFilteredTracks() {
-    const all = getAllTracks();
-    if (activeFilter === 'custom') return userTracks;
-    if (activeFilter === 'lofi') return BUILTIN_TRACKS;
-    return all;
-  }
-
-  function getCurrentTrack() {
-    return getAllTracks().find((t) => t.id === currentTrackId) || BUILTIN_TRACKS[0];
   }
 
   function formatTime(sec) {
@@ -200,7 +206,24 @@
       .replace(/"/g, '&quot;');
   }
 
-  // ---- IndexedDB for user uploaded audio files ----
+  function isAudioTrack(t) {
+    return !!(t && (t.isCustom || t.isOnline || t.streamUrl || t.blob));
+  }
+
+  function getPlayQueue() {
+    if (activeFilter === 'discover' && onlineResults.length) return onlineResults;
+    if (activeFilter === 'custom' && userTracks.length) return userTracks;
+    if (activeFilter === 'lofi') return BUILTIN_TRACKS;
+    return [...userTracks, ...onlineResults, ...BUILTIN_TRACKS];
+  }
+
+  function isSavedInLibrary(track) {
+    if (!track) return false;
+    const key = track.audiusId || track.id;
+    return userTracks.some((u) => u.id === key || u.audiusId === key);
+  }
+
+  // ---- IndexedDB for saved/downloaded/uploaded tracks ----
   function openDb() {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) {
@@ -233,14 +256,18 @@
         .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
         .map((r) => ({
           id: r.id,
+          audiusId: r.audiusId || null,
           title: r.title || 'Мой трек',
           artist: r.artist || 'С устройства',
+          coverUrl: r.coverUrl || '',
+          streamUrl: r.streamUrl || '',
           category: 'custom',
           duration: r.duration || 0,
           durationLabel: r.duration ? formatTime(r.duration) : 'MP3',
           accent: ['#f43f5e', '#fb923c'],
-          blob: r.blob,
-          isCustom: true
+          blob: r.blob || null,
+          isCustom: true,
+          isOfflineCached: !!r.blob
         }));
       refreshMusicUI();
     } catch {
@@ -268,6 +295,126 @@
     });
   }
 
+  // ---- Audius Online Search & Trending ----
+  function mapAudiusTrack(item) {
+    const art = item.artwork || {};
+    const cover = art['150x150'] || art['480x480'] || art['1000x1000'] || '';
+    const dur = Number(item.duration) || 0;
+    const artist = (item.user && (item.user.name || item.user.handle)) || 'Artist';
+    return {
+      id: 'audius_' + item.id,
+      audiusId: item.id,
+      title: item.title || 'Untitled',
+      artist: artist,
+      genre: item.genre || '',
+      coverUrl: cover,
+      streamUrl: `${AUDIUS_API}/tracks/${encodeURIComponent(item.id)}/stream?app_name=${AUDIUS_APP}`,
+      duration: dur,
+      durationLabel: dur > 0 ? formatTime(dur) : '--:--',
+      accent: ['#a855f7', '#ec4899'],
+      isOnline: true
+    };
+  }
+
+  async function fetchAudiusTracks(query = '') {
+    onlineQuery = query.trim();
+    onlineLoading = true;
+    onlineError = '';
+    onlineLoadedOnce = true;
+    refreshMusicUI();
+
+    try {
+      const url = onlineQuery
+        ? `${AUDIUS_API}/tracks/search?query=${encodeURIComponent(onlineQuery)}&limit=20&app_name=${AUDIUS_APP}`
+        : `${AUDIUS_API}/tracks/trending?limit=20&app_name=${AUDIUS_APP}`;
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const raw = Array.isArray(json.data) ? json.data : [];
+      onlineResults = raw
+        .filter((it) => it && it.id && it.is_streamable !== false && !it.is_stream_gated)
+        .map(mapAudiusTrack);
+    } catch (err) {
+      onlineError = 'Не удалось загрузить каталог. Проверь интернет и попробуй снова.';
+    } finally {
+      onlineLoading = false;
+      refreshMusicUI();
+    }
+  }
+
+  async function saveOnlineTrackToLibrary(track) {
+    if (!track || !track.audiusId) return;
+    const saveId = 'saved_' + track.audiusId;
+    if (isSavedInLibrary(track)) {
+      if (window.showToast) window.showToast('Трек уже в твоей библиотеке');
+      return;
+    }
+
+    downloadingIds.add(track.id);
+    refreshMusicUI();
+
+    let downloadedBlob = null;
+    try {
+      // Try to download full MP3 blob right into IndexedDB for offline playback!
+      const resp = await fetch(track.streamUrl);
+      if (resp.ok) {
+        const b = await resp.blob();
+        if (b && b.size > 10000) downloadedBlob = b;
+      }
+    } catch {
+      // Fallback: save stream reference in library even if CORS blocks blob fetch
+    }
+
+    const rec = {
+      id: saveId,
+      audiusId: track.audiusId,
+      title: track.title,
+      artist: track.artist,
+      coverUrl: track.coverUrl || '',
+      streamUrl: track.streamUrl,
+      duration: track.duration || 0,
+      blob: downloadedBlob,
+      addedAt: Date.now()
+    };
+
+    try {
+      await saveUserTrack(rec);
+      userTracks.unshift({
+        ...rec,
+        category: 'custom',
+        durationLabel: rec.duration ? formatTime(rec.duration) : 'MP3',
+        accent: ['#f43f5e', '#fb923c'],
+        isCustom: true,
+        isOfflineCached: !!downloadedBlob
+      });
+      if (window.showToast) {
+        window.showToast(downloadedBlob ? 'Скачано в «Мои» (работает офлайн!)' : 'Добавлено в «Мои»');
+      }
+    } catch {
+      // If IndexedDB quota exceeded for huge blob, save stream metadata only
+      try {
+        rec.blob = null;
+        await saveUserTrack(rec);
+        userTracks.unshift({
+          ...rec,
+          category: 'custom',
+          durationLabel: rec.duration ? formatTime(rec.duration) : 'MP3',
+          accent: ['#f43f5e', '#fb923c'],
+          isCustom: true,
+          isOfflineCached: false
+        });
+        if (window.showToast) window.showToast('Добавлено в «Мои»');
+      } catch {
+        if (window.showToast) window.showToast('Не удалось сохранить трек');
+      }
+    } finally {
+      downloadingIds.delete(track.id);
+      refreshMusicUI();
+    }
+  }
+
+  // ---- Local File Upload ----
   function probeAudioDuration(file) {
     return new Promise((resolve) => {
       const tmpUrl = URL.createObjectURL(file);
@@ -287,7 +434,7 @@
   async function handleFileUpload(fileList) {
     if (!fileList || !fileList.length) return;
     let added = 0;
-    let firstId = null;
+    let firstTrack = null;
     for (const file of Array.from(fileList)) {
       if (!file.type.startsWith('audio/') && !/\.(mp3|m4a|wav|ogg|aac|flac|webm)$/i.test(file.name)) {
         continue;
@@ -299,30 +446,35 @@
         id,
         title: cleanName || 'Аудиофайл',
         artist: 'Мой трек · с устройства',
+        coverUrl: '',
+        streamUrl: '',
         duration,
         blob: file,
         addedAt: Date.now()
       };
       try {
         await saveUserTrack(rec);
-        userTracks.unshift({
+        const mapped = {
           ...rec,
           category: 'custom',
           durationLabel: duration ? formatTime(duration) : 'MP3',
           accent: ['#f43f5e', '#fb923c'],
-          isCustom: true
-        });
-        if (!firstId) firstId = id;
+          isCustom: true,
+          isOfflineCached: true
+        };
+        userTracks.unshift(mapped);
+        if (!firstTrack) firstTrack = mapped;
         added++;
       } catch {
         // quota exceeded
       }
     }
     if (added > 0) {
-      if (window.showToast) window.showToast(added === 1 ? 'Трек добавлен в библиотеку' : `Добавлено треков: ${added}`);
+      if (window.showToast) window.showToast(added === 1 ? 'Трек добавлен в «Мои»' : `Добавлено треков: ${added}`);
+      activeFilter = 'custom';
       refreshMusicUI();
-      if (!isPlaying && firstId) {
-        selectAndPlay(firstId);
+      if (!isPlaying && firstTrack) {
+        selectAndPlay(firstTrack);
       }
     } else if (window.showToast) {
       window.showToast('Выбери аудиофайл (MP3, M4A, WAV, OGG)');
@@ -330,25 +482,69 @@
   }
 
   async function removeUserTrack(id) {
-    const wasCurrent = currentTrackId === id;
-    if (wasCurrent) {
-      stopPlayback(false);
-    }
+    const wasCurrent = currentTrack && currentTrack.id === id;
+    if (wasCurrent) stopPlayback(false);
     userTracks = userTracks.filter((t) => t.id !== id);
     try {
       await deleteUserTrackFromDb(id);
-    } catch {
-      // ignore
-    }
-    if (wasCurrent) {
-      currentTrackId = BUILTIN_TRACKS[0].id;
-    }
-    if (window.showToast) window.showToast('Трек удалён');
+    } catch {}
+    if (wasCurrent) currentTrack = BUILTIN_TRACKS[0];
+    if (window.showToast) window.showToast('Трек удалён из библиотеки');
     refreshMusicUI();
     updateMiniPlayer();
   }
 
   // ---- Web Audio Engine Setup ----
+  function wireAudioElementEvents(el, isPrimary) {
+    el.addEventListener('ended', () => {
+      if (activeAudio !== el) return;
+      if (repeatOne) {
+        el.currentTime = 0;
+        el.play().catch(() => {});
+      } else {
+        nextTrack(true);
+      }
+    });
+    el.addEventListener('timeupdate', () => {
+      if (activeAudio === el) updateProgressDOM();
+    });
+    el.addEventListener('loadedmetadata', () => {
+      if (activeAudio === el) updateProgressDOM();
+    });
+    el.addEventListener('playing', () => {
+      if (activeAudio === el) {
+        isBuffering = false;
+        refreshPlayButtonsOnly();
+      }
+    });
+    el.addEventListener('waiting', () => {
+      if (activeAudio === el) {
+        isBuffering = true;
+        refreshPlayButtonsOnly();
+      }
+    });
+    el.addEventListener('error', () => {
+      if (activeAudio !== el) return;
+      // If primary CORS <audio> failed on an online stream, automatically retry with plain fallbackAudioEl
+      if (isPrimary && currentTrack && currentTrack.streamUrl && !currentTrack.blob && fallbackAudioEl) {
+        activeAudio = fallbackAudioEl;
+        fallbackAudioEl.volume = volume;
+        fallbackAudioEl.src = currentTrack.streamUrl;
+        fallbackAudioEl.play().catch(() => {
+          isBuffering = false;
+          isPlaying = false;
+          if (window.showToast) window.showToast('Не удалось загрузить поток трека');
+          refreshMusicUI();
+        });
+      } else {
+        isBuffering = false;
+        isPlaying = false;
+        if (window.showToast) window.showToast('Ошибка воспроизведения трека');
+        refreshMusicUI();
+      }
+    });
+  }
+
   function ensureAudioEngine() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -357,7 +553,7 @@
 
       masterFilter = audioCtx.createBiquadFilter();
       masterFilter.type = 'lowpass';
-      masterFilter.frequency.value = warmFilter ? 1250 : 12000;
+      masterFilter.frequency.value = warmFilter ? 1250 : 14000;
       masterFilter.Q.value = 0.7;
 
       const compressor = audioCtx.createDynamicsCompressor();
@@ -386,24 +582,21 @@
 
     if (!audioEl) {
       audioEl = new Audio();
+      audioEl.crossOrigin = 'anonymous';
       audioEl.preload = 'metadata';
       audioEl.playsInline = true;
-      audioEl.addEventListener('ended', () => {
-        if (repeatOne) {
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        } else {
-          nextTrack(true);
-        }
-      });
-      audioEl.addEventListener('timeupdate', updateProgressDOM);
-      audioEl.addEventListener('loadedmetadata', updateProgressDOM);
+      wireAudioElementEvents(audioEl, true);
+
+      fallbackAudioEl = new Audio();
+      fallbackAudioEl.preload = 'metadata';
+      fallbackAudioEl.playsInline = true;
+      fallbackAudioEl.volume = volume;
+      wireAudioElementEvents(fallbackAudioEl, false);
 
       try {
         mediaSourceNode = audioCtx.createMediaElementSource(audioEl);
         mediaSourceNode.connect(masterFilter);
       } catch {
-        // fallback: direct audio volume
         audioEl.volume = volume;
       }
     }
@@ -422,6 +615,9 @@
     if (audioEl && !mediaSourceNode) {
       audioEl.volume = volume;
     }
+    if (fallbackAudioEl) {
+      fallbackAudioEl.volume = volume;
+    }
     syncVolumeDOM();
   }
 
@@ -429,7 +625,7 @@
     warmFilter = !!enabled;
     localStorage.setItem(WARM_KEY, warmFilter ? '1' : '0');
     if (masterFilter && audioCtx) {
-      masterFilter.frequency.setTargetAtTime(warmFilter ? 1250 : 12000, audioCtx.currentTime, 0.06);
+      masterFilter.frequency.setTargetAtTime(warmFilter ? 1250 : 14000, audioCtx.currentTime, 0.06);
     }
     refreshMusicUI();
   }
@@ -450,7 +646,6 @@
     const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
 
-    // Pink-ish soft noise + occasional gentle vinyl crackle
     let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < len; i++) {
       const white = Math.random() * 2 - 1;
@@ -618,18 +813,16 @@
     if (!audioCtx) return;
 
     startNoiseBed(track);
-
-    const stepSec = (60 / track.bpm) / 2; // eighth-note grid
+    const stepSec = (60 / track.bpm) / 2;
     synthStartedAt = Date.now();
 
     const tick = () => {
       if (!isPlaying || !audioCtx) return;
       const t = audioCtx.currentTime + 0.04;
-      const barStep = synthStep % 8; // 8 eighth-notes per bar
+      const barStep = synthStep % 8;
       const chordIdx = Math.floor(synthStep / 8) % track.chords.length;
       const chord = track.chords[chordIdx];
 
-      // Chord + Bass on beat 1 of each bar
       if (barStep === 0) {
         playChord(chord, t, stepSec * 7.8, track.style);
         playBass(chord[0], t, stepSec * 7.2, track.style);
@@ -640,35 +833,28 @@
         if (barStep === 2 || barStep === 6) playSnare(t, 0.10);
         if (barStep % 2 === 1) playHat(t, 0.036);
         if (barStep === 3 && Math.random() < 0.65) {
-          const n = track.melody[(synthStep + chordIdx) % track.melody.length];
-          playNote(n, t, stepSec * 2.4, 0.085);
+          playNote(track.melody[(synthStep + chordIdx) % track.melody.length], t, stepSec * 2.4, 0.085);
         }
         if (barStep === 7 && Math.random() < 0.55) {
-          const n = track.melody[(synthStep * 3) % track.melody.length];
-          playNote(n, t, stepSec * 1.6, 0.065);
+          playNote(track.melody[(synthStep * 3) % track.melody.length], t, stepSec * 1.6, 0.065);
         }
       } else if (track.style === 'rain') {
         if (barStep === 0) playKick(t, 0.16);
         if (barStep === 4) playSnare(t, 0.055);
         if ((barStep === 2 || barStep === 5 || barStep === 7) && Math.random() < 0.6) {
-          const n = track.melody[(synthStep + chordIdx * 2) % track.melody.length];
-          playNote(n, t, stepSec * 3.2, 0.075);
+          playNote(track.melody[(synthStep + chordIdx * 2) % track.melody.length], t, stepSec * 3.2, 0.075);
         }
       } else if (track.style === 'synth') {
         if (barStep === 0 || barStep === 4) playKick(t, 0.32);
         if (barStep === 2 || barStep === 6) playSnare(t, 0.11);
         playHat(t, barStep % 2 === 0 ? 0.03 : 0.045);
-        // Synth arpeggio
-        const arpNote = track.melody[synthStep % track.melody.length];
-        playNote(arpNote, t, stepSec * 0.9, 0.06);
+        playNote(track.melody[synthStep % track.melody.length], t, stepSec * 0.9, 0.06);
         if (barStep === 4) playBass(chord[0], t, stepSec * 3.6, 'synth');
       } else if (track.style === 'ambient') {
         if ((barStep === 3 || barStep === 6) && Math.random() < 0.55) {
-          const n = track.melody[(synthStep + chordIdx) % track.melody.length];
-          playNote(n, t, stepSec * 5.2, 0.065);
+          playNote(track.melody[(synthStep + chordIdx) % track.melody.length], t, stepSec * 5.2, 0.065);
         }
       }
-
       synthStep++;
     };
 
@@ -684,6 +870,11 @@
     stopNoiseBeds();
   }
 
+  function stopAllHtmlAudio() {
+    if (audioEl && !audioEl.paused) audioEl.pause();
+    if (fallbackAudioEl && !fallbackAudioEl.paused) fallbackAudioEl.pause();
+  }
+
   // ---- Playback Controls ----
   function updateMediaSession(track) {
     try {
@@ -691,38 +882,60 @@
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
         artist: track.artist,
-        album: 'ДЗ МЭШ · Музыка'
+        album: 'ДЗ МЭШ · Музыка',
+        artwork: track.coverUrl ? [{ src: track.coverUrl, sizes: '480x480', type: 'image/jpeg' }] : []
       });
       navigator.mediaSession.setActionHandler('play', () => togglePlay());
       navigator.mediaSession.setActionHandler('pause', () => togglePlay());
       navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
       navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
-    } catch {
-      // ignore unsupported
-    }
+    } catch {}
   }
 
   function playCurrentTrack() {
-    const track = getCurrentTrack();
+    const track = currentTrack || BUILTIN_TRACKS[0];
     ensureAudioEngine();
     hasStartedOnce = true;
     isPlaying = true;
 
-    if (track.isCustom && track.blob) {
+    if (isAudioTrack(track)) {
       stopSynthTrack();
+      stopAllHtmlAudio();
+      isBuffering = true;
+
       if (activeObjectUrl) {
         URL.revokeObjectURL(activeObjectUrl);
         activeObjectUrl = null;
       }
-      activeObjectUrl = URL.createObjectURL(track.blob);
-      if (audioEl.src !== activeObjectUrl) {
-        audioEl.src = activeObjectUrl;
+
+      let srcUrl = '';
+      if (track.blob) {
+        activeObjectUrl = URL.createObjectURL(track.blob);
+        srcUrl = activeObjectUrl;
+      } else if (track.streamUrl) {
+        srcUrl = track.streamUrl;
       }
-      audioEl.play().catch(() => {});
+
+      activeAudio = audioEl;
+      audioEl.src = srcUrl;
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => {
+        // Retry on fallbackAudioEl if CORS blocked
+        if (track.streamUrl && !track.blob && fallbackAudioEl) {
+          activeAudio = fallbackAudioEl;
+          fallbackAudioEl.volume = volume;
+          fallbackAudioEl.src = track.streamUrl;
+          fallbackAudioEl.play().catch(() => {
+            isBuffering = false;
+            isPlaying = false;
+            refreshMusicUI();
+          });
+        }
+      });
     } else {
-      if (audioEl && !audioEl.paused) {
-        audioEl.pause();
-      }
+      stopAllHtmlAudio();
+      activeAudio = null;
+      isBuffering = false;
       startSynthTrack(track);
     }
 
@@ -734,9 +947,9 @@
 
   function pausePlayback() {
     isPlaying = false;
-    const track = getCurrentTrack();
-    if (track.isCustom) {
-      if (audioEl) audioEl.pause();
+    isBuffering = false;
+    if (isAudioTrack(currentTrack)) {
+      stopAllHtmlAudio();
     } else {
       if (synthStartedAt) {
         synthElapsedBeforePause += (Date.now() - synthStartedAt) / 1000;
@@ -750,15 +963,15 @@
 
   function stopPlayback(hideMini = true) {
     isPlaying = false;
+    isBuffering = false;
     if (hideMini) hasStartedOnce = false;
     stopSynthTrack();
     synthStep = 0;
     synthStartedAt = 0;
     synthElapsedBeforePause = 0;
-    if (audioEl) {
-      audioEl.pause();
-      audioEl.currentTime = 0;
-    }
+    stopAllHtmlAudio();
+    if (audioEl) audioEl.currentTime = 0;
+    if (fallbackAudioEl) fallbackAudioEl.currentTime = 0;
     stopUiTimers();
     refreshMusicUI();
     updateMiniPlayer();
@@ -769,12 +982,11 @@
     if (isPlaying) {
       pausePlayback();
     } else {
-      const track = getCurrentTrack();
-      if (track.isCustom && audioEl && audioEl.src && audioEl.currentTime > 0 && !audioEl.ended) {
+      if (isAudioTrack(currentTrack) && activeAudio && activeAudio.src && activeAudio.currentTime > 0 && !activeAudio.ended) {
         ensureAudioEngine();
         isPlaying = true;
         hasStartedOnce = true;
-        audioEl.play().catch(() => {});
+        activeAudio.play().catch(() => {});
         startUiTimers();
         refreshMusicUI();
         updateMiniPlayer();
@@ -784,13 +996,14 @@
     }
   }
 
-  function selectAndPlay(trackId) {
+  function selectAndPlay(track) {
+    if (!track) return;
     if (window.haptic) window.haptic('selection');
-    if (trackId === currentTrackId && isPlaying) {
+    if (currentTrack && currentTrack.id === track.id && isPlaying) {
       pausePlayback();
       return;
     }
-    currentTrackId = trackId;
+    currentTrack = track;
     synthStep = 0;
     synthElapsedBeforePause = 0;
     synthStartedAt = 0;
@@ -799,19 +1012,18 @@
 
   function nextTrack(auto = false) {
     if (!auto && window.haptic) window.haptic('light');
-    const list = getAllTracks();
+    const list = getPlayQueue();
     if (!list.length) return;
     let nextIdx;
+    const curIdx = list.findIndex((t) => t.id === currentTrack?.id);
     if (shuffleOn && list.length > 1) {
-      const curIdx = list.findIndex((t) => t.id === currentTrackId);
       do {
         nextIdx = Math.floor(Math.random() * list.length);
       } while (nextIdx === curIdx);
     } else {
-      const curIdx = list.findIndex((t) => t.id === currentTrackId);
-      nextIdx = (curIdx + 1) % list.length;
+      nextIdx = curIdx >= 0 ? (curIdx + 1) % list.length : 0;
     }
-    currentTrackId = list[nextIdx].id;
+    currentTrack = list[nextIdx];
     synthStep = 0;
     synthElapsedBeforePause = 0;
     synthStartedAt = 0;
@@ -825,17 +1037,16 @@
 
   function prevTrack() {
     if (window.haptic) window.haptic('light');
-    const track = getCurrentTrack();
-    if (track.isCustom && audioEl && audioEl.currentTime > 3) {
-      audioEl.currentTime = 0;
+    if (isAudioTrack(currentTrack) && activeAudio && activeAudio.currentTime > 3) {
+      activeAudio.currentTime = 0;
       updateProgressDOM();
       return;
     }
-    const list = getAllTracks();
+    const list = getPlayQueue();
     if (!list.length) return;
-    const curIdx = list.findIndex((t) => t.id === currentTrackId);
-    const prevIdx = (curIdx - 1 + list.length) % list.length;
-    currentTrackId = list[prevIdx].id;
+    const curIdx = list.findIndex((t) => t.id === currentTrack?.id);
+    const prevIdx = curIdx >= 0 ? (curIdx - 1 + list.length) % list.length : 0;
+    currentTrack = list[prevIdx];
     synthStep = 0;
     synthElapsedBeforePause = 0;
     synthStartedAt = 0;
@@ -891,26 +1102,29 @@
     const bars = 20;
     const gap = 4;
     const barW = (w - gap * (bars - 1)) / bars;
-    const track = getCurrentTrack();
+    const accent = (currentTrack && currentTrack.accent) || ['#6366f1', '#38bdf8'];
     const grad = ctx.createLinearGradient(0, h, 0, 0);
-    grad.addColorStop(0, track.accent[0]);
-    grad.addColorStop(1, track.accent[1]);
+    grad.addColorStop(0, accent[0]);
+    grad.addColorStop(1, accent[1]);
     ctx.fillStyle = grad;
 
     let bins = null;
-    if (analyser && isPlaying) {
+    const usingAnalyser = analyser && isPlaying && activeAudio !== fallbackAudioEl;
+    if (usingAnalyser) {
       bins = new Uint8Array(analyser.frequencyBinCount);
       analyser.getByteFrequencyData(bins);
     }
 
-    const now = performance.now() * 0.003;
+    const now = performance.now() * 0.005;
     for (let i = 0; i < bars; i++) {
       let val = 0.1;
-      if (isPlaying && bins) {
+      if (usingAnalyser && bins) {
         const raw = bins[Math.min(i + 1, bins.length - 1)] / 255;
         val = Math.max(0.12, Math.min(1, raw * 1.15));
+      } else if (isPlaying) {
+        val = 0.22 + 0.45 * Math.abs(Math.sin(now * 1.3 + i * 0.55) * Math.cos(now * 0.7 + i * 0.25));
       } else {
-        val = 0.12 + 0.05 * Math.sin(now + i * 0.45);
+        val = 0.12 + 0.04 * Math.sin(now * 0.5 + i * 0.45);
       }
       const bh = Math.max(4, val * h);
       const x = i * (barW + gap);
@@ -928,18 +1142,14 @@
     const seekEl = document.getElementById('music-seek');
     if (!curEl || !totEl || !seekEl) return;
 
-    const track = getCurrentTrack();
-    if (track.isCustom && audioEl) {
-      const cur = audioEl.currentTime || 0;
-      const dur = audioEl.duration || track.duration || 0;
+    const track = currentTrack || BUILTIN_TRACKS[0];
+    if (isAudioTrack(track) && activeAudio) {
+      const cur = activeAudio.currentTime || 0;
+      const dur = (Number.isFinite(activeAudio.duration) && activeAudio.duration > 0) ? activeAudio.duration : (track.duration || 0);
       curEl.textContent = formatTime(cur);
       totEl.textContent = dur > 0 ? formatTime(dur) : '--:--';
       seekEl.disabled = !(dur > 0);
-      if (dur > 0) {
-        seekEl.value = String(Math.round((cur / dur) * 1000));
-      } else {
-        seekEl.value = '0';
-      }
+      seekEl.value = dur > 0 ? String(Math.round((cur / dur) * 1000)) : '0';
     } else {
       const liveElapsed = synthElapsedBeforePause + (isPlaying && synthStartedAt ? (Date.now() - synthStartedAt) / 1000 : 0);
       curEl.textContent = formatTime(liveElapsed);
@@ -947,6 +1157,13 @@
       seekEl.disabled = true;
       seekEl.value = String(Math.round(((liveElapsed % 60) / 60) * 1000));
     }
+  }
+
+  function refreshPlayButtonsOnly() {
+    const playBtn = document.getElementById('music-play-btn');
+    if (playBtn) playBtn.textContent = isBuffering ? '⋯' : (isPlaying ? '❚❚' : '▶');
+    const miniPlay = document.getElementById('mini-player-play');
+    if (miniPlay) miniPlay.textContent = isBuffering ? '⋯' : (isPlaying ? '❚❚' : '▶');
   }
 
   function syncVolumeDOM() {
@@ -976,7 +1193,7 @@
 
     if (!shouldShow) return;
 
-    const track = getCurrentTrack();
+    const track = currentTrack || BUILTIN_TRACKS[0];
     const titleEl = document.getElementById('mini-player-title');
     const subEl = document.getElementById('mini-player-sub');
     const playBtn = document.getElementById('mini-player-play');
@@ -984,10 +1201,14 @@
 
     if (titleEl) titleEl.textContent = track.title;
     if (subEl) subEl.textContent = track.artist;
-    if (playBtn) playBtn.textContent = isPlaying ? '❚❚' : '▶';
+    if (playBtn) playBtn.textContent = isBuffering ? '⋯' : (isPlaying ? '❚❚' : '▶');
     if (eqEl) {
       eqEl.classList.toggle('playing', isPlaying);
-      eqEl.style.background = `linear-gradient(135deg, ${track.accent[0]}, ${track.accent[1]})`;
+      if (track.coverUrl) {
+        eqEl.style.background = `url("${track.coverUrl}") center/cover no-repeat`;
+      } else {
+        eqEl.style.background = `linear-gradient(135deg, ${track.accent[0]}, ${track.accent[1]})`;
+      }
     }
     syncVolumeDOM();
   }
@@ -1025,19 +1246,84 @@
     updateMiniPlayer();
   }
 
+  function renderTrackRows(list, mode) {
+    if (mode === 'discover') {
+      if (onlineLoading) {
+        return '<div class="music-empty">Ищем треки в каталоге…</div>';
+      }
+      if (onlineError) {
+        return `<div class="music-empty">${esc(onlineError)}</div>`;
+      }
+      if (!list.length) {
+        return '<div class="music-empty">Ничего не найдено. Попробуй другой запрос или выбери жанр выше.</div>';
+      }
+    } else if (mode === 'custom' && !list.length) {
+      return `
+        <div class="music-empty">
+          В «Моих» пока пусто. Найди любой трек во вкладке <b>«Поиск»</b> и нажми <b>⬇</b>, чтобы скачать его прямо сюда — или загрузи свой MP3 с устройства.
+        </div>
+      `;
+    }
+
+    return list.map((t) => {
+      const active = currentTrack && (currentTrack.id === t.id || (t.audiusId && currentTrack.audiusId === t.audiusId));
+      const saved = isSavedInLibrary(t);
+      const isDl = downloadingIds.has(t.id);
+      const coverStyle = t.coverUrl
+        ? `background-image:url('${esc(t.coverUrl)}');background-size:cover;background-position:center;`
+        : `background:linear-gradient(135deg, ${t.accent[0]}, ${t.accent[1]});`;
+
+      return `
+        <div class="music-row ${active ? 'active' : ''}" data-track-id="${esc(t.id)}" data-list-mode="${mode}">
+          <div class="music-row-dot" style="${coverStyle}">
+            ${active && isPlaying ? '<div class="music-eq music-eq-sm playing"><span></span><span></span><span></span></div>' : (t.coverUrl ? '' : '<span>♪</span>')}
+          </div>
+          <div class="music-row-info">
+            <div class="music-row-title">${esc(t.title)}</div>
+            <div class="music-row-sub">${esc(t.artist)}${t.isOfflineCached ? ' · офлайн' : ''}</div>
+          </div>
+          <span class="music-row-dur">${esc(t.durationLabel)}</span>
+          ${mode === 'discover' ? `
+            <button type="button" class="music-row-save ${saved ? 'saved' : ''}" data-save-id="${esc(t.id)}" title="${saved ? 'Уже в Моих' : 'Скачать в Мои'}" ${isDl ? 'disabled' : ''}>
+              ${isDl ? '⋯' : (saved ? '✓' : '⬇')}
+            </button>
+          ` : ''}
+          ${mode === 'custom' ? `
+            <button type="button" class="music-row-del" data-del-id="${esc(t.id)}" title="Удалить трек" aria-label="Удалить">✕</button>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderMusicTab() {
     const content = document.getElementById('content');
     if (!content) return;
-    const track = getCurrentTrack();
-    const list = getFilteredTracks();
+
+    if (!onlineLoadedOnce && activeFilter === 'discover') {
+      fetchAudiusTracks('');
+    }
+
+    const track = currentTrack || BUILTIN_TRACKS[0];
     const volPct = Math.round(volume * 100);
+    const coverStyle = track.coverUrl
+      ? `background-image:url('${esc(track.coverUrl)}');background-size:cover;background-position:center;`
+      : `background:linear-gradient(135deg, ${track.accent[0]}, ${track.accent[1]});`;
+
+    const activeList = activeFilter === 'discover'
+      ? onlineResults
+      : activeFilter === 'custom'
+        ? userTracks
+        : BUILTIN_TRACKS;
+
+    const badgeText = track.isOfflineCached ? 'ОФЛАЙН' : track.isOnline ? 'ONLINE' : track.isCustom ? 'МОЙ' : 'LO-FI';
 
     content.innerHTML = `
       <div class="music-panel">
         <!-- Now Playing + Volume Settings Card -->
         <section class="card music-player-card">
           <div class="music-now-top">
-            <div class="music-cover" style="background:linear-gradient(135deg, ${track.accent[0]}, ${track.accent[1]})">
+            <div class="music-cover" style="${coverStyle}">
               <div class="music-eq ${isPlaying ? 'playing' : ''}" aria-hidden="true">
                 <span></span><span></span><span></span>
               </div>
@@ -1046,28 +1332,28 @@
               <div class="music-title">${esc(track.title)}</div>
               <div class="music-artist">${esc(track.artist)}</div>
             </div>
-            <span class="music-badge">${track.isCustom ? 'MP3' : 'LIVE'}</span>
+            <span class="music-badge">${badgeText}</span>
           </div>
 
           <canvas class="music-viz-canvas" id="music-viz-canvas"></canvas>
 
           <div class="music-progress-wrap">
-            <input type="range" class="music-seek" id="music-seek" min="0" max="1000" value="0" ${track.isCustom ? '' : 'disabled'} />
+            <input type="range" class="music-seek" id="music-seek" min="0" max="1000" value="0" ${isAudioTrack(track) ? '' : 'disabled'} />
             <div class="music-times">
               <span id="music-time-cur">0:00</span>
-              <span id="music-time-tot">${track.isCustom ? esc(track.durationLabel) : '∞ Поток'}</span>
+              <span id="music-time-tot">${isAudioTrack(track) ? esc(track.durationLabel) : '∞ Поток'}</span>
             </div>
           </div>
 
           <div class="music-controls">
             <button type="button" class="music-ctl-btn ${shuffleOn ? 'active' : ''}" id="music-shuffle-btn" title="Случайный порядок" aria-label="Случайный порядок">🔀</button>
             <button type="button" class="music-ctl-btn" id="music-prev-btn" title="Предыдущий" aria-label="Предыдущий">⏮</button>
-            <button type="button" class="music-play-btn" id="music-play-btn" aria-label="${isPlaying ? 'Пауза' : 'Играть'}">${isPlaying ? '❚❚' : '▶'}</button>
+            <button type="button" class="music-play-btn" id="music-play-btn" aria-label="${isPlaying ? 'Пауза' : 'Играть'}">${isBuffering ? '⋯' : (isPlaying ? '❚❚' : '▶')}</button>
             <button type="button" class="music-ctl-btn" id="music-next-btn" title="Следующий" aria-label="Следующий">⏭</button>
             <button type="button" class="music-ctl-btn ${repeatOne ? 'active' : ''}" id="music-repeat-btn" title="Повтор трека" aria-label="Повтор трека">🔁</button>
           </div>
 
-          <!-- Volume & Audio Settings -->
+          <!-- Volume & Sound Settings -->
           <div class="music-settings-box">
             <div class="music-vol-row">
               <button type="button" class="music-mute-btn" id="music-mute-btn" title="Без звука">${volPct === 0 ? '🔇' : volPct < 45 ? '🔉' : '🔊'}</button>
@@ -1079,54 +1365,47 @@
 
             <div class="music-toggles-row">
               <button type="button" class="music-chip-toggle ${warmFilter ? 'active' : ''}" id="music-warm-btn">
-                Тёплый Lo-Fi звук: <b>${warmFilter ? 'Вкл' : 'Выкл'}</b>
+                Тёплый Lo-Fi: <b>${warmFilter ? 'Вкл' : 'Выкл'}</b>
               </button>
               <label class="music-upload-btn">
-                + Добавить свой MP3
+                + Загрузить MP3
                 <input type="file" id="music-file-input" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden />
               </label>
             </div>
           </div>
         </section>
 
-        <!-- Library Track List -->
+        <!-- Catalog & Library Card -->
         <section class="card music-library-card">
           <div class="music-lib-head">
-            <div class="music-lib-title">Библиотека</div>
+            <div class="music-lib-title">Музыка</div>
             <div class="music-filters">
-              <button type="button" class="music-filter-btn ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">Все (${getAllTracks().length})</button>
-              <button type="button" class="music-filter-btn ${activeFilter === 'lofi' ? 'active' : ''}" data-filter="lofi">Lo-Fi (${BUILTIN_TRACKS.length})</button>
+              <button type="button" class="music-filter-btn ${activeFilter === 'discover' ? 'active' : ''}" data-filter="discover">Поиск</button>
               <button type="button" class="music-filter-btn ${activeFilter === 'custom' ? 'active' : ''}" data-filter="custom">Мои (${userTracks.length})</button>
+              <button type="button" class="music-filter-btn ${activeFilter === 'lofi' ? 'active' : ''}" data-filter="lofi">Lo-Fi (${BUILTIN_TRACKS.length})</button>
             </div>
           </div>
 
+          ${activeFilter === 'discover' ? `
+            <form class="music-search-form" id="music-search-form">
+              <input type="search" class="field-input music-search-input" id="music-search-input" value="${esc(onlineQuery)}" placeholder="Поиск треков и артистов (как SoundCloud)…" autocomplete="off" />
+              <button type="submit" class="music-search-btn">Найти</button>
+            </form>
+            <div class="music-genre-chips">
+              ${QUICK_GENRES.map((g) => `
+                <button type="button" class="music-genre-chip ${onlineQuery.toLowerCase() === g.query ? 'active' : ''}" data-genre-q="${esc(g.query)}">${g.label}</button>
+              `).join('')}
+            </div>
+          ` : ''}
+
           <div class="music-list">
-            ${list.length === 0 ? `
-              <div class="music-empty">
-                Пока нет своих треков. Нажми <b>«+ Добавить свой MP3»</b> выше — треки сохранятся в твоём браузере и будут играть даже без интернета.
-              </div>
-            ` : list.map((t) => {
-              const active = t.id === currentTrackId;
-              return `
-                <div class="music-row ${active ? 'active' : ''}" data-track-id="${esc(t.id)}">
-                  <div class="music-row-dot" style="background:linear-gradient(135deg, ${t.accent[0]}, ${t.accent[1]})">
-                    ${active && isPlaying ? '<div class="music-eq music-eq-sm playing"><span></span><span></span><span></span></div>' : '<span>♪</span>'}
-                  </div>
-                  <div class="music-row-info">
-                    <div class="music-row-title">${esc(t.title)}</div>
-                    <div class="music-row-sub">${esc(t.artist)}</div>
-                  </div>
-                  <span class="music-row-dur">${esc(t.durationLabel)}</span>
-                  ${t.isCustom ? `<button type="button" class="music-row-del" data-del-id="${esc(t.id)}" title="Удалить трек" aria-label="Удалить">✕</button>` : ''}
-                </div>
-              `;
-            }).join('')}
+            ${renderTrackRows(activeList, activeFilter)}
           </div>
         </section>
       </div>
     `;
 
-    // Bind events
+    // Bind player controls
     document.getElementById('music-play-btn')?.addEventListener('click', togglePlay);
     document.getElementById('music-prev-btn')?.addEventListener('click', prevTrack);
     document.getElementById('music-next-btn')?.addEventListener('click', () => nextTrack(false));
@@ -1175,13 +1454,28 @@
     });
 
     document.getElementById('music-seek')?.addEventListener('input', (e) => {
-      const tr = getCurrentTrack();
-      if (tr.isCustom && audioEl && audioEl.duration > 0) {
-        audioEl.currentTime = (Number(e.target.value) / 1000) * audioEl.duration;
+      if (isAudioTrack(currentTrack) && activeAudio && activeAudio.duration > 0) {
+        activeAudio.currentTime = (Number(e.target.value) / 1000) * activeAudio.duration;
         updateProgressDOM();
       }
     });
 
+    // Search form & genre chips
+    document.getElementById('music-search-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (window.haptic) window.haptic('light');
+      const val = document.getElementById('music-search-input')?.value || '';
+      fetchAudiusTracks(val);
+    });
+
+    content.querySelectorAll('.music-genre-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (window.haptic) window.haptic('selection');
+        fetchAudiusTracks(chip.dataset.genreQ || '');
+      });
+    });
+
+    // Filter tabs
     content.querySelectorAll('.music-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (window.haptic) window.haptic('selection');
@@ -1190,13 +1484,30 @@
       });
     });
 
+    // Track clicks
     content.querySelectorAll('.music-row').forEach((row) => {
       row.addEventListener('click', (e) => {
-        if (e.target.closest('.music-row-del')) return;
-        selectAndPlay(row.dataset.trackId);
+        if (e.target.closest('.music-row-del') || e.target.closest('.music-row-save')) return;
+        const id = row.dataset.trackId;
+        const mode = row.dataset.listMode;
+        const pool = mode === 'discover' ? onlineResults : mode === 'custom' ? userTracks : BUILTIN_TRACKS;
+        const found = pool.find((t) => t.id === id);
+        if (found) selectAndPlay(found);
       });
     });
 
+    // Save/Download online track to "Мои"
+    content.querySelectorAll('.music-row-save').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.haptic) window.haptic('medium');
+        const id = btn.dataset.saveId;
+        const found = onlineResults.find((t) => t.id === id);
+        if (found) saveOnlineTrackToLibrary(found);
+      });
+    });
+
+    // Delete from "Мои"
     content.querySelectorAll('.music-row-del').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1210,7 +1521,6 @@
     updateMiniPlayer();
   }
 
-  // Expose API to app.js
   window.renderMusicTab = renderMusicTab;
   window.updateMusicMiniPlayer = updateMiniPlayer;
 
