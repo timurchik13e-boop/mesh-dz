@@ -70,8 +70,16 @@ function applyTheme(themeId) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme.meta);
 
-  const iconEl = document.getElementById('theme-icon');
-  if (iconEl) iconEl.textContent = theme.id === 'xp' ? '🪟' : '🎨';
+  const dotEl = document.getElementById('theme-dot');
+  if (dotEl) dotEl.style.background = theme.swatch;
+
+  const labelEl = document.getElementById('theme-label');
+  if (labelEl) labelEl.textContent = theme.name;
+
+  const secretHintEl = document.getElementById('secret-hint-text');
+  if (secretHintEl && isXpUnlocked()) {
+    secretHintEl.textContent = 'секретная тема Windows XP открыта';
+  }
 
   renderThemeMenu();
 }
@@ -82,7 +90,7 @@ function renderThemeMenu() {
   const current = document.body.getAttribute('data-theme') || 'dark';
   const xpUnlocked = isXpUnlocked();
 
-  menu.innerHTML = THEMES
+  const itemsHtml = THEMES
     .filter((t) => !t.secret || xpUnlocked)
     .map((t) => `
       <button class="theme-option ${t.id === current ? 'active' : ''}" data-theme-id="${t.id}">
@@ -94,6 +102,12 @@ function renderThemeMenu() {
       </button>
     `)
     .join('');
+
+  const hintHtml = xpUnlocked
+    ? ''
+    : '<div class="theme-secret-hint">🔒 ??? · нажми ×5 на «Дневник»</div>';
+
+  menu.innerHTML = itemsHtml + hintHtml;
 
   menu.querySelectorAll('.theme-option').forEach((btn) => {
     btn.addEventListener('click', () => {
