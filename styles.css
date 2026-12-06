@@ -2616,3 +2616,72 @@ body[data-theme="cloud"] .chat-bubble {
   background: #eef2f7;
   border-color: rgba(15, 23, 42, 0.10);
 }
+
+/* ===== Owner Stats Modal ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-tile {
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  margin-top: 2px;
+  font-size: 0.70rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-border);
+  font-size: 0.80rem;
+}
+
+.stats-who {
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.stats-time {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
