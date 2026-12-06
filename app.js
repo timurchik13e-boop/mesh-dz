@@ -27,6 +27,8 @@ const STORAGE_HACKER_UNLOCKED_KEY = 'mesh_hacker_unlocked_v1';
 const STORAGE_CUSTOM_THEMES_KEY = 'mesh_custom_themes_v1';
 const STORAGE_CHAT_NICK_KEY = 'mesh_chat_nick_v1';
 const STORAGE_SEEN_VER_KEY = 'mesh_seen_ver_v1';
+const STORAGE_VISITOR_ID_KEY = 'mesh_visitor_id_v1';
+const OWNER_TG_ID = 8210947048;
 
 const APP_VERSION = '2.4';
 const CHANGELOG = [
@@ -1352,6 +1354,179 @@ function animateContent(animClass) {
   el.classList.add(animClass);
 }
 
+function getOrCreateVisitorId() {
+  let id = localStorage.getItem(STORAGE_VISITOR_ID_KEY);
+  if (!id) {
+    id = 'v_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    localStorage.setItem(STORAGE_VISITOR_ID_KEY, id);
+  }
+  return id;
+}
+
+function detectDeviceName() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone';
+  if (/Android/i.test(ua)) return 'Android';
+  return 'Desktop';
+}
+
+function getTgUser() {
+  try {
+    return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+  } catch {
+    return null;
+  }
+}
+
+function isOwnerUser() {
+  const u = getTgUser();
+  if (!u) return false;
+  return Number(u.id) === OWNER_TG_ID || String(u.username || '').toLowerCase() === 'tizuuk';
+}
+
+async function logSiteVisit() {
+  try {
+    if (sessionStorage.getItem('mesh_visit_logged_v1')) return;
+    sessionStorage.setItem('mesh_visit_logged_v1', '1');
+    const u = getTgUser();
+    const payload = {
+      visitor_id: getOrCreateVisitorId(),
+      source: u ? 'telegram' : 'web',
+      tg_id: u ? String(u.id) : '',
+      tg_username: u && u.username ? '@' + u.username : '',
+      tg_name: u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : '',
+      device: detectDeviceName()
+    };
+    await fetch(`${SUPABASE_REST_URL}/site_visits`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_API_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    // silent fail
+  }
+}
+
+async function loadOwnerStats() {
+  const body = document.getElementById('stats-body');
+  if (!body) return;
+  body.innerHTML = '<div class="loading">Загружаем статистику…</div>';
+  try {
+    const res = await fetch(
+      `${SUPABASE_REST_URL}/site_visits?select=id,visitor_id,source,tg_username,tg_name,device,created_at&order=id.desc&limit=200`,
+      { headers: { 'apikey': SUPABASE_API_KEY } }
+    );
+    if (!res.ok) {
+      body.innerHTML = '<div class="chat-empty">Таблица <b>site_visits</b> ещё не создана в Supabase.</div>';
+      return;
+    }
+    const rows = await res.json();
+    const total = rows.length;
+    const uniqueSet = new Set(rows.map((r) => r.tg_username || r.visitor_id));
+    const todayStr = new Date().toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' });
+    const todayCount = rows.filter((r) => {
+      try {
+        return new Date(r.created_at).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' }) === todayStr;
+      } catch {
+        return false;
+      }
+    }).length;
+
+    const listHtml = rows.slice(0, 40).map((r) => {
+      const who = r.tg_username
+        ? `${escapeHtml(r.tg_username)}${r.tg_name ? ' · ' + escapeHtml(r.tg_name) : ''}`
+        : (r.tg_name ? escapeHtml(r.tg_name) : `Браузер (${escapeHtml((r.visitor_id || '').slice(-4))})`);
+      const src = r.source === 'telegram' ? 'Telegram' : 'Сайт';
+      const time = (() => {
+        try {
+          return new Date(r.created_at).toLocaleString('ru-RU', {
+            timeZone: 'Europe/Moscow',
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return '';
+        }
+      })();
+      return `
+        <div class="stats-row">
+          <div>
+            <div class="stats-who">${who}</div>
+            <div class="stats-sub">${src} · ${escapeHtml(r.device || '')}</div>
+          </div>
+          <div class="stats-time">${time}</div>
+        </div>
+      `;
+    }).join('') || '<div class="chat-empty">Заходов пока нет.</div>';
+
+    body.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-tile"><div class="stat-num">${total}</div><div class="stat-label">Всего</div></div>
+        <div class="stat-tile"><div class="stat-num">${uniqueSet.size}</div><div class="stat-label">Уникальных</div></div>
+        <div class="stat-tile"><div class="stat-num">${todayCount}</div><div class="stat-label">Сегодня</div></div>
+      </div>
+      <div class="stats-list">${listHtml}</div>
+    `;
+  } catch (err) {
+    console.error(err);
+    body.innerHTML = '<div class="chat-empty">Ошибка загрузки статистики.</div>';
+  }
+}
+
+function openStatsModal() {
+  const modal = document.getElementById('stats-modal');
+  if (!modal) return;
+  modal.hidden = false;
+  loadOwnerStats();
+}
+
+function setupOwnerStats() {
+  const modal = document.getElementById('stats-modal');
+  const closeBtn = document.getElementById('close-stats');
+  const refreshBtn = document.getElementById('refresh-stats-btn');
+  if (!modal) return;
+
+  if (closeBtn) closeBtn.addEventListener('click', () => { modal.hidden = true; });
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+  if (refreshBtn) refreshBtn.addEventListener('click', loadOwnerStats);
+
+  // In Telegram: owner (@tizuuk) can tap the subtitle ("Обновлено ...") to open stats
+  const subEl = document.getElementById('updated-at');
+  if (subEl && isOwnerUser()) {
+    subEl.style.cursor = 'pointer';
+    subEl.title = 'Открыть статистику заходов';
+    subEl.addEventListener('click', () => {
+      haptic('light');
+      openStatsModal();
+    });
+  }
+
+  // On desktop or via URL: type "stat" anywhere (outside inputs) or open ?stats=1
+  let statBuf = '';
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key && e.key.length === 1) {
+      statBuf = (statBuf + e.key.toLowerCase()).slice(-4);
+      if (statBuf === 'stat') {
+        statBuf = '';
+        openStatsModal();
+      }
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('stats') === '1') {
+    openStatsModal();
+  }
+}
+
 function setupUpdatesModal() {
   const btn = document.getElementById('updates-btn');
   const dot = document.getElementById('updates-dot');
@@ -1611,6 +1786,8 @@ async function init() {
   setupSecretHackerTrigger();
   setupThemeModals();
   setupUpdatesModal();
+  setupOwnerStats();
+  logSiteVisit();
   setupSwipeNavigation();
   window.addEventListener('resize', () => moveDaySlider(true));
 
