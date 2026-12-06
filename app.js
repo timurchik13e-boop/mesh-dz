@@ -2227,20 +2227,22 @@ function setupAdminPanel() {
   });
 }
 
+const GLOBAL_ALERT_DURATION_MS = 9000;
 let globalAlertTimer = null;
-let lastSeenAlertId = Number(sessionStorage.getItem('mesh_last_alert_id_v1') || 0);
+let lastSeenAlertId = 0;
 
-function showGlobalAlert(text) {
+function showGlobalAlert(text, durationMs = GLOBAL_ALERT_DURATION_MS) {
   const overlay = document.getElementById('global-alert-overlay');
   const textEl = document.getElementById('global-alert-text');
   if (!overlay || !textEl) return;
+  const ms = Math.max(1200, Math.min(GLOBAL_ALERT_DURATION_MS, durationMs));
   textEl.textContent = text;
   overlay.hidden = false;
   haptic('heavy');
   clearTimeout(globalAlertTimer);
   globalAlertTimer = setTimeout(() => {
     overlay.hidden = true;
-  }, 9000);
+  }, ms);
 }
 
 function setupGlobalAlertListener() {
@@ -2253,6 +2255,8 @@ function setupGlobalAlertListener() {
     });
   }
 
+  let initialized = false;
+
   const checkAlert = async () => {
     try {
       const res = await fetch(
@@ -2261,17 +2265,30 @@ function setupGlobalAlertListener() {
       );
       if (!res.ok) return;
       const rows = await res.json();
-      if (!rows || !rows.length) return;
+      if (!rows || !rows.length) {
+        initialized = true;
+        return;
+      }
       const row = rows[0];
       const id = Number(row.id || 0);
-      if (!id || id <= lastSeenAlertId) return;
-
-      // Only show if alert was fired within the last 25 seconds (online users!)
       const ageMs = Date.now() - new Date(row.created_at).getTime();
+
+      if (!initialized) {
+        initialized = true;
+        lastSeenAlertId = id;
+        // On fresh page open: NEVER show finished alerts — only show if actively live right now!
+        if (Number.isFinite(ageMs) && ageMs >= -2000 && ageMs < GLOBAL_ALERT_DURATION_MS - 1200) {
+          showGlobalAlert(String(row.text || 'ТРЕВОГА'), GLOBAL_ALERT_DURATION_MS - Math.max(0, ageMs));
+        }
+        return;
+      }
+
+      if (!id || id <= lastSeenAlertId) return;
       lastSeenAlertId = id;
-      sessionStorage.setItem('mesh_last_alert_id_v1', String(id));
-      if (Number.isFinite(ageMs) && ageMs >= -5000 && ageMs <= 25000) {
-        showGlobalAlert(String(row.text || 'ТРЕВОГА'));
+
+      // Live trigger: only fires if still within the real-time 9s broadcast window
+      if (Number.isFinite(ageMs) && ageMs >= -3000 && ageMs < GLOBAL_ALERT_DURATION_MS - 500) {
+        showGlobalAlert(String(row.text || 'ТРЕВОГА'), GLOBAL_ALERT_DURATION_MS - Math.max(0, ageMs));
       }
     } catch {
       // silent
@@ -2279,7 +2296,7 @@ function setupGlobalAlertListener() {
   };
 
   checkAlert();
-  setInterval(checkAlert, 3500);
+  setInterval(checkAlert, 2000);
 }
 
 function setupOwnerStats() {
