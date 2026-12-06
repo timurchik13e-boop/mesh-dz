@@ -352,6 +352,7 @@ function renderScheduleTabs() {
     btn.addEventListener('click', () => {
       haptic('selection');
       renderScheduleDay(Number(btn.dataset.weekday));
+      animateContent('fade-switch');
     });
   });
 }
@@ -367,6 +368,7 @@ function renderHomeworkTabs() {
     btn.addEventListener('click', () => {
       haptic('selection');
       renderDay(btn.dataset.date);
+      animateContent('fade-switch');
     });
   });
 }
@@ -457,8 +459,21 @@ function renderScheduleDay(weekday) {
   `;
 }
 
-function switchMode(mode) {
+function animateContent(animClass) {
+  const el = document.getElementById('content');
+  if (!el) return;
+  el.classList.remove('slide-from-right', 'slide-from-left', 'fade-switch');
+  void el.offsetWidth; // trigger reflow so animation replays smoothly
+  el.classList.add(animClass);
+}
+
+function switchMode(mode, animate = true) {
+  const prevMode = activeMode;
   activeMode = mode;
+
+  const switchEl = document.getElementById('mode-switch');
+  if (switchEl) switchEl.setAttribute('data-active', mode);
+
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.mode === mode);
   });
@@ -473,6 +488,10 @@ function switchMode(mode) {
   } else {
     renderHomeworkTabs();
     renderDay(activeDate || homeworkData.days[homeworkData.days.length - 1]?.date);
+  }
+
+  if (animate && prevMode !== mode) {
+    animateContent(mode === 'schedule' ? 'slide-from-right' : 'slide-from-left');
   }
 }
 
