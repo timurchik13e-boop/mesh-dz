@@ -24,6 +24,7 @@ const STORAGE_CDZ_KEY = 'mesh_cdz_done_v1';
 const STORAGE_THEME_KEY = 'mesh_theme_v2';
 const STORAGE_XP_UNLOCKED_KEY = 'mesh_xp_unlocked_v1';
 const STORAGE_HACKER_UNLOCKED_KEY = 'mesh_hacker_unlocked_v1';
+const STORAGE_CUSTOM_THEMES_KEY = 'mesh_custom_themes_v1';
 
 const THEMES = [
   { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
@@ -148,7 +149,151 @@ function syncMatrix(active) {
   layer.appendChild(frag);
 }
 
+const CUSTOM_VAR_KEYS = [
+  '--bg', '--text', '--text-secondary', '--text-tertiary',
+  '--glass-bg', '--glass-bg-strong', '--glass-inner', '--glass-border', '--glass-highlight',
+  '--pill-track', '--pill-active-bg', '--pill-active-text', '--accent',
+  '--radius-xl', '--radius-lg', '--custom-blur', '--custom-bright'
+];
+
+function getCustomThemes() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_THEMES_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomThemes(list) {
+  localStorage.setItem(STORAGE_CUSTOM_THEMES_KEY, JSON.stringify(list));
+}
+
+function hexToRgb(hex) {
+  const h = (hex || '#141b2d').replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const num = parseInt(full, 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function clearCustomThemeVars() {
+  for (const k of CUSTOM_VAR_KEYS) {
+    document.body.style.removeProperty(k);
+  }
+  const bgEl = document.getElementById('custom-bg');
+  if (bgEl) bgEl.style.backgroundImage = '';
+}
+
+function applyCustomThemeObject(ct) {
+  document.documentElement.setAttribute('data-theme', 'custom');
+  document.body.setAttribute('data-theme', 'custom');
+  syncSnow(false);
+  syncMatrix(false);
+
+  const isLightText = ct.textMode !== 'dark';
+  const cardRgb = hexToRgb(ct.card || '#141b2d');
+  const alpha = Math.max(0.45, Math.min(0.96, (ct.alpha ?? 78) / 100));
+  const radius = Number(ct.radius ?? 24);
+  const blur = Number(ct.blur ?? 4);
+  const dim = Number(ct.dim ?? 35);
+  const bright = Math.max(0.2, 1 - dim / 100).toFixed(2);
+
+  const s = document.body.style;
+  s.setProperty('--bg', ct.bg || '#0b1020');
+  s.setProperty('--accent', ct.accent || '#3b82f6');
+  s.setProperty('--glass-bg', `rgba(${cardRgb.r}, ${cardRgb.g}, ${cardRgb.b}, ${Math.max(0.4, alpha - 0.1).toFixed(2)})`);
+  s.setProperty('--glass-bg-strong', `rgba(${cardRgb.r}, ${cardRgb.g}, ${cardRgb.b}, ${alpha.toFixed(2)})`);
+  s.setProperty('--radius-xl', `${radius}px`);
+  s.setProperty('--radius-lg', `${Math.max(4, radius - 6)}px`);
+  s.setProperty('--custom-blur', `${blur}px`);
+  s.setProperty('--custom-bright', bright);
+
+  if (isLightText) {
+    s.setProperty('--text', 'rgba(255, 255, 255, 0.95)');
+    s.setProperty('--text-secondary', 'rgba(235, 235, 245, 0.68)');
+    s.setProperty('--text-tertiary', 'rgba(235, 235, 245, 0.44)');
+    s.setProperty('--glass-inner', 'rgba(255, 255, 255, 0.06)');
+    s.setProperty('--glass-border', 'rgba(255, 255, 255, 0.16)');
+    s.setProperty('--glass-highlight', 'rgba(255, 255, 255, 0.25)');
+    s.setProperty('--pill-track', 'rgba(255, 255, 255, 0.10)');
+    s.setProperty('--pill-active-bg', 'rgba(255, 255, 255, 0.94)');
+    s.setProperty('--pill-active-text', '#0a0c12');
+  } else {
+    s.setProperty('--text', '#0b1220');
+    s.setProperty('--text-secondary', '#475569');
+    s.setProperty('--text-tertiary', '#64748b');
+    s.setProperty('--glass-inner', 'rgba(15, 23, 42, 0.05)');
+    s.setProperty('--glass-border', 'rgba(15, 23, 42, 0.16)');
+    s.setProperty('--glass-highlight', 'rgba(255, 255, 255, 0.85)');
+    s.setProperty('--pill-track', 'rgba(15, 23, 42, 0.10)');
+    s.setProperty('--pill-active-bg', '#ffffff');
+    s.setProperty('--pill-active-text', '#0b1220');
+  }
+
+  const bgEl = document.getElementById('custom-bg');
+  if (bgEl) {
+    const imgSrc = ct.bgData || ct.bgUrl || '';
+    bgEl.style.backgroundImage = imgSrc ? `url("${imgSrc.replace(/"/g, '%22')}")` : 'none';
+  }
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', ct.bg || '#0b1020');
+
+  const labelEl = document.getElementById('theme-label');
+  if (labelEl) labelEl.textContent = ct.name || 'Своя тема';
+}
+
+function encodeThemeCode(ct) {
+  const payload = {
+    n: ct.name || 'Своя тема',
+    bg: ct.bg,
+    ac: ct.accent,
+    cd: ct.card,
+    tm: ct.textMode,
+    bl: ct.blur,
+    dm: ct.dim,
+    al: ct.alpha,
+    rd: ct.radius,
+    u: ct.bgUrl || ''
+  };
+  const json = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return 'MESH-' + b64;
+}
+
+function decodeThemeCode(raw) {
+  const clean = (raw || '').trim();
+  if (!clean.startsWith('MESH-')) throw new Error('bad prefix');
+  const b64 = clean.slice(5).trim();
+  const json = decodeURIComponent(escape(atob(b64)));
+  const p = JSON.parse(json);
+  return {
+    id: 'custom_' + Date.now(),
+    name: String(p.n || 'Импорт').slice(0, 24),
+    bg: p.bg || '#0b1020',
+    accent: p.ac || '#3b82f6',
+    card: p.cd || '#141b2d',
+    textMode: p.tm === 'dark' ? 'dark' : 'light',
+    blur: Number(p.bl ?? 4),
+    dim: Number(p.dm ?? 35),
+    alpha: Number(p.al ?? 78),
+    radius: Number(p.rd ?? 24),
+    bgUrl: typeof p.u === 'string' && p.u.startsWith('http') ? p.u : '',
+    bgData: ''
+  };
+}
+
 function applyTheme(themeId) {
+  if (themeId && themeId.startsWith('custom_')) {
+    const ct = getCustomThemes().find((c) => c.id === themeId);
+    if (ct) {
+      localStorage.setItem(STORAGE_THEME_KEY, ct.id);
+      applyCustomThemeObject(ct);
+      renderThemeMenu();
+      return;
+    }
+  }
+
+  clearCustomThemeVars();
   const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', theme.id);
   document.body.setAttribute('data-theme', theme.id);
@@ -181,11 +326,12 @@ function applyTheme(themeId) {
 function renderThemeMenu() {
   const menu = document.getElementById('theme-menu');
   if (!menu) return;
-  const current = document.body.getAttribute('data-theme') || 'dark';
+  const current = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
   const xpUnlocked = isXpUnlocked();
   const hackerUnlocked = isHackerUnlocked();
+  const customList = getCustomThemes();
 
-  const itemsHtml = THEMES
+  const builtInHtml = THEMES
     .filter((t) => isThemeUnlocked(t))
     .map((t) => `
       <button class="theme-option ${t.id === current ? 'active' : ''}" data-theme-id="${t.id}">
@@ -195,6 +341,25 @@ function renderThemeMenu() {
     `)
     .join('');
 
+  const customHtml = customList.length
+    ? '<div class="theme-menu-divider"></div>' + customList.map((ct) => `
+        <div class="theme-row-custom">
+          <button class="theme-option ${ct.id === current ? 'active' : ''}" data-theme-id="${escapeHtml(ct.id)}">
+            <span>${escapeHtml(ct.name)}</span>
+            <span class="theme-check">${ct.id === current ? '✓' : ''}</span>
+          </button>
+          <button class="theme-mini-btn" data-share-id="${escapeHtml(ct.id)}" title="Скопировать код темы">📋</button>
+          <button class="theme-mini-btn" data-del-id="${escapeHtml(ct.id)}" title="Удалить тему">✕</button>
+        </div>
+      `).join('')
+    : '';
+
+  const actionsHtml = `
+    <div class="theme-menu-divider"></div>
+    <button class="theme-action-btn" id="open-studio-btn">+ Создать свою тему</button>
+    <button class="theme-action-btn" id="open-import-btn">↓ Импорт по коду</button>
+  `;
+
   const hints = [];
   if (!xpUnlocked) hints.push('🔒 ??? · нажми ×5 на «Дневник»');
   if (!hackerUnlocked) hints.push('🔒 0x?? · взломай @tizuuk внизу (×7)');
@@ -202,7 +367,7 @@ function renderThemeMenu() {
     ? `<div class="theme-secret-hint">${hints.join('<br/>')}</div>`
     : '';
 
-  menu.innerHTML = itemsHtml + hintHtml;
+  menu.innerHTML = builtInHtml + customHtml + actionsHtml + hintHtml;
 
   menu.querySelectorAll('.theme-option').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -211,6 +376,197 @@ function renderThemeMenu() {
       menu.hidden = true;
       document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
     });
+  });
+
+  menu.querySelectorAll('[data-share-id]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      haptic('light');
+      const ct = getCustomThemes().find((c) => c.id === btn.dataset.shareId);
+      if (!ct) return;
+      const code = encodeThemeCode(ct);
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(ct.bgData && !ct.bgUrl
+          ? 'Код скопирован! (Для передачи фото вставь его URL)'
+          : 'Код темы скопирован — отправь другу!');
+      } catch {
+        prompt('Скопируй код темы:', code);
+      }
+    });
+  });
+
+  menu.querySelectorAll('[data-del-id]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      haptic('light');
+      const id = btn.dataset.delId;
+      const next = getCustomThemes().filter((c) => c.id !== id);
+      saveCustomThemes(next);
+      if (localStorage.getItem(STORAGE_THEME_KEY) === id) {
+        applyTheme('dark');
+      } else {
+        renderThemeMenu();
+      }
+      showToast('Тема удалена');
+    });
+  });
+
+  const openStudioBtn = document.getElementById('open-studio-btn');
+  if (openStudioBtn) {
+    openStudioBtn.addEventListener('click', () => {
+      menu.hidden = true;
+      document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
+      openThemeStudio();
+    });
+  }
+
+  const openImportBtn = document.getElementById('open-import-btn');
+  if (openImportBtn) {
+    openImportBtn.addEventListener('click', () => {
+      menu.hidden = true;
+      document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
+      document.getElementById('import-code-input').value = '';
+      document.getElementById('import-modal').hidden = false;
+    });
+  }
+}
+
+let studioDraftBgData = '';
+let studioPrevThemeId = 'dark';
+
+function readStudioDraft() {
+  return {
+    id: 'custom_' + Date.now(),
+    name: (document.getElementById('ct-name').value || '').trim() || 'Моя тема',
+    bg: document.getElementById('ct-bg').value,
+    accent: document.getElementById('ct-accent').value,
+    card: document.getElementById('ct-card').value,
+    textMode: document.getElementById('ct-text-mode').value,
+    blur: Number(document.getElementById('ct-blur').value),
+    dim: Number(document.getElementById('ct-dim').value),
+    alpha: Number(document.getElementById('ct-alpha').value),
+    radius: Number(document.getElementById('ct-radius').value),
+    bgUrl: (document.getElementById('ct-bg-url').value || '').trim(),
+    bgData: studioDraftBgData
+  };
+}
+
+function updateStudioLabels() {
+  document.getElementById('ct-blur-val').textContent = `${document.getElementById('ct-blur').value} px`;
+  document.getElementById('ct-dim-val').textContent = `${document.getElementById('ct-dim').value}%`;
+  document.getElementById('ct-alpha-val').textContent = `${document.getElementById('ct-alpha').value}%`;
+  document.getElementById('ct-radius-val').textContent = `${document.getElementById('ct-radius').value} px`;
+}
+
+function openThemeStudio() {
+  studioPrevThemeId = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
+  studioDraftBgData = '';
+  document.getElementById('ct-name').value = '';
+  document.getElementById('ct-bg-url').value = '';
+  document.getElementById('ct-photo-status').textContent = 'Фото не выбрано';
+  updateStudioLabels();
+  document.getElementById('theme-modal').hidden = false;
+  applyCustomThemeObject(readStudioDraft());
+}
+
+function compressImageFile(file, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 960;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const k = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * k);
+        h = Math.round(h * k);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function setupThemeModals() {
+  const themeModal = document.getElementById('theme-modal');
+  const importModal = document.getElementById('import-modal');
+  if (!themeModal || !importModal) return;
+
+  const previewNow = () => {
+    updateStudioLabels();
+    applyCustomThemeObject(readStudioDraft());
+  };
+
+  ['ct-bg', 'ct-accent', 'ct-card', 'ct-text-mode', 'ct-blur', 'ct-dim', 'ct-alpha', 'ct-radius', 'ct-bg-url'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', previewNow);
+  });
+
+  document.getElementById('ct-file').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    document.getElementById('ct-photo-status').textContent = 'Сжимаю фото…';
+    compressImageFile(file, (dataUrl) => {
+      studioDraftBgData = dataUrl;
+      document.getElementById('ct-photo-status').textContent = `Фото загружено (${Math.round(dataUrl.length / 1024)} КБ)`;
+      previewNow();
+    });
+  });
+
+  document.getElementById('ct-clear-photo').addEventListener('click', () => {
+    studioDraftBgData = '';
+    document.getElementById('ct-file').value = '';
+    document.getElementById('ct-bg-url').value = '';
+    document.getElementById('ct-photo-status').textContent = 'Фото убрано';
+    previewNow();
+  });
+
+  const cancelStudio = () => {
+    themeModal.hidden = true;
+    applyTheme(studioPrevThemeId);
+  };
+
+  document.getElementById('close-studio').addEventListener('click', cancelStudio);
+  themeModal.addEventListener('click', (e) => { if (e.target === themeModal) cancelStudio(); });
+
+  document.getElementById('save-custom-theme').addEventListener('click', () => {
+    const ct = readStudioDraft();
+    const list = getCustomThemes();
+    list.push(ct);
+    try {
+      saveCustomThemes(list);
+      themeModal.hidden = true;
+      applyTheme(ct.id);
+      showToast(`Тема «${ct.name}» сохранена!`);
+    } catch {
+      showToast('Слишком большое фото — попробуй URL или фото поменьше');
+    }
+  });
+
+  document.getElementById('close-import').addEventListener('click', () => { importModal.hidden = true; });
+  importModal.addEventListener('click', (e) => { if (e.target === importModal) importModal.hidden = true; });
+
+  document.getElementById('apply-import-code').addEventListener('click', () => {
+    const raw = document.getElementById('import-code-input').value;
+    try {
+      const ct = decodeThemeCode(raw);
+      const list = getCustomThemes();
+      list.push(ct);
+      saveCustomThemes(list);
+      importModal.hidden = true;
+      applyTheme(ct.id);
+      showToast(`Тема «${ct.name}» добавлена!`);
+    } catch {
+      showToast('Неверный код темы');
+    }
   });
 }
 
@@ -725,6 +1081,7 @@ async function init() {
   applyTheme(savedTheme);
   setupSecretXpTrigger();
   setupSecretHackerTrigger();
+  setupThemeModals();
   setupSwipeNavigation();
   window.addEventListener('resize', () => moveDaySlider(true));
 
