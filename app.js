@@ -2530,55 +2530,93 @@ async function fetchCasinoLeaderboard() {
 function drawEuropeanRoulette(ctx, size, wheelAngle, ballAngle, ballRadNorm, ballHeight, highlightIdx) {
   const cx = size / 2;
   const cy = size / 2;
-  const R = size * 0.48;
+  const R = size * 0.485;
   const segCount = EURO_WHEEL.length;
   const segAngle = (Math.PI * 2) / segCount;
 
   ctx.clearRect(0, 0, size, size);
 
-  // 1. Minimalist dark-obsidian & brushed-gold outer bowl (zero harsh white edges)
-  const outerGrad = ctx.createLinearGradient(0, cy - R, 0, cy + R);
-  outerGrad.addColorStop(0, '#2a241b');
-  outerGrad.addColorStop(0.5, '#15191c');
-  outerGrad.addColorStop(1, '#090c0e');
+  // 1. Sculpted 3D Beveled Outer Bowl Rim (rich dark walnut & brushed gold — razor sharp, zero white bleed)
+  const rimGrad = ctx.createRadialGradient(cx, cy - R * 0.14, R * 0.72, cx, cy, R);
+  rimGrad.addColorStop(0, '#3a2b1d');
+  rimGrad.addColorStop(0.76, '#231912');
+  rimGrad.addColorStop(0.90, '#4a3723');
+  rimGrad.addColorStop(0.97, '#18110b');
+  rimGrad.addColorStop(1, '#090604');
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = outerGrad;
+  ctx.fillStyle = rimGrad;
   ctx.fill();
 
-  // Subtle brushed gold outer hairline bezel
+  // Thin brushed-gold outer chamfer highlight
   ctx.beginPath();
-  ctx.arc(cx, cy, R - 1.5, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
-  ctx.lineWidth = 1.6;
+  ctx.arc(cx, cy, R * 0.965, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  // Recessed matte dark ball track
-  const trackR = R * 0.89;
-  const trackGrad = ctx.createRadialGradient(cx, cy, R * 0.68, cx, cy, trackR);
-  trackGrad.addColorStop(0, '#070b0d');
-  trackGrad.addColorStop(0.7, '#111619');
-  trackGrad.addColorStop(1, '#050809');
+  // 2. Deep Recessed 3D Ball Track (with inner wall shadow cast by outer lip)
+  const trackR = R * 0.895;
+  const trackGrad = ctx.createRadialGradient(cx, cy, R * 0.74, cx, cy, trackR);
+  trackGrad.addColorStop(0, '#07090b');
+  trackGrad.addColorStop(0.55, '#13171b');
+  trackGrad.addColorStop(0.86, '#0c0f12');
+  trackGrad.addColorStop(1, '#030405');
   ctx.beginPath();
   ctx.arc(cx, cy, trackR, 0, Math.PI * 2);
   ctx.fillStyle = trackGrad;
   ctx.fill();
 
-  // 8 subtle minimalist gold pin deflectors
+  // Inner lip cast shadow on top of track (gives real 3D bowl depth!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, trackR, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.arc(cx, cy + 5, trackR, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.restore();
+
+  // 8 sculpted 3D brass diamond deflectors with tiny shadows
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4;
-    const dx = cx + Math.cos(a) * (R * 0.838);
-    const dy = cy + Math.sin(a) * (R * 0.838);
+    const dx = cx + Math.cos(a) * (R * 0.84);
+    const dy = cy + Math.sin(a) * (R * 0.84);
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.rotate(a + Math.PI / 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.beginPath();
-    ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.68)';
+    ctx.moveTo(0, -3.5);
+    ctx.lineTo(3.2, 1.5);
+    ctx.lineTo(0, 6.2);
+    ctx.lineTo(-3.2, 1.5);
+    ctx.closePath();
     ctx.fill();
+
+    ctx.fillStyle = '#d4af37';
+    ctx.beginPath();
+    ctx.moveTo(0, -4.5);
+    ctx.lineTo(2.4, 0);
+    ctx.lineTo(0, 4.5);
+    ctx.lineTo(-2.4, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
-  // 2. Rotating wheel rotor (37 matte luxury pockets with hairline gold frets)
+  // 3. Rotating 3D Wheel Rotor (37 deep luxury pockets)
   const outerPocketR = R * 0.775;
-  const numBandR = R * 0.615;
-  const innerPocketR = R * 0.445;
+  const numBandR = R * 0.61;
+  const innerPocketR = R * 0.435;
+
+  // Cast shadow ring under rotor edge
+  ctx.beginPath();
+  ctx.arc(cx, cy + 2, outerPocketR + 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.60)';
+  ctx.fill();
 
   ctx.save();
   ctx.translate(cx, cy);
@@ -2590,6 +2628,7 @@ function drawEuropeanRoulette(ctx, size, wheelAngle, ballAngle, ballRadNorm, bal
     const side = pocketSideAtIndex(i);
     const isWin = i === highlightIdx;
 
+    // Outer number ring + inner pocket recess
     ctx.beginPath();
     ctx.moveTo(Math.cos(a0) * innerPocketR, Math.sin(a0) * innerPocketR);
     ctx.arc(0, 0, outerPocketR, a0, a1);
@@ -2598,120 +2637,154 @@ function drawEuropeanRoulette(ctx, size, wheelAngle, ballAngle, ballRadNorm, bal
     ctx.closePath();
 
     if (side === 'green') {
-      ctx.fillStyle = isWin ? '#22c55e' : '#166534';
+      ctx.fillStyle = isWin ? '#22c55e' : '#15803d';
     } else if (side === 'red') {
-      ctx.fillStyle = isWin ? '#ef4444' : '#991b1b';
+      ctx.fillStyle = isWin ? '#ef4444' : '#9f1219';
     } else {
-      ctx.fillStyle = isWin ? '#334155' : '#11161d';
+      ctx.fillStyle = isWin ? '#334155' : '#10151c';
     }
     ctx.fill();
 
-    // Subtle hairline brushed gold fret (no harsh white!)
-    ctx.strokeStyle = isWin ? '#fde047' : 'rgba(212, 175, 55, 0.30)';
-    ctx.lineWidth = isWin ? 1.6 : 0.75;
-    ctx.stroke();
-
-    // Soft inner pocket separator
+    // Recessed darker inner pocket floor (makes the pocket look physically carved!)
     ctx.beginPath();
+    ctx.moveTo(Math.cos(a0) * innerPocketR, Math.sin(a0) * innerPocketR);
     ctx.arc(0, 0, numBandR, a0, a1);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.24)';
-    ctx.lineWidth = 0.7;
+    ctx.lineTo(Math.cos(a1) * innerPocketR, Math.sin(a1) * innerPocketR);
+    ctx.arc(0, 0, innerPocketR, a1, a0, true);
+    ctx.closePath();
+    ctx.fillStyle = isWin ? 'rgba(253, 224, 71, 0.18)' : 'rgba(0, 0, 0, 0.28)';
+    ctx.fill();
+
+    // Crisp brushed-gold 3D pocket fret divider
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a0) * innerPocketR, Math.sin(a0) * innerPocketR);
+    ctx.lineTo(Math.cos(a0) * outerPocketR, Math.sin(a0) * outerPocketR);
+    ctx.strokeStyle = isWin ? '#fde047' : 'rgba(212, 175, 55, 0.42)';
+    ctx.lineWidth = isWin ? 1.6 : 0.9;
     ctx.stroke();
 
-    // Clean crisp number
+    // Crisp number typography
     const aMid = (a0 + a1) / 2;
     ctx.save();
     ctx.rotate(aMid + Math.PI / 2);
-    ctx.fillStyle = isWin ? '#fef9c3' : 'rgba(248, 250, 252, 0.90)';
-    ctx.font = `700 ${Math.round(R * 0.086)}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = isWin ? '#fef9c3' : '#f8fafc';
+    ctx.font = `700 ${Math.round(R * 0.088)}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(EURO_WHEEL[i]), 0, -(outerPocketR + numBandR) * 0.5);
     ctx.restore();
   }
 
-  // Thin brushed-gold rotor ring
+  // Brushed gold separator rings
+  ctx.beginPath();
+  ctx.arc(0, 0, numBandR, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.48)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
   ctx.beginPath();
   ctx.arc(0, 0, outerPocketR, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 
-  // 3. Minimalist matte-obsidian central cone with soft balanced studio lighting
-  const domeGrad = ctx.createLinearGradient(0, -innerPocketR, 0, innerPocketR);
-  domeGrad.addColorStop(0, '#272c33');
-  domeGrad.addColorStop(0.55, '#13171c');
-  domeGrad.addColorStop(1, '#080b0e');
+  // 4. Sculpted 3D Central Cone & Raised Brass Turret
+  // Drop shadow of cone onto inner pocket floor
+  ctx.beginPath();
+  ctx.arc(0, 2.5, innerPocketR + 1.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+  ctx.fill();
+
+  const coneGrad = ctx.createRadialGradient(-innerPocketR * 0.18, -innerPocketR * 0.24, innerPocketR * 0.04, 0, 0, innerPocketR);
+  coneGrad.addColorStop(0, '#363d47');
+  coneGrad.addColorStop(0.45, '#191e24');
+  coneGrad.addColorStop(0.85, '#0d1116');
+  coneGrad.addColorStop(1, '#06080a');
   ctx.beginPath();
   ctx.arc(0, 0, innerPocketR, 0, Math.PI * 2);
-  ctx.fillStyle = domeGrad;
+  ctx.fillStyle = coneGrad;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
-  ctx.lineWidth = 1.6;
+
+  ctx.beginPath();
+  ctx.arc(0, 0, innerPocketR, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.70)';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 
-  // Subtle concentric accent ring
+  // Machined concentric gold groove
   ctx.beginPath();
-  ctx.arc(0, 0, innerPocketR * 0.68, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+  ctx.arc(0, 0, innerPocketR * 0.70, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.20)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Sleek thin brushed-gold 4-spoke minimalist turret
+  // 4-spoke raised 3D brass turret with realistic cast shadow
   for (let s = 0; s < 4; s++) {
     const sa = (s * Math.PI) / 2 + 0.35;
-    const tx = Math.cos(sa) * (innerPocketR * 0.66);
-    const ty = Math.sin(sa) * (innerPocketR * 0.66);
+    const tx = Math.cos(sa) * (innerPocketR * 0.68);
+    const ty = Math.sin(sa) * (innerPocketR * 0.68);
 
+    // Cast shadow on cone
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.lineTo(tx + 2, ty + 4.5);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.lineWidth = 3.6;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Brushed gold spoke
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(tx, ty);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.85)';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#e5c158';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
 
+    // 3D metallic knob sphere
+    const kGrad = ctx.createRadialGradient(tx - 1.8, ty - 1.8, 0.5, tx, ty, 5.2);
+    kGrad.addColorStop(0, '#fef9c3');
+    kGrad.addColorStop(0.5, '#d4af37');
+    kGrad.addColorStop(1, '#5c3b0e');
     ctx.beginPath();
-    ctx.arc(tx, ty, 4.0, 0, Math.PI * 2);
-    ctx.fillStyle = '#e5c158';
+    ctx.arc(tx, ty, 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = kGrad;
     ctx.fill();
   }
 
-  // Minimalist gold center hub
-  const capGrad = ctx.createLinearGradient(0, -14, 0, 14);
-  capGrad.addColorStop(0, '#f5d26b');
-  capGrad.addColorStop(1, '#9a7118');
+  // Raised 3D gold center finial with shadow
   ctx.beginPath();
-  ctx.arc(0, 0, innerPocketR * 0.22, 0, Math.PI * 2);
+  ctx.arc(0, 3, innerPocketR * 0.25, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.fill();
+
+  const capGrad = ctx.createRadialGradient(-4, -5, 1.5, 0, 0, innerPocketR * 0.24);
+  capGrad.addColorStop(0, '#fef9c3');
+  capGrad.addColorStop(0.45, '#d4af37');
+  capGrad.addColorStop(1, '#59390c');
+  ctx.beginPath();
+  ctx.arc(0, 0, innerPocketR * 0.24, 0, Math.PI * 2);
   ctx.fillStyle = capGrad;
   ctx.fill();
 
   ctx.restore();
 
-  // Soft balanced top-down studio vignette on wheel (gives clean 3D depth without harsh hotspot)
-  const shadeGrad = ctx.createLinearGradient(0, cy - R, 0, cy + R);
-  shadeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
-  shadeGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
-  shadeGrad.addColorStop(1, 'rgba(0, 0, 0, 0.24)');
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = shadeGrad;
-  ctx.fill();
-
-  // 4. 3D Ivory Ball with clean contact shadow & bounce
+  // 5. 3D Ivory Ball with crisp specular highlight & dynamic contact shadow
   const bRad = R * ballRadNorm;
   const bx = cx + Math.cos(ballAngle) * bRad;
   const by = cy + Math.sin(ballAngle) * bRad;
-  const ballR = Math.max(4.8, R * 0.045) * (1 + ballHeight * 0.26);
+  const ballR = Math.max(5.0, R * 0.045) * (1 + ballHeight * 0.28);
 
   ctx.beginPath();
-  ctx.arc(bx + 2 + ballHeight * 4.5, by + 3.5 + ballHeight * 6, ballR * (1 + ballHeight * 0.16), 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(0, 0, 0, ${(0.62 - ballHeight * 0.25).toFixed(2)})`;
+  ctx.arc(bx + 2.2 + ballHeight * 5, by + 3.8 + ballHeight * 6.5, ballR * (1 + ballHeight * 0.16), 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(0, 0, 0, ${(0.64 - ballHeight * 0.25).toFixed(2)})`;
   ctx.fill();
 
-  const ballGrad = ctx.createRadialGradient(bx - ballR * 0.32, by - ballR * 0.32, ballR * 0.1, bx, by, ballR);
+  const ballGrad = ctx.createRadialGradient(bx - ballR * 0.34, by - ballR * 0.34, ballR * 0.08, bx, by, ballR);
   ballGrad.addColorStop(0, '#ffffff');
-  ballGrad.addColorStop(0.52, '#e2e8f0');
-  ballGrad.addColorStop(1, '#475569');
+  ballGrad.addColorStop(0.48, '#f1f5f9');
+  ballGrad.addColorStop(0.84, '#94a3b8');
+  ballGrad.addColorStop(1, '#334155');
   ctx.beginPath();
   ctx.arc(bx, by, ballR, 0, Math.PI * 2);
   ctx.fillStyle = ballGrad;
@@ -2929,9 +3002,9 @@ function renderCasinoTab() {
   const oddBtn = document.getElementById('bet-odd-btn');
   const statusEl = document.getElementById('roulette-status');
 
-  // Hi-DPI crisp canvas sizing
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cssSize = 274;
+  // Ultra-crisp Hi-DPI canvas sizing (min 2x Retina -> zero blur!)
+  const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
+  const cssSize = 280;
   wheelCanvas.width = Math.round(cssSize * dpr);
   wheelCanvas.height = Math.round(cssSize * dpr);
   wheelCtx.scale(dpr, dpr);
