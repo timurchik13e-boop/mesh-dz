@@ -24,14 +24,27 @@ const STORAGE_CDZ_KEY = 'mesh_cdz_done_v1';
 const STORAGE_THEME_KEY = 'mesh_theme_v2';
 const STORAGE_XP_UNLOCKED_KEY = 'mesh_xp_unlocked_v1';
 const STORAGE_HACKER_UNLOCKED_KEY = 'mesh_hacker_unlocked_v1';
+const STORAGE_BACKROOMS_UNLOCKED_KEY = 'mesh_backrooms_unlocked_v1';
 const STORAGE_CUSTOM_THEMES_KEY = 'mesh_custom_themes_v1';
 const STORAGE_CHAT_NICK_KEY = 'mesh_chat_nick_v1';
+const STORAGE_CHAT_REACTS_KEY = 'mesh_chat_my_reacts_v1';
 const STORAGE_SEEN_VER_KEY = 'mesh_seen_ver_v1';
 const STORAGE_VISITOR_ID_KEY = 'mesh_visitor_id_v1';
 const OWNER_TG_ID = 8210947048;
 
-const APP_VERSION = '2.5';
+const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
+
+const APP_VERSION = '2.6';
 const CHANGELOG = [
+  {
+    ver: 'v2.6',
+    date: '06.12.2026',
+    title: 'Реакции в чате и 3-я секретная тема',
+    points: [
+      'В чате появились реакции на сообщения: 👍 👎 💩 😢 ❤️ — нажми «+» под любым сообщением',
+      'Добавлена новая секретная тема с ASCII-глазом, который следит за курсором и пальцем — подсказка спрятана в меню тем'
+    ]
+  },
   {
     ver: 'v2.5',
     date: '06.12.2026',
@@ -99,8 +112,9 @@ const THEMES = [
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
   { id: 'cloud',   name: 'Cloud',         swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
-  { id: 'xp',      name: 'Windows XP',    swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: 'xp' },
-  { id: 'hacker',  name: 'Hacker // 0xFF', swatch: 'linear-gradient(135deg, #00ff41, #020804)', meta: '#020804', secret: 'hacker' }
+  { id: 'xp',        name: 'Windows XP',       swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: 'xp' },
+  { id: 'hacker',    name: 'Hacker // 0xFF',   swatch: 'linear-gradient(135deg, #00ff41, #020804)', meta: '#020804', secret: 'hacker' },
+  { id: 'backrooms', name: 'Backrooms // EYE', swatch: 'linear-gradient(135deg, #dc2626, #090304)', meta: '#050203', secret: 'backrooms' }
 ];
 
 let homeworkData = null;
@@ -117,10 +131,15 @@ function isHackerUnlocked() {
   return localStorage.getItem(STORAGE_HACKER_UNLOCKED_KEY) === '1';
 }
 
+function isBackroomsUnlocked() {
+  return localStorage.getItem(STORAGE_BACKROOMS_UNLOCKED_KEY) === '1';
+}
+
 function isThemeUnlocked(theme) {
   if (!theme.secret) return true;
   if (theme.secret === 'xp') return isXpUnlocked();
   if (theme.secret === 'hacker') return isHackerUnlocked();
+  if (theme.secret === 'backrooms') return isBackroomsUnlocked();
   return false;
 }
 
@@ -316,6 +335,199 @@ function syncCasinoTab(active) {
   layer.appendChild(frag);
 }
 
+let backroomsRafId = null;
+let backroomsPointerBound = false;
+const eyeTarget = { x: 0, y: 0 };
+const eyeCurr = { x: 0, y: 0 };
+
+function bindBackroomsPointer() {
+  if (backroomsPointerBound) return;
+  backroomsPointerBound = true;
+  const updatePtr = (clientX, clientY) => {
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    eyeTarget.x = Math.max(-1, Math.min(1, (clientX / w - 0.5) * 2.2));
+    eyeTarget.y = Math.max(-1, Math.min(1, (clientY / h - 0.5) * 2.2));
+  };
+  window.addEventListener('mousemove', (e) => updatePtr(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) updatePtr(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches[0]) updatePtr(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+}
+
+function syncBackroomsEye(active) {
+  const canvas = document.getElementById('backrooms-eye-canvas');
+  if (!canvas) return;
+  if (backroomsRafId) {
+    cancelAnimationFrame(backroomsRafId);
+    backroomsRafId = null;
+  }
+  const ctx = canvas.getContext('2d');
+  if (!active) {
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+
+  bindBackroomsPointer();
+  const ramp = ' .:-=+*#%@';
+  let lastFrame = 0;
+  let nextBlinkAt = performance.now() + 3000 + Math.random() * 3500;
+  let blinkStart = 0;
+  let glitchUntil = 0;
+
+  const draw = (now) => {
+    backroomsRafId = requestAnimationFrame(draw);
+    if (now - lastFrame < 42) return; // ~24fps: super crisp & light on mobile
+    lastFrame = now;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (canvas.width !== vw || canvas.height !== vh) {
+      canvas.width = vw;
+      canvas.height = vh;
+    }
+
+    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.14;
+    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.14;
+
+    // Blink state (0 = open, 1 = closed)
+    let blink = 0;
+    if (now >= nextBlinkAt && blinkStart === 0) {
+      blinkStart = now;
+    }
+    if (blinkStart > 0) {
+      const bp = (now - blinkStart) / 240;
+      if (bp >= 1) {
+        blinkStart = 0;
+        nextBlinkAt = now + 3500 + Math.random() * 4500;
+      } else {
+        blink = Math.sin(bp * Math.PI);
+      }
+    }
+
+    // Occasional analog horror glitch burst
+    if (now > glitchUntil && Math.random() < 0.015) {
+      glitchUntil = now + 110 + Math.random() * 140;
+    }
+    const isGlitch = now < glitchUntil;
+
+    ctx.fillStyle = '#050203';
+    ctx.fillRect(0, 0, vw, vh);
+
+    const cellW = vw < 500 ? 8 : 10;
+    const cellH = vw < 500 ? 11 : 14;
+    const cols = Math.ceil(vw / cellW);
+    const rows = Math.ceil(vh / cellH);
+    const cx = cols / 2;
+    const cy = rows * 0.44;
+    const rx = Math.min(cols * 0.44, rows * 0.72);
+    const ry = rx * 0.44;
+
+    const gazeX = eyeCurr.x * rx * 0.28;
+    const gazeY = eyeCurr.y * ry * 0.28;
+    const irisR = ry * 0.78;
+    const pupilR = irisR * (0.44 + Math.sin(now * 0.0018) * 0.04);
+
+    ctx.font = `700 ${cellH - 1}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textBaseline = 'top';
+
+    const glitchBandY = isGlitch ? Math.floor(Math.random() * rows) : -99;
+
+    for (let r = 0; r < rows; r++) {
+      const dy = r - cy;
+      const rowShift = (isGlitch && Math.abs(r - glitchBandY) < 4) ? ((Math.random() - 0.5) * 6) : 0;
+
+      for (let c = 0; c < cols; c++) {
+        const dx = c - cx + rowShift;
+        const nx = dx / rx;
+        const ny = dy / ry;
+
+        // Almond eyelid curve
+        const openH = Math.max(0.02, (1 - blink * 0.96) * Math.max(0, 1 - nx * nx));
+        const absNy = Math.abs(ny);
+
+        if (Math.abs(nx) <= 1.04 && absNy <= openH * 1.15) {
+          // Eyelid rim (dark crimson outline)
+          if (absNy > openH * 0.92) {
+            const ch = (c + r) % 2 === 0 ? '#' : '=';
+            ctx.fillStyle = isGlitch && Math.random() < 0.3 ? '#38bdf8' : 'rgba(185, 28, 28, 0.72)';
+            ctx.fillText(ch, c * cellW, r * cellH);
+            continue;
+          }
+
+          // Inside eyeball
+          const ix = (dx - gazeX);
+          const iy = (dy - gazeY) * (cellH / cellW);
+          const dist = Math.hypot(ix, iy);
+          const sphereShade = Math.max(0.22, 1 - (nx * nx * 0.55 + (ny / Math.max(0.2, openH)) * (ny / Math.max(0.2, openH)) * 0.35));
+
+          // Specular highlight dot on upper-left of pupil
+          const hx = ix + irisR * 0.28;
+          const hy = iy + irisR * 0.28;
+          if (Math.hypot(hx, hy) < irisR * 0.17) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('@', c * cellW, r * cellH);
+            continue;
+          }
+
+          if (dist < pupilR) {
+            // Pitch-black pupil
+            if (dist > pupilR * 0.82) {
+              ctx.fillStyle = 'rgba(127, 29, 29, 0.7)';
+              ctx.fillText(':', c * cellW, r * cellH);
+            }
+            continue;
+          }
+
+          if (dist < irisR) {
+            // Crimson textured iris with radial fibers
+            const ang = Math.atan2(iy, ix);
+            const fiber = 0.5 + 0.5 * Math.sin(ang * 16 + dist * 0.4);
+            const rim = 1 - Math.abs((dist - pupilR) / (irisR - pupilR) - 0.5) * 1.1;
+            const lum = Math.max(0.18, Math.min(1, (0.42 + fiber * 0.45) * rim * sphereShade + 0.15));
+            const idx = Math.min(ramp.length - 1, Math.floor(lum * ramp.length));
+            if (isGlitch && Math.random() < 0.14) {
+              ctx.fillStyle = '#22d3ee';
+            } else {
+              const red = Math.round(165 + lum * 90);
+              const gb = Math.round(18 + lum * 42);
+              ctx.fillStyle = `rgb(${red},${gb},${gb})`;
+            }
+            ctx.fillText(ramp[idx], c * cellW, r * cellH);
+            continue;
+          }
+
+          // Sclera (white/ash with subtle red veins near edges)
+          const vein = Math.sin(nx * 14 + ny * 9) * Math.cos(nx * 7 - ny * 11);
+          const edgeRed = Math.abs(nx) > 0.55 && vein > 0.42;
+          const lum = Math.max(0.15, Math.min(0.95, sphereShade * 0.85));
+          const idx = Math.min(ramp.length - 1, Math.floor(lum * ramp.length));
+          if (edgeRed) {
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.78)';
+          } else {
+            const v = Math.round(135 + lum * 110);
+            ctx.fillStyle = `rgb(${v},${Math.round(v * 0.92)},${Math.round(v * 0.92)})`;
+          }
+          ctx.fillText(ramp[idx], c * cellW, r * cellH);
+        } else {
+          // Sparse eerie red/gray ASCII static around the eye
+          const hash = Math.sin(c * 12.9898 + r * 78.233 + Math.floor(now / 180)) * 43758.5453;
+          const rnd = hash - Math.floor(hash);
+          if (rnd > (isGlitch ? 0.92 : 0.975)) {
+            ctx.fillStyle = rnd > 0.99 ? 'rgba(220, 38, 38, 0.55)' : 'rgba(160, 120, 120, 0.25)';
+            ctx.fillText(rnd > 0.985 ? '#' : '.', c * cellW, r * cellH);
+          }
+        }
+      }
+    }
+  };
+
+  backroomsRafId = requestAnimationFrame(draw);
+}
+
 function applyCustomThemeObject(ct) {
   document.documentElement.setAttribute('data-theme', 'custom');
   document.body.setAttribute('data-theme', 'custom');
@@ -323,6 +535,7 @@ function applyCustomThemeObject(ct) {
   syncStars(false);
   syncMatrix(false);
   syncCasinoTab(false);
+  syncBackroomsEye(false);
 
   const isLightText = ct.textMode !== 'dark';
   const cardRgb = hexToRgb(ct.card || '#141b2d');
@@ -507,6 +720,7 @@ function applyTheme(themeId) {
   syncStars(theme.id === 'space');
   syncMatrix(theme.id === 'hacker');
   syncCasinoTab(theme.id === 'casino');
+  syncBackroomsEye(theme.id === 'backrooms');
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme.meta);
@@ -516,14 +730,15 @@ function applyTheme(themeId) {
 
   const secretHintEl = document.getElementById('secret-hint-text');
   if (secretHintEl) {
-    if (isXpUnlocked() && isHackerUnlocked()) {
-      secretHintEl.textContent = 'все секретные темы открыты';
-    } else if (isXpUnlocked()) {
-      secretHintEl.textContent = 'кто ищет root-доступ — стучит в @tizuuk…';
-    } else if (isHackerUnlocked()) {
-      secretHintEl.textContent = 'заголовок «Дневник» всё ещё хранит секрет…';
+    const uXp = isXpUnlocked();
+    const uHack = isHackerUnlocked();
+    const uBack = isBackroomsUnlocked();
+    if (uXp && uHack && uBack) {
+      secretHintEl.textContent = 'все 3 секретные темы открыты';
+    } else if (!uBack && uXp && uHack) {
+      secretHintEl.textContent = 'постучи ×5 по дате дня, если не боишься Level 0…';
     } else {
-      secretHintEl.textContent = 'говорят, «Дневник» и @tizuuk хранят секреты…';
+      secretHintEl.textContent = 'говорят, «Дневник», дата дня и @tizuuk хранят секреты…';
     }
   }
 
@@ -561,6 +776,7 @@ function renderThemeMenu() {
   const hints = [];
   if (!xpUnlocked) hints.push('🔒 ??? · нажми ×5 на «Дневник»');
   if (!hackerUnlocked) hints.push('🔒 0x?? · взломай @tizuuk внизу (×7)');
+  if (!isBackroomsUnlocked()) hints.push('🔒 Level 0 · постучи ×5 по дате дня');
   const hintHtml = hints.length
     ? `<div class="theme-secret-hint">${hints.join('<br/>')}</div>`
     : '';
@@ -961,6 +1177,52 @@ function setupSecretHackerTrigger() {
       if (keyBuf === 'hack') {
         keyBuf = '';
         unlockHackerTheme();
+      }
+    }
+  });
+}
+
+function unlockBackroomsTheme() {
+  localStorage.setItem(STORAGE_BACKROOMS_UNLOCKED_KEY, '1');
+  haptic('heavy');
+  applyTheme('backrooms');
+  showToast('LEVEL 0 // Backrooms разблокирована!');
+}
+
+function setupSecretBackroomsTrigger() {
+  let taps = 0;
+  let resetTimer = null;
+
+  document.addEventListener('click', (e) => {
+    const heading = e.target && e.target.closest('.day-heading');
+    if (!heading) return;
+    if (activeMode !== 'homework' && activeMode !== 'schedule') return;
+    taps += 1;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { taps = 0; }, 2000);
+
+    if (taps === 3 && !isBackroomsUnlocked()) {
+      haptic('light');
+      showToast('…кто-то смотрит на тебя (3/5)');
+    } else if (taps === 4 && !isBackroomsUnlocked()) {
+      haptic('light');
+      showToast('…ты проваливаешься сквозь текстуры (4/5)');
+    } else if (taps >= 5) {
+      taps = 0;
+      unlockBackroomsTheme();
+    }
+  });
+
+  // Bonus desktop easter egg: type "eye" or "noclip"
+  let keyBuf = '';
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key && e.key.length === 1) {
+      keyBuf = (keyBuf + e.key.toLowerCase()).slice(-6);
+      if (keyBuf.endsWith('eye') || keyBuf === 'noclip') {
+        keyBuf = '';
+        unlockBackroomsTheme();
       }
     }
   });
@@ -1615,8 +1877,126 @@ function setupUpdatesModal() {
 }
 
 let chatPollTimer = null;
-let chatLastMsgId = 0;
+let chatLastSig = '';
 let chatSending = false;
+let chatMessagesCache = [];
+let openPickerMsgId = null;
+
+function getMyChatReacts() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_CHAT_REACTS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function setMyChatReacts(map) {
+  localStorage.setItem(STORAGE_CHAT_REACTS_KEY, JSON.stringify(map));
+}
+
+async function toggleChatReaction(msgId, emoji) {
+  const msg = chatMessagesCache.find((m) => Number(m.id) === Number(msgId));
+  if (!msg) return;
+  haptic('selection');
+
+  const myMap = getMyChatReacts();
+  const key = `${msgId}_${emoji}`;
+  const already = Boolean(myMap[key]);
+  const nextReacts = Object.assign({}, msg.reactions || {});
+  const cur = Number(nextReacts[emoji] || 0);
+
+  if (already) {
+    if (cur <= 1) delete nextReacts[emoji];
+    else nextReacts[emoji] = cur - 1;
+    delete myMap[key];
+  } else {
+    nextReacts[emoji] = cur + 1;
+    myMap[key] = 1;
+  }
+
+  setMyChatReacts(myMap);
+  msg.reactions = nextReacts;
+  openPickerMsgId = null;
+  renderChatMessagesDOM(false);
+
+  try {
+    const res = await fetch(`${SUPABASE_REST_URL}/chat_messages?id=eq.${encodeURIComponent(msgId)}`, {
+      method: 'PATCH',
+      headers: {
+        'apikey': SUPABASE_API_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ reactions: nextReacts })
+    });
+    if (!res.ok) {
+      showToast('Нужно добавить колонку reactions в Supabase');
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function renderChatMessagesDOM(scrollToBottom = false) {
+  const box = document.getElementById('chat-box');
+  if (!box) return;
+  const nearBottom = scrollToBottom || (box.scrollHeight - box.scrollTop - box.clientHeight < 90);
+  const myNick = getDefaultChatNick().toLowerCase();
+  const myMap = getMyChatReacts();
+
+  if (!chatMessagesCache.length) {
+    box.innerHTML = '<div class="chat-empty">Пока тихо — напиши первое сообщение!</div>';
+    return;
+  }
+
+  box.innerHTML = chatMessagesCache.map((m) => {
+    const mine = String(m.author || '').trim().toLowerCase() === myNick;
+    const reacts = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+    const pillsHtml = CHAT_REACTION_EMOJIS
+      .filter((em) => Number(reacts[em] || 0) > 0)
+      .map((em) => {
+        const active = myMap[`${m.id}_${em}`] ? 'is-reacted' : '';
+        return `<button type="button" class="chat-react-pill ${active}" data-react-msg="${m.id}" data-react-emoji="${em}">${em}<span>${Number(reacts[em])}</span></button>`;
+      })
+      .join('');
+
+    const pickerHtml = Number(openPickerMsgId) === Number(m.id)
+      ? `<div class="chat-react-picker">${CHAT_REACTION_EMOJIS.map((em) => `<button type="button" class="chat-react-choice" data-react-msg="${m.id}" data-react-emoji="${em}">${em}</button>`).join('')}</div>`
+      : `<button type="button" class="chat-react-add" data-open-picker="${m.id}" title="Поставить реакцию">+</button>`;
+
+    return `
+      <div class="chat-msg ${mine ? 'is-mine' : ''}">
+        <div class="chat-msg-meta">
+          <span class="chat-msg-author">${escapeHtml(m.author || 'Аноним')}</span>
+          <span>${formatChatTime(m.created_at)}</span>
+        </div>
+        <div class="chat-bubble">${escapeHtml(m.text || '')}</div>
+        <div class="chat-reactions-bar">${pillsHtml}${pickerHtml}</div>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-react-msg]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleChatReaction(Number(btn.dataset.reactMsg), btn.dataset.reactEmoji);
+    });
+  });
+
+  box.querySelectorAll('[data-open-picker]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      haptic('light');
+      const id = Number(btn.dataset.openPicker);
+      openPickerMsgId = (openPickerMsgId === id) ? null : id;
+      renderChatMessagesDOM(false);
+    });
+  });
+
+  if (nearBottom) {
+    box.scrollTop = box.scrollHeight;
+  }
+}
 
 function getDefaultChatNick() {
   const saved = (localStorage.getItem(STORAGE_CHAT_NICK_KEY) || '').trim();
@@ -1655,13 +2035,19 @@ function formatChatTime(iso) {
 async function loadChatMessages(forceScroll = false) {
   const box = document.getElementById('chat-box');
   if (!box) return;
-  const nearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 80);
 
   try {
-    const res = await fetch(
-      `${SUPABASE_REST_URL}/chat_messages?select=id,author,text,created_at&order=id.desc&limit=60`,
+    let res = await fetch(
+      `${SUPABASE_REST_URL}/chat_messages?select=id,author,text,reactions,created_at&order=id.desc&limit=60`,
       { headers: { 'apikey': SUPABASE_API_KEY } }
     );
+    // Fallback if reactions column not yet created
+    if (res.status === 400) {
+      res = await fetch(
+        `${SUPABASE_REST_URL}/chat_messages?select=id,author,text,created_at&order=id.desc&limit=60`,
+        { headers: { 'apikey': SUPABASE_API_KEY } }
+      );
+    }
     if (!res.ok) {
       if (res.status === 404 || res.status === 401) {
         box.innerHTML = '<div class="chat-empty">Чат почти готов — нужно один раз создать таблицу <b>chat_messages</b> в Supabase.</div>';
@@ -1669,35 +2055,13 @@ async function loadChatMessages(forceScroll = false) {
       return;
     }
     const rows = (await res.json()).reverse();
-    const myNick = getDefaultChatNick().toLowerCase();
-
-    if (!rows.length) {
-      box.innerHTML = '<div class="chat-empty">Пока тихо — напиши первое сообщение! 👋</div>';
+    const sig = JSON.stringify(rows.map((r) => [r.id, r.reactions || null]));
+    if (!forceScroll && sig === chatLastSig && box.querySelector('.chat-msg')) {
       return;
     }
-
-    const newestId = rows[rows.length - 1].id;
-    if (!forceScroll && newestId === chatLastMsgId && box.querySelector('.chat-msg')) {
-      return;
-    }
-    chatLastMsgId = newestId;
-
-    box.innerHTML = rows.map((m) => {
-      const mine = String(m.author || '').trim().toLowerCase() === myNick;
-      return `
-        <div class="chat-msg ${mine ? 'is-mine' : ''}">
-          <div class="chat-msg-meta">
-            <span class="chat-msg-author">${escapeHtml(m.author || 'Аноним')}</span>
-            <span>${formatChatTime(m.created_at)}</span>
-          </div>
-          <div class="chat-bubble">${escapeHtml(m.text || '')}</div>
-        </div>
-      `;
-    }).join('');
-
-    if (nearBottom) {
-      box.scrollTop = box.scrollHeight;
-    }
+    chatLastSig = sig;
+    chatMessagesCache = rows;
+    renderChatMessagesDOM(forceScroll);
   } catch (err) {
     console.error(err);
   }
@@ -1707,7 +2071,8 @@ function renderChatTab() {
   const content = document.getElementById('content');
   if (!content) return;
   const nick = getDefaultChatNick();
-  chatLastMsgId = 0;
+  chatLastSig = '';
+  openPickerMsgId = null;
 
   content.innerHTML = `
     <div class="chat-panel">
@@ -1992,6 +2357,7 @@ async function init() {
   applyTheme(savedTheme);
   setupSecretXpTrigger();
   setupSecretHackerTrigger();
+  setupSecretBackroomsTrigger();
   setupThemeModals();
   setupUpdatesModal();
   setupOwnerStats();
