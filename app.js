@@ -278,6 +278,32 @@ function syncCasinoTab(active) {
   if (!active && activeMode === 'casino') {
     switchMode('homework', false);
   }
+
+  const layer = document.getElementById('casino-layer');
+  if (!layer) return;
+  if (!active) {
+    layer.innerHTML = '';
+    return;
+  }
+  if (layer.childElementCount > 0) return;
+
+  const symbols = ['$', '$', '$', '♠', '♥', '♦', '♣', '$'];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement('span');
+    const sym = symbols[i % symbols.length];
+    const isDollar = sym === '$';
+    const isRed = sym === '♥' || sym === '♦';
+    el.className = 'casino-float ' + (isDollar ? 'is-dollar' : (isRed ? 'is-red-suit' : 'is-gold-suit'));
+    el.textContent = sym;
+    el.style.left = `${(Math.random() * 96).toFixed(1)}%`;
+    el.style.fontSize = `${(isDollar ? 16 + Math.random() * 12 : 13 + Math.random() * 9).toFixed(1)}px`;
+    el.style.setProperty('--fall-dur', `${(9 + Math.random() * 10).toFixed(2)}s`);
+    el.style.setProperty('--fall-delay', `${(-Math.random() * 16).toFixed(2)}s`);
+    el.style.setProperty('--drift', `${(-26 + Math.random() * 52).toFixed(1)}px`);
+    frag.appendChild(el);
+  }
+  layer.appendChild(frag);
 }
 
 function applyCustomThemeObject(ct) {
@@ -1776,7 +1802,7 @@ function renderCasinoTab() {
           <div class="coin-jump-wrap" id="coin-jump-wrap">
             <div class="coin-3d landed-win" id="coin-3d">
               <div class="coin-face coin-face-win">
-                <span class="coin-symbol">777</span>
+                <span class="coin-symbol">✓</span>
                 <span class="coin-caption">Везёт</span>
               </div>
               <div class="coin-face coin-face-lose">
@@ -1851,7 +1877,7 @@ function renderCasinoTab() {
 
       casinoFlipping = false;
       tossBtn.disabled = false;
-    }, 1360);
+    }, 2620);
   };
 
   tossBtn.addEventListener('click', flipCoin);
