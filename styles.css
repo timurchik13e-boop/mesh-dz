@@ -405,10 +405,10 @@ body[data-theme="light"] ::-webkit-scrollbar-thumb {
 /* Liquid Glass Theme Dropdown (with spring pop-in) */
 .theme-menu {
   position: absolute;
-  top: 44px;
+  top: 46px;
   right: 0;
-  min-width: 196px;
-  padding: 6px;
+  min-width: 204px;
+  padding: 8px;
   border-radius: 18px;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(16px);
@@ -419,7 +419,7 @@ body[data-theme="light"] ::-webkit-scrollbar-thumb {
     0 16px 40px rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 7px;
   z-index: 40;
   transform-origin: top right;
   animation: menuPop 0.22s var(--spring) both;
@@ -446,7 +446,7 @@ body[data-theme="light"] ::-webkit-scrollbar-thumb {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 9px 11px;
+  padding: 11px 12px;
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -2188,14 +2188,14 @@ body[data-theme="xp"] .toast {
 
 .studio-theme-actions {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .studio-btn {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 38px;
   padding: 0 10px;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
@@ -3871,20 +3871,23 @@ body[data-theme="casino"] .card:hover {
   opacity: 0;
   overflow: hidden;
   transform: translateY(-6px) scale(0.97);
+  margin-top: 0;
   margin-bottom: 0;
   pointer-events: none;
   transition:
     max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.34s ease,
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.35s ease,
     margin-bottom 0.35s ease;
 }
 
 body[data-theme="space"] .solar-entry-wrap {
-  max-height: 56px;
+  max-height: 62px;
   opacity: 1;
   transform: translateY(0) scale(1);
-  margin-bottom: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
   pointer-events: auto;
 }
 
@@ -5233,4 +5236,418 @@ body.has-mini-player .app {
 .music-row-save:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+
+/* =====================================================================
+   Premium SVG Controls & 10-Band Graphic Equalizer Modal (v3.6)
+   ===================================================================== */
+@keyframes musicSpin {
+  to { transform: rotate(360deg); }
+}
+
+.music-spin {
+  animation: musicSpin 0.85s linear infinite;
+}
+
+.music-eq-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--pill-track);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1.1;
+  min-width: 124px;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+}
+
+.music-eq-open-btn:active {
+  transform: scale(0.96);
+}
+
+.music-eq-open-btn.active {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.music-eq-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+}
+
+.music-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 92px;
+  flex: 0.75;
+}
+
+.music-chip-toggle {
+  min-width: 120px;
+}
+
+/* Equalizer Modal Sheet (Dark Premium Mint/Emerald Design) */
+.eq-modal-backdrop {
+  z-index: 90;
+  padding: 14px;
+}
+
+.eq-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: linear-gradient(165deg, #171620 0%, #101017 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 24px;
+  padding: 18px 16px 16px;
+  color: #f4f4f8;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.eq-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eq-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eq-title-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eq-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.eq-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eq-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.05);
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.eq-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.eq-icon-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.eq-power-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #34d399;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+}
+
+/* 10-Band Vertical Sliders Area */
+.eq-sliders-area {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 2px 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.eq-scale-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 2px 20px 0;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: rgba(156, 163, 175, 0.65);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.eq-bands-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+
+.eq-band-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eq-band-val {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: rgba(156, 163, 175, 0.72);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.eq-band-val.is-active {
+  color: #34d399;
+}
+
+.eq-track-hit {
+  position: relative;
+  width: 100%;
+  height: 158px;
+  display: flex;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.eq-track {
+  position: relative;
+  width: 3px;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.eq-zero-tick {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+.eq-fill {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+  pointer-events: none;
+}
+
+.eq-thumb {
+  position: absolute;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #34d399;
+  transform: translate(-50%, 50%);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.65), 0 2px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: transform 0.08s ease;
+}
+
+.eq-sheet.eq-off .eq-fill {
+  background: rgba(148, 163, 184, 0.35);
+  box-shadow: none;
+}
+
+.eq-sheet.eq-off .eq-thumb {
+  background: #64748b;
+  box-shadow: none;
+}
+
+.eq-band-freq {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: rgba(156, 163, 175, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 400px) {
+  .eq-band-val { font-size: 0.54rem; }
+  .eq-band-freq { font-size: 0.58rem; }
+  .eq-thumb { width: 13px; height: 13px; }
+  .eq-track-hit { height: 142px; }
+}
+
+/* Presets Grid */
+.eq-presets-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eq-presets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eq-presets-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(156, 163, 175, 0.85);
+}
+
+.eq-presets-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.eq-preset-pill {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.eq-preset-pill:active {
+  transform: scale(0.95);
+}
+
+.eq-preset-pill.active {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: rgba(52, 211, 153, 0.58);
+  color: #ffffff;
+}
+
+/* Remember Per-Track Card */
+.eq-remember-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.eq-remember-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.eq-remember-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.eq-remember-text {
+  min-width: 0;
+}
+
+.eq-remember-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.eq-remember-sub {
+  font-size: 0.71rem;
+  color: rgba(156, 163, 175, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eq-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.eq-switch-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.eq-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s var(--spring);
+}
+
+.eq-switch-input:checked + .eq-switch-track {
+  background: #10b981;
+}
+
+.eq-switch-input:checked + .eq-switch-track .eq-switch-knob {
+  transform: translateX(20px);
 }
