@@ -4,9 +4,6 @@ try {
   if (tg) {
     tg.ready();
     tg.expand();
-    if (tg.colorScheme === 'light') {
-      document.body.classList.add('light');
-    }
   }
 } catch {
   // ignore Telegram SDK init issues
@@ -24,10 +21,24 @@ function haptic(type = 'light') {
 }
 
 const STORAGE_CDZ_KEY = 'mesh_cdz_done_v1';
-const STORAGE_THEME_KEY = 'mesh_theme_v1';
+const STORAGE_THEME_KEY = 'mesh_theme_v2';
+const STORAGE_XP_UNLOCKED_KEY = 'mesh_xp_unlocked_v1';
+
+const THEMES = [
+  { id: 'dark',    name: 'Obsidian',      swatch: 'linear-gradient(135deg, #0a84ff, #1c202c)', meta: '#07090f' },
+  { id: 'light',   name: 'Frost',         swatch: 'linear-gradient(135deg, #ffffff, #cbd5e1)', meta: '#eef2f9' },
+  { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
+  { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
+  { id: 'sunset',  name: 'Sunset',        swatch: 'linear-gradient(135deg, #ff9f0a, #9a3412)', meta: '#140b07' },
+  { id: 'xp',      name: 'Windows XP',    swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: true }
+];
 
 let homeworkData = null;
 let activeDate = null;
+
+function isXpUnlocked() {
+  return localStorage.getItem(STORAGE_XP_UNLOCKED_KEY) === '1';
+}
 
 function getDoneMap() {
   try {
@@ -48,7 +59,74 @@ function showToast(msg) {
   toast.textContent = msg;
   toast.classList.add('show');
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function applyTheme(themeId) {
+  const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
+  document.body.setAttribute('data-theme', theme.id);
+  localStorage.setItem(STORAGE_THEME_KEY, theme.id);
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme.meta);
+
+  const iconEl = document.getElementById('theme-icon');
+  if (iconEl) iconEl.textContent = theme.id === 'xp' ? '🪟' : '🎨';
+
+  renderThemeMenu();
+}
+
+function renderThemeMenu() {
+  const menu = document.getElementById('theme-menu');
+  if (!menu) return;
+  const current = document.body.getAttribute('data-theme') || 'dark';
+  const xpUnlocked = isXpUnlocked();
+
+  menu.innerHTML = THEMES
+    .filter((t) => !t.secret || xpUnlocked)
+    .map((t) => `
+      <button class="theme-option ${t.id === current ? 'active' : ''}" data-theme-id="${t.id}">
+        <span class="theme-option-left">
+          <span class="theme-swatch" style="background:${t.swatch}"></span>
+          <span>${t.name}</span>
+        </span>
+        <span class="theme-check">${t.id === current ? '✓' : ''}</span>
+      </button>
+    `)
+    .join('');
+
+  menu.querySelectorAll('.theme-option').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic('selection');
+      applyTheme(btn.dataset.themeId);
+      menu.hidden = true;
+      document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
+    });
+  });
+}
+
+function setupSecretXpTrigger() {
+  const titleEl = document.getElementById('app-title');
+  if (!titleEl) return;
+  let taps = 0;
+  let resetTimer = null;
+
+  titleEl.addEventListener('click', () => {
+    taps += 1;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { taps = 0; }, 1600);
+
+    if (taps === 3 && !isXpUnlocked()) {
+      haptic('light');
+      showToast('Ещё 2 раза…');
+    } else if (taps >= 5) {
+      taps = 0;
+      localStorage.setItem(STORAGE_XP_UNLOCKED_KEY, '1');
+      haptic('medium');
+      applyTheme('xp');
+      showToast('🪟 Секретная тема Windows XP активирована!');
+    }
+  });
 }
 
 function escapeHtml(str) {
@@ -224,24 +302,25 @@ function renderDay(date) {
 }
 
 async function init() {
-  const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
-  if (savedTheme === 'light') document.body.classList.add('light');
+  const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || (tg && tg.colorScheme === 'light' ? 'light' : 'dark');
+  applyTheme(savedTheme);
+  setupSecretXpTrigger();
 
   const themeBtn = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-  const syncThemeIcon = () => {
-    const isLight = document.body.classList.contains('light');
-    themeIcon.textContent = isLight ? '☾' : '☀';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isLight ? '#eef2f9' : '#07090f');
-  };
-  syncThemeIcon();
+  const themeMenu = document.getElementById('theme-menu');
 
-  themeBtn.addEventListener('click', () => {
+  themeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
     haptic('light');
-    document.body.classList.toggle('light');
-    localStorage.setItem(STORAGE_THEME_KEY, document.body.classList.contains('light') ? 'light' : 'dark');
-    syncThemeIcon();
+    themeMenu.hidden = !themeMenu.hidden;
+    themeBtn.setAttribute('aria-expanded', String(!themeMenu.hidden));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!themeMenu.hidden && !themeMenu.contains(e.target) && e.target !== themeBtn) {
+      themeMenu.hidden = true;
+      themeBtn.setAttribute('aria-expanded', 'false');
+    }
   });
 
   try {
