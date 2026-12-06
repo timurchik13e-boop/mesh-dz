@@ -1,4 +1,4 @@
-/* ===== Interactive 3D-Shaded Solar System & Starship Logbook (Theme: Космос) ===== */
+/* ===== True 3D Perspective Solar System & Starship Logbook (Theme: Космос) ===== */
 (function () {
   const BODIES = [
     {
@@ -9,7 +9,8 @@
       discovered: 'Известно человечеству с древности',
       description: 'Сердце нашей системы, содержащее 99,86% всей её массы. В его ядре каждую секунду миллионы тонн водорода превращаются в гелий, даря свет и тепло всем планетам. Солнечный ветер формирует огромную магнитную оболочку — гелиосферу, защищающую систему от межзвёздной радиации.',
       orbitR: 0,
-      radius: 34,
+      incl: 0,
+      radius: 36,
       speed: 0,
       spinSpeed: 0.25,
       angle0: 0,
@@ -24,10 +25,11 @@
       composition: 'Каменистая планета с гигантским железно-никелевым ядром (~85% радиуса) и тонкой силикатной мантией.',
       discovered: 'Известен с древности (упоминания с III тыс. до н. э.)',
       description: 'Самая близкая к Солнцу и самая маленькая планета системы. Из-за почти полного отсутствия атмосферы температура на нём скачет от +430 °C днём до −180 °C ночью. Поверхность густо испещрена древними ударными кратерами и напоминает земную Луну.',
-      orbitR: 68,
-      radius: 6.2,
+      orbitR: 72,
+      incl: 0.12,
+      radius: 6.4,
       speed: 0.62,
-      spinSpeed: 0.14,
+      spinSpeed: 0.16,
       angle0: 0.8,
       color: '#a8a29e',
       accent: '#d6d3d1'
@@ -39,10 +41,11 @@
       composition: 'Каменистая планета (железное ядро, базальтовая кора) под плотной атмосферой из углекислого газа и облаков серной кислоты.',
       discovered: 'Известна с древности (самый яркий объект на небе после Солнца и Луны)',
       description: 'Экстремальный парниковый эффект делает Венеру самой горячей планетой системы — на поверхности стабильно около +465 °C. Она вращается вокруг своей оси в обратную сторону, так что Солнце там встаёт на западе. Густая золотистая облачность полностью скрывает вулканические равнины.',
-      orbitR: 102,
-      radius: 9.2,
+      orbitR: 108,
+      incl: 0.06,
+      radius: 9.4,
       speed: 0.44,
-      spinSpeed: -0.08,
+      spinSpeed: -0.09,
       angle0: 2.3,
       color: '#e6b87d',
       accent: '#fde68a'
@@ -54,8 +57,9 @@
       composition: 'Каменистая планета: железо-никелевое ядро, силикатная мантия, 71% поверхности покрыто жидкой водой, атмосфера из азота (78%) и кислорода (21%).',
       discovered: 'Наш родной мир (как планета осмыслена в XVI веке)',
       description: 'Единственное известное место во Вселенной, где существует жизнь и океаны жидкой воды на поверхности. Мощное магнитное поле и озоновый слой надёжно защищают биосферу от солнечной радиации. Крупный спутник Луна стабилизирует наклон оси, сохраняя мягкую смену времён года.',
-      orbitR: 144,
-      radius: 10.4,
+      orbitR: 152,
+      incl: 0.0,
+      radius: 10.6,
       speed: 0.34,
       spinSpeed: 0.9,
       angle0: 4.1,
@@ -70,8 +74,9 @@
       composition: 'Каменистая планета с железо-сульфидным ядром, поверхностью богатой оксидом железа и разрежённой атмосферой из CO₂.',
       discovered: 'Известен с древности (описан астрономами Древнего Египта и Вавилона)',
       description: 'Красная планета, получившая ржавый оттенок из-за железной пыли, покрывающей её пустыни и каньоны. Здесь возвышается вулкан Олимп высотой 21 км — самая высокая гора в Солнечной системе. Когда-то по поверхности Марса текли реки, а сегодня на полюсах сохранились ледяные шапки.',
-      orbitR: 186,
-      radius: 8.2,
+      orbitR: 196,
+      incl: 0.035,
+      radius: 8.4,
       speed: 0.25,
       spinSpeed: 0.85,
       angle0: 5.5,
@@ -85,8 +90,9 @@
       composition: 'Газовый гигант: преимущественно водород (~89%) и гелий (~10%), с глубоким слоем жидкого металлического водорода.',
       discovered: 'Известен с древности (четыре крупнейшие луны открыл Галилей в 1610 году)',
       description: 'Крупнейшая планета Солнечной системы — она тяжелее всех остальных планет вместе взятых более чем в два раза. По её полосатым облакам уже несколько столетий бушует Большое Красное Пятно — гигантский антициклон шире Земли. Вокруг Юпитера вращается почти сотня спутников, включая ледяную Европу.',
-      orbitR: 256,
-      radius: 21.5,
+      orbitR: 268,
+      incl: 0.025,
+      radius: 22.0,
       speed: 0.145,
       spinSpeed: 1.55,
       angle0: 1.4,
@@ -100,8 +106,9 @@
       composition: 'Газовый гигант из водорода (~96%) и гелия (~3%), окружённый грандиозной системой колец из миллиардов частиц водяного льда и камня.',
       discovered: 'Известен с древности (кольца впервые увидел Галилей в 1610 году)',
       description: 'Жемчужина Солнечной системы с самыми яркими и широкими кольцами, протянувшимися на сотни тысяч километров при толщине всего в десятки метров. Средняя плотность Сатурна ниже плотности воды, а на его северном полюсе бушует загадочный шестиугольный шторм. Его крупнейший спутник Титан обладает плотной атмосферой и метановыми морями.',
-      orbitR: 332,
-      radius: 17.5,
+      orbitR: 348,
+      incl: 0.045,
+      radius: 18.0,
       speed: 0.105,
       spinSpeed: 1.35,
       angle0: 3.4,
@@ -116,8 +123,9 @@
       composition: 'Ледяной гигант: мантия из плотных «льдов» воды, аммиака и метана под атмосферой из водорода и гелия.',
       discovered: '13 марта 1781 года (Уильям Гершель — первая планета, открытая с помощью телескопа)',
       description: 'Уникальная планета, которая буквально «лежит на боку» с наклоном оси почти 98° и катится по своей орбите. Метан в верхних слоях атмосферы поглощает красный свет, придавая Урану холодный бирюзово-аквамариновый оттенок. У него есть тонкая система тёмных вертикальных колец и экстремально холодная атмосфера до −224 °C.',
-      orbitR: 400,
-      radius: 13.0,
+      orbitR: 420,
+      incl: 0.015,
+      radius: 13.4,
       speed: 0.072,
       spinSpeed: -1.0,
       angle0: 0.4,
@@ -132,8 +140,9 @@
       composition: 'Ледяной гигант: вода, аммиак и метан под высоким давлением над каменным ядром, атмосфера из водорода, гелия и метана.',
       discovered: '23 сентября 1846 года (вычислен математически Урбеном Леверье и обнаружен Иоганном Галле)',
       description: 'Самая дальняя большая планета системы, ставшая триумфом науки — её существование предсказали по гравитационным расчётам до того, как увидели в телескоп. В его глубокой сапфировой атмосфере дуют самые быстрые ветры в Солнечной системе — свыше 2 100 км/ч. Один год на Нептуне длится целых 165 земных лет.',
-      orbitR: 462,
-      radius: 12.6,
+      orbitR: 486,
+      incl: 0.032,
+      radius: 13.0,
       speed: 0.052,
       spinSpeed: 1.05,
       angle0: 5.0,
@@ -142,7 +151,7 @@
     }
   ];
 
-  // State
+  // Runtime state
   let isOpen = false;
   let rafId = null;
   let canvas = null;
@@ -150,23 +159,20 @@
   let simTime = 0;
   let lastNow = 0;
   let isPaused = false;
-  let selectedId = null; // null = full overview
+  let selectedId = null;
+  let typeTimer = null;
 
-  // Camera state (world space -> screen space)
+  // True 3D Orbit Camera:
+  // Camera looks at (tx, ty, tz) from spherical offset (yaw, pitch, dist)
   const cam = {
-    x: 0,
-    y: 0,
-    zoom: 0.72,
-    tx: 0,
-    ty: 0,
-    tzoom: 0.72,
-    tilt: 0.54,      // orbital ellipse compression (perspective feel)
-    ttilt: 0.54,
-    rotOffset: 0,    // horizontal camera orbit rotation
-    trotOffset: 0
+    x: 0, y: 0, z: 0,
+    tx: 0, ty: 0, tz: 0,
+    yaw: 0.45, tyaw: 0.45,
+    pitch: 0.56, tpitch: 0.56, // 0 = edge-on ecliptic, 1.48 = top-down!
+    dist: 1120, tdist: 1120
   };
 
-  // Pointer drag / pinch state
+  // Pointer orbit / pinch state
   let dragging = false;
   let dragMoved = false;
   let dragStartX = 0;
@@ -174,61 +180,116 @@
   let lastPtrX = 0;
   let lastPtrY = 0;
   let pinchStartDist = 0;
-  let pinchStartZoom = 1;
+  let pinchStartCamDist = 1100;
   const activePointers = new Map();
 
-  // Background stars & asteroid belt (generated once)
-  const bgStars = [];
-  for (let i = 0; i < 240; i++) {
-    bgStars.push({
-      x: Math.random(),
-      y: Math.random(),
-      r: 0.45 + Math.random() * 1.45,
-      a: 0.22 + Math.random() * 0.72,
-      tw: 1.2 + Math.random() * 2.8,
+  // 3D Starfield Dome (unit sphere directions — rotates in full 3D around you!)
+  const stars3D = [];
+  for (let i = 0; i < 360; i++) {
+    const u = Math.random() * 2 - 1;
+    const phi = Math.random() * Math.PI * 2;
+    const s = Math.sqrt(1 - u * u);
+    stars3D.push({
+      dx: s * Math.cos(phi),
+      dy: u,
+      dz: s * Math.sin(phi),
+      r: 0.5 + Math.random() * 1.6,
+      a: 0.25 + Math.random() * 0.72,
+      tw: 1.0 + Math.random() * 2.5,
       ph: Math.random() * Math.PI * 2,
-      hue: i % 5 === 0 ? '#c4b5fd' : (i % 7 === 0 ? '#bae6fd' : '#ffffff')
-    });
-  }
-  const asteroids = [];
-  for (let i = 0; i < 150; i++) {
-    asteroids.push({
-      r: 208 + Math.random() * 24,
-      a: Math.random() * Math.PI * 2,
-      spd: 0.16 + Math.random() * 0.06,
-      sz: 0.6 + Math.random() * 1.3,
-      op: 0.18 + Math.random() * 0.38
+      col: i % 6 === 0 ? '#c4b5fd' : (i % 8 === 0 ? '#bae6fd' : '#ffffff')
     });
   }
 
-  // Screen positions cache for accurate hit-testing
+  // 3D Asteroid Belt between Mars & Jupiter (with vertical 3D thickness!)
+  const asteroids3D = [];
+  for (let i = 0; i < 190; i++) {
+    asteroids3D.push({
+      r: 218 + Math.random() * 28,
+      yOff: (Math.random() - 0.5) * 18,
+      a: Math.random() * Math.PI * 2,
+      spd: 0.14 + Math.random() * 0.06,
+      sz: 0.7 + Math.random() * 1.4,
+      op: 0.20 + Math.random() * 0.42
+    });
+  }
+
   const screenCache = new Map();
 
-  // Typewriter controller
-  let typeTimer = null;
-
-  function computeOverviewZoom() {
-    if (!canvas) return 0.7;
+  function computeOverviewDist() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const fitX = (vw * 0.44) / 485;
-    const fitY = (vh * 0.38) / (485 * 0.56);
-    return Math.max(0.34, Math.min(1.02, Math.min(fitX, fitY)));
+    const minDim = Math.min(vw, vh);
+    return Math.max(760, Math.min(1550, (980 * 780) / Math.max(360, minDim)));
   }
 
-  function getBodyWorldPos(body, t) {
+  function getBodyWorld3D(body, t) {
     if (body.orbitR === 0) return { x: 0, y: 0, z: 0, ang: 0 };
-    const ang = body.angle0 + t * body.speed + cam.rotOffset;
+    const ang = body.angle0 + t * body.speed;
     const x = Math.cos(ang) * body.orbitR;
-    const y = Math.sin(ang) * body.orbitR * cam.tilt;
-    const z = Math.sin(ang); // -1 (far back) .. +1 (near front)
+    const z = Math.sin(ang) * body.orbitR;
+    // Real 3D orbital inclination height
+    const y = Math.sin(ang + body.angle0) * body.orbitR * Math.sin(body.incl);
     return { x, y, z, ang };
   }
 
-  function worldToScreen(wx, wy, vw, vh) {
+  // Build 3D camera basis & perspective projection helper
+  function makeProjector(vw, vh) {
+    const fov = Math.min(vw, vh) * 0.92;
+    const cosY = Math.cos(cam.yaw);
+    const sinY = Math.sin(cam.yaw);
+    const cosP = Math.cos(cam.pitch);
+    const sinP = Math.sin(cam.pitch);
+
+    // Offset screen center slightly when Logbook is open so planet is framed cleanly
+    const offX = selectedId ? (vw >= 760 ? -155 : 0) : 0;
+    const offY = selectedId ? (vw >= 760 ? -6 : -vh * 0.13) : 0;
+
     return {
-      sx: vw * 0.5 + (wx - cam.x) * cam.zoom,
-      sy: vh * 0.5 + (wy - cam.y) * cam.zoom
+      fov,
+      cosY, sinY, cosP, sinP,
+      project(wx, wy, wz) {
+        // Translate relative to camera target
+        const rx = wx - cam.x;
+        const ry = wy - cam.y;
+        const rz = wz - cam.z;
+
+        // Rotate by -yaw around Y axis
+        const x1 = rx * cosY - rz * sinY;
+        const z1 = rx * sinY + rz * cosY;
+
+        // Rotate by pitch around X axis (camera sits at +Z looking toward origin)
+        const y2 = ry * cosP - z1 * sinP;
+        const z2 = ry * sinP + z1 * cosP;
+
+        // Depth from camera lens (camera is at z = +cam.dist)
+        const depth = cam.dist - z2;
+        if (depth < 18) return null; // behind near clip plane
+
+        const scale = fov / depth;
+        return {
+          sx: vw * 0.5 + offX + x1 * scale,
+          sy: vh * 0.5 + offY - y2 * scale, // +Y is UP in 3D space
+          scale,
+          depth,
+          camX: x1,
+          camY: y2,
+          camZ: z2
+        };
+      },
+      projectDirection(dx, dy, dz) {
+        const x1 = dx * cosY - dz * sinY;
+        const z1 = dx * sinY + dz * cosY;
+        const y2 = dy * cosP - z1 * sinP;
+        const z2 = dy * sinP + z1 * cosP;
+        if (z2 > 0.15) return null; // behind viewer
+        const depth = Math.max(0.25, -z2);
+        const scale = fov * 0.95 / depth;
+        return {
+          sx: vw * 0.5 + x1 * scale,
+          sy: vh * 0.5 - y2 * scale
+        };
+      }
     };
   }
 
@@ -236,8 +297,9 @@
     selectedId = id;
     if (typeof window.haptic === 'function') window.haptic('selection');
 
-    const navBtns = document.querySelectorAll('.solar-nav-btn');
-    navBtns.forEach((b) => b.classList.toggle('active', b.dataset.bodyId === (id || 'overview')));
+    document.querySelectorAll('.solar-nav-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.bodyId === (id || 'overview'));
+    });
 
     const overviewBtn = document.getElementById('solar-overview-btn');
     if (overviewBtn) overviewBtn.classList.toggle('is-highlighted', Boolean(id));
@@ -245,8 +307,9 @@
     if (!id) {
       cam.tx = 0;
       cam.ty = 0;
-      cam.tzoom = computeOverviewZoom();
-      cam.ttilt = 0.54;
+      cam.tz = 0;
+      cam.tdist = computeOverviewDist();
+      cam.tpitch = 0.54;
       hideLogbook();
       return;
     }
@@ -255,9 +318,12 @@
     if (!body) return;
 
     const vw = window.innerWidth;
-    const targetVisualR = vw < 680 ? 52 : 76;
-    cam.tzoom = Math.max(1.4, Math.min(8.5, targetVisualR / body.radius));
-    cam.ttilt = 0.54;
+    const vh = window.innerHeight;
+    const fov = Math.min(vw, vh) * 0.92;
+    const targetVisualR = vw < 680 ? 52 : 78;
+    // Distance so planet projects cleanly to targetVisualR
+    cam.tdist = Math.max(body.radius * 3.4, Math.min(480, (body.radius * fov) / targetVisualR));
+    cam.tpitch = 0.30; // dramatic cinematic low-angle 3D close-up!
     showLogbook(body);
   }
 
@@ -296,7 +362,6 @@
     descEl.textContent = '';
     panel.classList.add('is-open');
 
-    // Smooth sequential typewriter across the 3 structured fields
     const queue = [
       { el: compEl, text: body.composition, speed: 10 },
       { el: discEl, text: body.discovered, speed: 12 },
@@ -305,15 +370,11 @@
 
     let qIdx = 0;
     let cIdx = 0;
-
     const tickType = () => {
       if (qIdx >= queue.length) return;
       const item = queue[qIdx];
-      // Type 2 chars per tick for snappy, fluid starship terminal feel
       cIdx = Math.min(item.text.length, cIdx + 2);
-      const cursor = cIdx < item.text.length ? '▌' : '';
-      item.el.textContent = item.text.slice(0, cIdx) + cursor;
-
+      item.el.textContent = item.text.slice(0, cIdx) + (cIdx < item.text.length ? '▌' : '');
       if (cIdx >= item.text.length) {
         item.el.textContent = item.text;
         qIdx += 1;
@@ -326,14 +387,69 @@
     typeTimer = setTimeout(tickType, 140);
   }
 
-  // ===== Procedural 3D-Shaded Celestial Body Renderers =====
+  // ===== 3D Ring Renderer (projects actual 3D ring polygon in camera space!) =====
+  function drawRings3D(c, proj, worldPos, bodyR, innerK, outerK, tiltX, tiltZ, bands, frontHalf, alpha) {
+    const segs = 48;
+    const cosTX = Math.cos(tiltX);
+    const sinTX = Math.sin(tiltX);
+    const cosTZ = Math.cos(tiltZ);
+    const sinTZ = Math.sin(tiltZ);
+    const centerProj = proj.project(worldPos.x, worldPos.y, worldPos.z);
+    if (!centerProj) return;
+
+    c.save();
+    c.globalAlpha = alpha;
+
+    for (let b = 0; b < bands.length; b++) {
+      const band = bands[b];
+      const midR = bodyR * (innerK + (outerK - innerK) * band.pos);
+      const bandW = Math.max(1.2, bodyR * (outerK - innerK) * band.w * centerProj.scale);
+
+      c.beginPath();
+      let started = false;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        let lx = Math.cos(a) * midR;
+        let ly = 0;
+        let lz = Math.sin(a) * midR;
+
+        // Tilt ring plane in 3D space
+        const y1 = ly * cosTX - lz * sinTX;
+        const z1 = ly * sinTX + lz * cosTX;
+        const x2 = lx * cosTZ - y1 * sinTZ;
+        const y2 = lx * sinTZ + y1 * cosTZ;
+
+        const pt = proj.project(worldPos.x + x2, worldPos.y + y2, worldPos.z + z1);
+        if (!pt) {
+          started = false;
+          continue;
+        }
+        const isNear = pt.depth < centerProj.depth;
+        if (isNear !== frontHalf) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          c.moveTo(pt.sx, pt.sy);
+          started = true;
+        } else {
+          c.lineTo(pt.sx, pt.sy);
+        }
+      }
+      c.strokeStyle = band.col;
+      c.lineWidth = bandW;
+      c.lineCap = 'round';
+      c.stroke();
+    }
+    c.restore();
+  }
+
   function drawSun(c, sx, sy, r, t, dimAlpha) {
     c.save();
     c.globalAlpha = dimAlpha;
 
-    // Outer wide solar corona
     const corona = c.createRadialGradient(sx, sy, r * 0.65, sx, sy, r * 3.4);
-    corona.addColorStop(0, 'rgba(255, 224, 130, 0.58)');
+    corona.addColorStop(0, 'rgba(255, 224, 130, 0.62)');
     corona.addColorStop(0.28, 'rgba(251, 146, 60, 0.28)');
     corona.addColorStop(0.62, 'rgba(234, 88, 12, 0.08)');
     corona.addColorStop(1, 'rgba(234, 88, 12, 0)');
@@ -342,7 +458,6 @@
     c.fillStyle = corona;
     c.fill();
 
-    // Solar photosphere sphere
     const sunGrad = c.createRadialGradient(sx - r * 0.22, sy - r * 0.22, r * 0.08, sx, sy, r);
     sunGrad.addColorStop(0, '#fffbeb');
     sunGrad.addColorStop(0.32, '#fde047');
@@ -353,12 +468,11 @@
     c.fillStyle = sunGrad;
     c.fill();
 
-    // Animated solar plasma granulation & flares clipped inside sun
     c.save();
     c.beginPath();
     c.arc(sx, sy, r, 0, Math.PI * 2);
     c.clip();
-    const spin = t * 0.25;
+    const spin = t * 0.25 + cam.yaw * 0.6;
     for (let i = 0; i < 9; i++) {
       const a = spin + i * 0.78;
       const fx = sx + Math.cos(a) * r * 0.45 * Math.sin(i * 1.7 + t * 0.3);
@@ -373,65 +487,74 @@
       c.fill();
     }
     c.restore();
-
     c.restore();
   }
 
-  function drawRingHalf(c, sx, sy, r, innerK, outerK, tiltRad, colorStops, isFront, alpha) {
-    c.save();
-    c.translate(sx, sy);
-    c.rotate(tiltRad);
-    c.scale(1, 0.34);
-    c.globalAlpha = alpha;
+  function drawPlanet(c, proj, body, wp, sp, sunSp, t, dimAlpha, isSelected) {
+    const sx = sp.sx;
+    const sy = sp.sy;
+    const r = Math.max(2.6, body.radius * sp.scale);
+    // Spin includes camera yaw so rotating around a planet shows its other side in 3D!
+    const spin = (t * body.spinSpeed + cam.yaw) % (Math.PI * 2);
 
-    const startA = isFront ? 0 : Math.PI;
-    const endA = isFront ? Math.PI : Math.PI * 2;
-
-    for (let i = 0; i < colorStops.length; i++) {
-      const band = colorStops[i];
-      const midR = r * (innerK + (outerK - innerK) * band.pos);
-      const bandW = r * (outerK - innerK) * band.w;
-      c.beginPath();
-      c.arc(0, 0, midR, startA, endA);
-      c.strokeStyle = band.col;
-      c.lineWidth = Math.max(1.2, bandW);
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  function drawPlanet(c, body, sx, sy, r, sunSx, sunSy, t, dimAlpha, isSelected) {
-    const spin = (t * body.spinSpeed) % (Math.PI * 2);
-
-    // Direction toward the Sun for true directional 3D lighting
-    const lx = sunSx - sx;
-    const ly = sunSy - sy;
-    const lLen = Math.hypot(lx, ly) || 1;
-    const ndx = lx / lLen;
-    const ndy = ly / lLen;
+    // True 3D directional lighting from the Sun (0,0,0) in camera space!
+    const sunCamX = sunSp ? sunSp.camX : 0;
+    const sunCamY = sunSp ? sunSp.camY : 0;
+    const sunCamZ = sunSp ? sunSp.camZ : 0;
+    const lvx = sunCamX - sp.camX;
+    const lvy = sunCamY - sp.camY;
+    const lvz = sunCamZ - sp.camZ;
+    const lLen = Math.hypot(lvx, lvy, lvz) || 1;
+    const ndx = lvx / lLen;
+    const ndy = -lvy / lLen; // screen Y inverted relative to 3D +Y
+    const ndz = lvz / lLen;  // +1 = Sun behind camera (fully lit), -1 = Sun behind planet (eclipse crescent!)
 
     const saturnRings = [
       { pos: 0.14, w: 0.22, col: 'rgba(180, 155, 115, 0.36)' },
-      { pos: 0.42, w: 0.26, col: 'rgba(238, 215, 168, 0.74)' },
+      { pos: 0.42, w: 0.26, col: 'rgba(238, 215, 168, 0.78)' },
       { pos: 0.70, w: 0.18, col: 'rgba(212, 185, 136, 0.56)' },
-      { pos: 0.90, w: 0.14, col: 'rgba(248, 232, 196, 0.40)' }
+      { pos: 0.90, w: 0.14, col: 'rgba(248, 232, 196, 0.42)' }
     ];
     const uranusRings = [
-      { pos: 0.50, w: 0.24, col: 'rgba(165, 243, 252, 0.28)' }
+      { pos: 0.50, w: 0.24, col: 'rgba(165, 243, 252, 0.34)' }
     ];
 
-    // Back half of rings (behind planet)
+    // Back half of true 3D rings
     if (body.hasRings) {
-      drawRingHalf(c, sx, sy, r, 1.32, 2.38, -0.34, saturnRings, false, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.32, 2.38, 0.46, 0.16, saturnRings, false, dimAlpha);
     } else if (body.hasTiltRing) {
-      drawRingHalf(c, sx, sy, r, 1.38, 1.72, 1.18, uranusRings, false, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.38, 1.72, 1.45, 0.2, uranusRings, false, dimAlpha);
+    }
+
+    // Earth's 3D orbiting Moon (draw behind Earth if further)
+    let moonFront = null;
+    if (body.hasMoon) {
+      const mAng = t * 2.1;
+      const mx = wp.x + Math.cos(mAng) * body.radius * 2.15;
+      const my = wp.y + Math.sin(mAng) * body.radius * 0.45;
+      const mz = wp.z + Math.sin(mAng) * body.radius * 2.15;
+      const mp = proj.project(mx, my, mz);
+      if (mp) {
+        const mr = Math.max(1.8, body.radius * 0.24 * mp.scale);
+        if (mp.depth >= sp.depth) {
+          c.save();
+          c.globalAlpha = dimAlpha;
+          c.beginPath();
+          c.arc(mp.sx, mp.sy, mr, 0, Math.PI * 2);
+          c.fillStyle = '#cbd5e1';
+          c.fill();
+          c.restore();
+        } else {
+          moonFront = { sx: mp.sx, sy: mp.sy, r: mr };
+        }
+      }
     }
 
     c.save();
     c.globalAlpha = dimAlpha;
 
-    // Soft outer atmospheric halo when zoomed or selected
-    if (isSelected || r > 12) {
+    // Atmospheric glow halo
+    if (isSelected || r > 11) {
       const halo = c.createRadialGradient(sx, sy, r * 0.85, sx, sy, r * 1.55);
       halo.addColorStop(0, `${body.accent}44`);
       halo.addColorStop(1, 'rgba(0,0,0,0)');
@@ -441,17 +564,15 @@
       c.fill();
     }
 
-    // Clip planet sphere for rotating surface details
+    // Clip sphere surface
     c.save();
     c.beginPath();
     c.arc(sx, sy, r, 0, Math.PI * 2);
     c.clip();
 
-    // Base sphere color
     if (body.id === 'mercury') {
       c.fillStyle = '#9ca3af';
       c.fillRect(sx - r, sy - r, r * 2, r * 2);
-      // Rotating craters
       for (let i = 0; i < 7; i++) {
         const cxOff = Math.sin(spin + i * 1.1) * r * 0.72;
         const cyOff = Math.cos(i * 2.1) * r * 0.58;
@@ -468,7 +589,6 @@
       vg.addColorStop(1, '#f5d0a1');
       c.fillStyle = vg;
       c.fillRect(sx - r, sy - r, r * 2, r * 2);
-      // Swirling cloud bands
       for (let i = -2; i <= 2; i++) {
         const shift = Math.sin(spin + i) * r * 0.35;
         c.beginPath();
@@ -477,14 +597,12 @@
         c.fill();
       }
     } else if (body.id === 'earth') {
-      // Deep ocean blue
       const eg = c.createRadialGradient(sx, sy, r * 0.1, sx, sy, r);
       eg.addColorStop(0, '#38bdf8');
       eg.addColorStop(0.55, '#1d4ed8');
       eg.addColorStop(1, '#1e3a8a');
       c.fillStyle = eg;
       c.fillRect(sx - r, sy - r, r * 2, r * 2);
-      // Rotating emerald continents
       const conts = [
         { phase: 0.2, y: -0.22, rx: 0.42, ry: 0.26 },
         { phase: 1.9, y: 0.15, rx: 0.34, ry: 0.32 },
@@ -503,12 +621,10 @@
           c.fill();
         }
       }
-      // Polar ice caps
       c.fillStyle = 'rgba(248, 250, 252, 0.78)';
       c.beginPath();
       c.ellipse(sx, sy - r * 0.92, r * 0.48, r * 0.16, 0, 0, Math.PI * 2);
       c.fill();
-      // Subtle swirling white clouds
       for (let i = 0; i < 4; i++) {
         const px = sx + Math.sin(spin * 1.15 + i * 1.6) * r * 0.7;
         c.beginPath();
@@ -519,7 +635,6 @@
     } else if (body.id === 'mars') {
       c.fillStyle = '#c2410c';
       c.fillRect(sx - r, sy - r, r * 2, r * 2);
-      // Darker basalt regions
       for (let i = 0; i < 5; i++) {
         const px = sx + Math.sin(spin + i * 1.3) * r * 0.72;
         const py = sy + Math.cos(i * 2.2) * r * 0.44;
@@ -528,7 +643,6 @@
         c.fillStyle = 'rgba(124, 45, 18, 0.45)';
         c.fill();
       }
-      // Small white north polar cap
       c.fillStyle = 'rgba(255, 247, 237, 0.72)';
       c.beginPath();
       c.ellipse(sx, sy - r * 0.93, r * 0.32, r * 0.11, 0, 0, Math.PI * 2);
@@ -544,7 +658,6 @@
       jg.addColorStop(1.00, '#8c6d53');
       c.fillStyle = jg;
       c.fillRect(sx - r, sy - r, r * 2, r * 2);
-      // Rotating Great Red Spot
       const grsA = spin;
       if (Math.cos(grsA) > -0.25) {
         const gx = sx + Math.sin(grsA) * r * 0.78;
@@ -574,7 +687,6 @@
       c.fillStyle = ug;
       c.fillRect(sx - r, sy - r, r * 2, r * 2);
     } else {
-      // Neptune
       const ng = c.createLinearGradient(sx, sy - r, sx, sy + r);
       ng.addColorStop(0, '#60a5fa');
       ng.addColorStop(0.4, '#2563eb');
@@ -589,55 +701,50 @@
       c.fill();
     }
 
-    // TRUE 3D Directional Solar Illumination + Dark Space Terminator Shadow
-    const lightCx = sx + ndx * r * 0.42;
-    const lightCy = sy + ndy * r * 0.42;
-    const shade = c.createRadialGradient(lightCx, lightCy, r * 0.12, sx - ndx * r * 0.25, sy - ndy * r * 0.25, r * 1.48);
+    // 3D Directional Solar Illumination + Night-Side Terminator Shadow
+    const lightCx = sx + ndx * r * 0.45;
+    const lightCy = sy + ndy * r * 0.45;
+    const shadowDark = ndz < -0.35 ? 0.90 : 0.82;
+    const shade = c.createRadialGradient(lightCx, lightCy, r * 0.12, sx - ndx * r * 0.26, sy - ndy * r * 0.26, r * 1.48);
     shade.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-    shade.addColorStop(0.48, 'rgba(0, 0, 0, 0)');
-    shade.addColorStop(0.80, 'rgba(2, 4, 14, 0.62)');
-    shade.addColorStop(1, 'rgba(2, 4, 14, 0.88)');
+    shade.addColorStop(0.46, 'rgba(0, 0, 0, 0)');
+    shade.addColorStop(0.78, `rgba(2, 4, 14, ${(shadowDark * 0.72).toFixed(2)})`);
+    shade.addColorStop(1, `rgba(2, 4, 14, ${shadowDark})`);
     c.fillStyle = shade;
     c.fillRect(sx - r, sy - r, r * 2, r * 2);
 
-    // Subtle atmospheric sunlit rim crescent
     c.beginPath();
     c.arc(sx, sy, r - 0.6, 0, Math.PI * 2);
     c.strokeStyle = `${body.accent}55`;
     c.lineWidth = Math.max(1, r * 0.07);
     c.stroke();
+    c.restore();
 
-    c.restore(); // end sphere clip
-
-    // Front half of rings (in front of planet)
+    // Front half of true 3D rings
     if (body.hasRings) {
-      drawRingHalf(c, sx, sy, r, 1.32, 2.38, -0.34, saturnRings, true, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.32, 2.38, 0.46, 0.16, saturnRings, true, dimAlpha);
     } else if (body.hasTiltRing) {
-      drawRingHalf(c, sx, sy, r, 1.38, 1.72, 1.18, uranusRings, true, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.38, 1.72, 1.45, 0.2, uranusRings, true, dimAlpha);
     }
 
-    // Earth's orbiting Moon
-    if (body.hasMoon) {
-      const mAng = t * 2.1;
-      const mx = sx + Math.cos(mAng) * r * 1.95;
-      const my = sy + Math.sin(mAng) * r * 1.95 * 0.45;
-      const mr = Math.max(1.8, r * 0.22);
+    // Earth's Moon in front of Earth
+    if (moonFront) {
       c.beginPath();
-      c.arc(mx, my, mr, 0, Math.PI * 2);
-      c.fillStyle = '#e2e8f0';
+      c.arc(moonFront.sx, moonFront.sy, moonFront.r, 0, Math.PI * 2);
+      c.fillStyle = '#f1f5f9';
       c.fill();
     }
 
-    // Subtle planet label in overview mode
-    if (!selectedId && r > 3.5) {
+    // Label in overview mode
+    if (!selectedId && r > 3.2) {
       c.font = '600 11px system-ui, -apple-system, sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'top';
-      c.fillStyle = 'rgba(226, 232, 255, 0.72)';
-      c.fillText(body.name, sx, sy + r + (body.hasRings ? r * 0.35 : 5));
+      c.fillStyle = 'rgba(226, 232, 255, 0.76)';
+      c.fillText(body.name, sx, sy + r + (body.hasRings ? r * 0.42 : 6));
     }
 
-    // Sci-fi targeting reticle ring when focused
+    // Sci-fi targeting reticle when focused
     if (isSelected) {
       c.save();
       c.translate(sx, sy);
@@ -661,9 +768,7 @@
     if (!lastNow) lastNow = now;
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
-    if (!isPaused) {
-      simTime += dt;
-    }
+    if (!isPaused) simTime += dt;
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -678,122 +783,122 @@
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Update target camera position if locked onto a moving planet!
+    // Track focused planet smoothly in 3D space
     if (selectedId) {
       const sel = BODIES.find((b) => b.id === selectedId);
       if (sel) {
-        const wp = getBodyWorldPos(sel, simTime);
-        // Offset slightly so the Ship's Logbook HUD never covers the planet!
-        const offsetScreenX = vw >= 760 ? -155 : 0;
-        const offsetScreenY = vw >= 760 ? -10 : -vh * 0.14;
-        cam.tx = wp.x - offsetScreenX / cam.tzoom;
-        cam.ty = wp.y - offsetScreenY / cam.tzoom;
+        const wp = getBodyWorld3D(sel, simTime);
+        cam.tx = wp.x;
+        cam.ty = wp.y;
+        cam.tz = wp.z;
       }
     }
 
-    // Smooth cinematic camera spring interpolation
-    const ease = 1 - Math.exp(-dt * 5.2);
+    // Smooth cinematic 3D camera spring
+    const ease = 1 - Math.exp(-dt * 5.6);
     cam.x += (cam.tx - cam.x) * ease;
     cam.y += (cam.ty - cam.y) * ease;
-    cam.zoom += (cam.tzoom - cam.zoom) * ease;
-    cam.tilt += (cam.ttilt - cam.tilt) * ease;
-    cam.rotOffset += (cam.trotOffset - cam.rotOffset) * ease;
+    cam.z += (cam.tz - cam.z) * ease;
+    cam.yaw += (cam.tyaw - cam.yaw) * ease;
+    cam.pitch += (cam.tpitch - cam.pitch) * ease;
+    cam.dist += (cam.tdist - cam.dist) * ease;
 
-    // 1. Deep space backdrop + subtle nebula clouds
+    const proj = makeProjector(vw, vh);
+
+    // 1. Deep cosmic background + subtle nebula glow
     const bg = ctx.createRadialGradient(vw * 0.5, vh * 0.45, 20, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.85);
     bg.addColorStop(0, '#0c0824');
-    bg.addColorStop(0.45, '#050414');
+    bg.addColorStop(0.48, '#050414');
     bg.addColorStop(1, '#020108');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, vw, vh);
 
-    // Soft cosmic violet & cyan nebula wisps
-    const neb1 = ctx.createRadialGradient(vw * 0.22, vh * 0.28, 10, vw * 0.22, vh * 0.28, vw * 0.42);
-    neb1.addColorStop(0, 'rgba(124, 58, 237, 0.14)');
-    neb1.addColorStop(1, 'rgba(124, 58, 237, 0)');
-    ctx.fillStyle = neb1;
-    ctx.fillRect(0, 0, vw, vh);
-
-    const neb2 = ctx.createRadialGradient(vw * 0.78, vh * 0.70, 10, vw * 0.78, vh * 0.70, vw * 0.44);
-    neb2.addColorStop(0, 'rgba(6, 182, 212, 0.11)');
-    neb2.addColorStop(1, 'rgba(6, 182, 212, 0)');
-    ctx.fillStyle = neb2;
-    ctx.fillRect(0, 0, vw, vh);
-
-    // 2. Parallax twinkling starfield
-    const parX = -cam.x * 0.035;
-    const parY = -cam.y * 0.035;
-    for (let i = 0; i < bgStars.length; i++) {
-      const st = bgStars[i];
-      const sx = ((st.x * vw + parX) % vw + vw) % vw;
-      const sy = ((st.y * vh + parY) % vh + vh) % vh;
-      const tw = 0.55 + 0.45 * Math.sin(now * 0.001 * st.tw + st.ph);
+    // 2. True 3D Rotating Starfield Dome (rotates smoothly as you turn the camera!)
+    for (let i = 0; i < stars3D.length; i++) {
+      const st = stars3D[i];
+      const sp = proj.projectDirection(st.dx, st.dy, st.dz);
+      if (!sp || sp.sx < -4 || sp.sx > vw + 4 || sp.sy < -4 || sp.sy > vh + 4) continue;
+      const tw = 0.58 + 0.42 * Math.sin(now * 0.001 * st.tw + st.ph);
       ctx.globalAlpha = st.a * tw;
-      ctx.fillStyle = st.hue;
+      ctx.fillStyle = st.col;
       ctx.beginPath();
-      ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+      ctx.arc(sp.sx, sp.sy, st.r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // 3. Orbital ellipses
-    const sunScreen = worldToScreen(0, 0, vw, vh);
+    // 3. True 3D Projected Orbital Rings (with real inclination & perspective foreshortening!)
+    const orbitSegs = 72;
     for (let i = 1; i < BODIES.length; i++) {
       const b = BODIES[i];
       const isFocused = selectedId === b.id;
-      const orbAlpha = selectedId ? (isFocused ? 0.45 : 0.10) : 0.22;
+      const orbAlpha = selectedId ? (isFocused ? 0.52 : 0.09) : 0.24;
+      const sinIncl = Math.sin(b.incl);
+
       ctx.beginPath();
-      ctx.ellipse(
-        sunScreen.sx,
-        sunScreen.sy,
-        b.orbitR * cam.zoom,
-        b.orbitR * cam.tilt * cam.zoom,
-        0,
-        0,
-        Math.PI * 2
-      );
-      ctx.strokeStyle = isFocused ? `${b.accent}` : 'rgba(165, 180, 252, 0.75)';
+      let started = false;
+      for (let s = 0; s <= orbitSegs; s++) {
+        const a = (s / orbitSegs) * Math.PI * 2;
+        const wx = Math.cos(a) * b.orbitR;
+        const wz = Math.sin(a) * b.orbitR;
+        const wy = Math.sin(a + b.angle0) * b.orbitR * sinIncl;
+        const pt = proj.project(wx, wy, wz);
+        if (!pt) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          ctx.moveTo(pt.sx, pt.sy);
+          started = true;
+        } else {
+          ctx.lineTo(pt.sx, pt.sy);
+        }
+      }
+      ctx.strokeStyle = isFocused ? b.accent : 'rgba(165, 180, 252, 0.80)';
       ctx.globalAlpha = orbAlpha;
       ctx.lineWidth = isFocused ? 1.5 : 1;
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    // 4. Subtle Asteroid Belt between Mars & Jupiter
-    const beltAlpha = selectedId ? 0.22 : 0.75;
+    // 4. 3D Asteroid Belt (real vertical scatter & perspective size!)
+    const beltAlpha = selectedId ? 0.20 : 0.78;
     ctx.fillStyle = '#cbd5e1';
-    for (let i = 0; i < asteroids.length; i++) {
-      const a = asteroids[i];
-      const ang = a.a + simTime * a.spd * 0.35 + cam.rotOffset;
-      const wx = Math.cos(ang) * a.r;
-      const wy = Math.sin(ang) * a.r * cam.tilt;
-      const pt = worldToScreen(wx, wy, vw, vh);
-      if (pt.sx < -10 || pt.sx > vw + 10 || pt.sy < -10 || pt.sy > vh + 10) continue;
+    for (let i = 0; i < asteroids3D.length; i++) {
+      const a = asteroids3D[i];
+      const ang = a.a + simTime * a.spd * 0.35;
+      const pt = proj.project(Math.cos(ang) * a.r, a.yOff, Math.sin(ang) * a.r);
+      if (!pt || pt.sx < -10 || pt.sx > vw + 10 || pt.sy < -10 || pt.sy > vh + 10) continue;
       ctx.globalAlpha = a.op * beltAlpha;
       ctx.beginPath();
-      ctx.arc(pt.sx, pt.sy, Math.max(0.6, a.sz * Math.min(1.4, cam.zoom)), 0, Math.PI * 2);
+      ctx.arc(pt.sx, pt.sy, Math.max(0.6, a.sz * pt.scale * 1.15), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // 5. Depth-sort Sun + all 8 planets (back-to-front by z)
-    const drawList = BODIES.map((body) => {
-      const wp = getBodyWorldPos(body, simTime);
-      const sp = worldToScreen(wp.x, wp.y, vw, vh);
-      const sr = Math.max(3, body.radius * cam.zoom);
-      screenCache.set(body.id, { sx: sp.sx, sy: sp.sy, r: sr });
-      return { body, sx: sp.sx, sy: sp.sy, r: sr, z: wp.z };
-    });
-    drawList.sort((a, b) => a.z - b.z);
+    // 5. Project & Z-Depth Sort Sun + All 8 Planets (farthest -> closest!)
+    const sunProj = proj.project(0, 0, 0);
+    const drawList = [];
+    screenCache.clear();
+
+    for (const body of BODIES) {
+      const wp = getBodyWorld3D(body, simTime);
+      const sp = proj.project(wp.x, wp.y, wp.z);
+      if (!sp) continue;
+      const sr = Math.max(2.6, body.radius * sp.scale);
+      screenCache.set(body.id, { sx: sp.sx, sy: sp.sy, r: sr, depth: sp.depth });
+      drawList.push({ body, wp, sp, depth: sp.depth });
+    }
+    drawList.sort((a, b) => b.depth - a.depth);
 
     for (let i = 0; i < drawList.length; i++) {
       const item = drawList[i];
       const isSel = selectedId === item.body.id;
-      const dim = selectedId ? (isSel ? 1 : 0.32) : 1;
+      const dim = selectedId ? (isSel ? 1 : 0.34) : 1;
       if (item.body.isSun) {
-        drawSun(ctx, item.sx, item.sy, item.r, simTime, dim);
+        drawSun(ctx, item.sp.sx, item.sp.sy, Math.max(5, item.body.radius * item.sp.scale), simTime, dim);
       } else {
-        drawPlanet(ctx, item.body, item.sx, item.sy, item.r, sunScreen.sx, sunScreen.sy, simTime, dim, isSel);
+        drawPlanet(ctx, proj, item.body, item.wp, item.sp, sunProj, simTime, dim, isSel);
       }
     }
 
@@ -802,20 +907,18 @@
 
   function handleCanvasClick(clientX, clientY) {
     let bestId = null;
-    let bestDist = Infinity;
+    let bestScore = Infinity;
     for (const body of BODIES) {
       const sc = screenCache.get(body.id);
       if (!sc) continue;
       const hitR = Math.max(24, sc.r * (body.hasRings ? 1.8 : 1.35));
       const d = Math.hypot(clientX - sc.sx, clientY - sc.sy);
-      if (d <= hitR && d < bestDist) {
-        bestDist = d;
+      if (d <= hitR && sc.depth < bestScore) {
+        bestScore = sc.depth;
         bestId = body.id;
       }
     }
-    if (bestId) {
-      selectBody(bestId);
-    }
+    if (bestId) selectBody(bestId);
   }
 
   function bindCanvasInteractions() {
@@ -836,7 +939,7 @@
         dragging = false;
         const pts = Array.from(activePointers.values());
         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-        pinchStartZoom = cam.tzoom;
+        pinchStartCamDist = cam.tdist;
       }
     });
 
@@ -847,7 +950,7 @@
       if (activePointers.size === 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        cam.tzoom = Math.max(0.28, Math.min(8.5, pinchStartZoom * (dist / pinchStartDist)));
+        cam.tdist = Math.max(60, Math.min(2200, pinchStartCamDist * (pinchStartDist / Math.max(10, dist))));
         return;
       }
 
@@ -860,16 +963,9 @@
         dragMoved = true;
       }
 
-      if (!selectedId) {
-        // Pan & gently tilt in overview mode
-        cam.tx -= dx / cam.zoom;
-        cam.ty -= dy / cam.zoom;
-        cam.tx = Math.max(-560, Math.min(560, cam.tx));
-        cam.ty = Math.max(-420, Math.min(420, cam.ty));
-      } else {
-        // Orbit camera angle slightly around system when dragging
-        cam.trotOffset += dx * 0.003;
-      }
+      // TRUE 3D ORBIT CAMERA: drag left/right = 360° yaw, drag up/down = full 3D pitch!
+      cam.tyaw -= dx * 0.0065;
+      cam.tpitch = Math.max(-1.42, Math.min(1.46, cam.tpitch + dy * 0.0065));
     });
 
     const endPtr = (e) => {
@@ -885,8 +981,8 @@
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const factor = e.deltaY > 0 ? 0.88 : 1.14;
-      cam.tzoom = Math.max(0.28, Math.min(8.5, cam.tzoom * factor));
+      const factor = e.deltaY > 0 ? 1.14 : 0.87;
+      cam.tdist = Math.max(55, Math.min(2200, cam.tdist * factor));
     }, { passive: false });
   }
 
@@ -923,15 +1019,13 @@
     selectedId = null;
     lastNow = 0;
 
-    const z0 = computeOverviewZoom();
-    cam.x = 0;
-    cam.y = 0;
-    cam.tx = 0;
-    cam.ty = 0;
-    cam.zoom = z0 * 0.72; // gentle zoom-in reveal
-    cam.tzoom = z0;
-    cam.tilt = 0.54;
-    cam.ttilt = 0.54;
+    const d0 = computeOverviewDist();
+    cam.x = 0; cam.y = 0; cam.z = 0;
+    cam.tx = 0; cam.ty = 0; cam.tz = 0;
+    cam.yaw = 0.25; cam.tyaw = 0.55;
+    cam.pitch = 0.92; cam.tpitch = 0.54;
+    cam.dist = d0 * 1.35; // cinematic fly-in reveal!
+    cam.tdist = d0;
 
     hideLogbook();
     document.querySelectorAll('.solar-nav-btn').forEach((b) => b.classList.remove('active'));
@@ -978,12 +1072,12 @@
 
     if (zoomInBtn) {
       zoomInBtn.addEventListener('click', () => {
-        cam.tzoom = Math.min(8.5, cam.tzoom * 1.32);
+        cam.tdist = Math.max(55, cam.tdist * 0.76);
       });
     }
     if (zoomOutBtn) {
       zoomOutBtn.addEventListener('click', () => {
-        cam.tzoom = Math.max(0.28, cam.tzoom * 0.76);
+        cam.tdist = Math.min(2200, cam.tdist * 1.32);
       });
     }
     if (pauseBtn) {
