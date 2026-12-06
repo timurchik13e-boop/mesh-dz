@@ -1024,6 +1024,10 @@ async function shareCustomThemeById(id) {
 async function importThemeByCode(raw) {
   const clean = (raw || '').trim();
   if (!clean) return false;
+  if (/^(TIZUUK-ADMIN|ADMIN-7M)$/i.test(clean)) {
+    openAdminModal();
+    return true;
+  }
   let ct;
   if (/^MESH-[A-Z0-9]{6}$/i.test(clean)) {
     ct = await fetchThemeFromCloud(clean);
@@ -2002,6 +2006,156 @@ function openStatsModal() {
   if (!modal) return;
   modal.hidden = false;
   loadOwnerStats();
+}
+
+function openAdminModal() {
+  const modal = document.getElementById('admin-modal');
+  if (!modal) return;
+  const balEl = document.getElementById('admin-cur-bal');
+  if (balEl) balEl.textContent = `₮ ${getTBucks()}`;
+  modal.hidden = false;
+  haptic('medium');
+}
+
+function setupAdminPanel() {
+  const modal = document.getElementById('admin-modal');
+  if (!modal) return;
+  const closeBtn = document.getElementById('close-admin');
+  const syncAdminBal = () => {
+    const balEl = document.getElementById('admin-cur-bal');
+    if (balEl) balEl.textContent = `₮ ${getTBucks()}`;
+    if (activeMode === 'casino') setTimeout(fetchCasinoLeaderboard, 400);
+  };
+
+  if (closeBtn) closeBtn.addEventListener('click', () => { modal.hidden = true; });
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+
+  // Quick add TBucks
+  modal.querySelectorAll('[data-admin-add]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const add = Number(btn.dataset.adminAdd) || 0;
+      setTBucks(getTBucks() + add);
+      scheduleTBucksSync(true);
+      syncAdminBal();
+      showToast(`Выдано +₮ ${add}!`);
+    });
+  });
+
+  // Reset balance
+  const zeroBtn = document.getElementById('admin-zero-bal');
+  if (zeroBtn) {
+    zeroBtn.addEventListener('click', () => {
+      setTBucks(0);
+      scheduleTBucksSync(true);
+      syncAdminBal();
+      showToast('Баланс обнулён');
+    });
+  }
+
+  // Exact balance
+  const setBtn = document.getElementById('admin-set-bal-btn');
+  const setInp = document.getElementById('admin-set-bal-input');
+  if (setBtn && setInp) {
+    setBtn.addEventListener('click', () => {
+      const val = Math.max(0, Math.floor(Number(setInp.value) || 0));
+      setTBucks(val);
+      scheduleTBucksSync(true);
+      syncAdminBal();
+      setInp.value = '';
+      showToast(`Баланс установлен: ₮ ${val}`);
+    });
+  }
+
+  // Give TBucks to another player in leaderboard
+  const giveBtn = document.getElementById('admin-give-player-btn');
+  if (giveBtn) {
+    giveBtn.addEventListener('click', async () => {
+      const targetNick = (document.getElementById('admin-target-nick').value || '').trim();
+      const targetBal = Math.max(0, Math.floor(Number(document.getElementById('admin-target-bal').value) || 0));
+      if (!targetNick) {
+        showToast('Введи ник игрока');
+        return;
+      }
+      try {
+        const res = await fetch(`${SUPABASE_REST_URL}/casino_players?on_conflict=author`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_API_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({ author: targetNick, balance: targetBal, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('err');
+        showToast(`${targetNick} → ₮ ${targetBal}`);
+        if (activeMode === 'casino') fetchCasinoLeaderboard();
+      } catch {
+        showToast('Ошибка выдачи игроку');
+      }
+    });
+  }
+
+  // Send [ADMIN] announcement to chat
+  const chatBtn = document.getElementById('admin-chat-send');
+  const chatInp = document.getElementById('admin-chat-msg');
+  if (chatBtn && chatInp) {
+    chatBtn.addEventListener('click', async () => {
+      const text = (chatInp.value || '').trim();
+      if (!text) return;
+      try {
+        const res = await fetch(`${SUPABASE_REST_URL}/chat_messages`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_API_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({ author: '👑 @tizuuk [ADMIN]', text })
+        });
+        if (!res.ok) throw new Error('err');
+        chatInp.value = '';
+        showToast('Объявление отправлено в чат!');
+        if (activeMode === 'chat') loadChatMessages(true);
+      } catch {
+        showToast('Ошибка отправки в чат');
+      }
+    });
+  }
+
+  // Unlock all 3 secret themes at once
+  const unlockAllBtn = document.getElementById('admin-unlock-all');
+  if (unlockAllBtn) {
+    unlockAllBtn.addEventListener('click', () => {
+      localStorage.setItem(STORAGE_XP_UNLOCKED_KEY, '1');
+      localStorage.setItem(STORAGE_HACKER_UNLOCKED_KEY, '1');
+      localStorage.setItem(STORAGE_BACKROOMS_UNLOCKED_KEY, '1');
+      renderThemeMenu();
+      showToast('Все 3 секретные темы разблокированы!');
+    });
+  }
+
+  // Open visitor stats modal
+  const statsBtn = document.getElementById('admin-open-stats');
+  if (statsBtn) {
+    statsBtn.addEventListener('click', () => {
+      modal.hidden = true;
+      openStatsModal();
+    });
+  }
+
+  // Desktop secret trigger: type "admin" anywhere outside inputs
+  let adminBuf = '';
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key && e.key.length === 1) {
+      adminBuf = (adminBuf + e.key.toLowerCase()).slice(-5);
+      if (adminBuf === 'admin') {
+        adminBuf = '';
+        openAdminModal();
+      }
+    }
+  });
 }
 
 function setupOwnerStats() {
@@ -3381,6 +3535,7 @@ async function init() {
   setupThemeModals();
   setupUpdatesModal();
   setupOwnerStats();
+  setupAdminPanel();
   logSiteVisit();
   setupSwipeNavigation();
   window.addEventListener('resize', () => moveDaySlider(true));
