@@ -35,8 +35,18 @@ const OWNER_TG_ID = 8210947048;
 
 const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
 
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const CHANGELOG = [
+  {
+    ver: 'v2.8',
+    date: '06.12.2026',
+    title: 'Круглая 3D-рулетка с шариком и 3D-монета кликера',
+    points: [
+      'Лента заменена на настоящую европейскую рулетку на 37 секторов с деревянно-золотым ободом, крестовиной и 3D-шариком, который крутится, скатывается и падает с отскоком в выпавшую ячейку',
+      'Добавлена ставка на Зелёное «0» с выигрышем ×14 (кроме Красного ×2 и Чёрного ×2)',
+      'Монета в кликере Тбаксов теперь объёмная в 3D — наклоняется в точку нажатия и разбрасывает золотые искры'
+    ]
+  },
   {
     ver: 'v2.7',
     date: '06.12.2026',
@@ -2344,8 +2354,41 @@ function renderChatTab() {
 let casinoFlipping = false;
 let casinoTickTimer = null;
 let casinoPollTimer = null;
+let casinoWheelRafId = null;
 let tbuckSyncTimer = null;
 const myRoundBets = {}; // { [roundId]: [{ side, amount, settled }] }
+
+const EURO_WHEEL = [
+  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+  5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+];
+
+function pocketSideAtIndex(idx) {
+  if (idx === 0) return 'green';
+  return idx % 2 === 1 ? 'red' : 'black';
+}
+
+function rouletteResultForRound(roundId) {
+  const x = Math.sin(roundId * 9301 + 49297) * 233280;
+  const frac = x - Math.floor(x);
+  const idx = Math.floor(frac * EURO_WHEEL.length) % EURO_WHEEL.length;
+  return { idx, num: EURO_WHEEL[idx], side: pocketSideAtIndex(idx) };
+}
+
+function stopCasinoTimers() {
+  if (casinoTickTimer) {
+    clearInterval(casinoTickTimer);
+    casinoTickTimer = null;
+  }
+  if (casinoPollTimer) {
+    clearInterval(casinoPollTimer);
+    casinoPollTimer = null;
+  }
+  if (casinoWheelRafId) {
+    cancelAnimationFrame(casinoWheelRafId);
+    casinoWheelRafId = null;
+  }
+}
 
 function getTBucks() {
   const v = Number(localStorage.getItem(STORAGE_TBUCKS_KEY));
@@ -2388,23 +2431,6 @@ function scheduleTBucksSync(immediate = false) {
   }, immediate ? 100 : 1200);
 }
 
-function stopCasinoTimers() {
-  if (casinoTickTimer) {
-    clearInterval(casinoTickTimer);
-    casinoTickTimer = null;
-  }
-  if (casinoPollTimer) {
-    clearInterval(casinoPollTimer);
-    casinoPollTimer = null;
-  }
-}
-
-function rouletteOutcomeForRound(roundId) {
-  const x = Math.sin(roundId * 9301 + 49297) * 233280;
-  const frac = x - Math.floor(x);
-  return frac < 0.5 ? 'red' : 'black';
-}
-
 function getCasinoScore() {
   try {
     return JSON.parse(localStorage.getItem('mesh_casino_score_v1') || '{"w":0,"l":0}');
@@ -2437,7 +2463,7 @@ async function fetchLiveRouletteBets(roundId) {
     listEl.innerHTML = rows.map((b) => `
       <div class="live-bet-item">
         <div class="live-bet-left">
-          <span class="live-bet-badge ${b.side === 'red' ? 'is-red' : 'is-black'}"></span>
+          <span class="live-bet-badge ${b.side === 'red' ? 'is-red' : (b.side === 'green' ? 'is-green' : 'is-black')}"></span>
           <span class="live-bet-author">${escapeHtml(b.author || 'Игрок')}</span>
         </div>
         <span class="live-bet-amt">₮ ${Number(b.amount || 0)}</span>
@@ -2486,6 +2512,212 @@ async function fetchCasinoLeaderboard() {
   }
 }
 
+function drawEuropeanRoulette(ctx, size, wheelAngle, ballAngle, ballRadNorm, ballHeight, highlightIdx) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const R = size * 0.48;
+  const segCount = EURO_WHEEL.length;
+  const segAngle = (Math.PI * 2) / segCount;
+
+  ctx.clearRect(0, 0, size, size);
+
+  // 1. Outer polished wood-gold bowl rim (like reference photo)
+  const rimGrad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.72, cx, cy, R);
+  rimGrad.addColorStop(0, '#f7e1b5');
+  rimGrad.addColorStop(0.55, '#c69a63');
+  rimGrad.addColorStop(0.84, '#7c5328');
+  rimGrad.addColorStop(0.95, '#e8cfa0');
+  rimGrad.addColorStop(1, '#4a2e12');
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = rimGrad;
+  ctx.fill();
+
+  // Inner dark mahogany ball track
+  const trackR = R * 0.88;
+  const trackGrad = ctx.createRadialGradient(cx, cy, R * 0.65, cx, cy, trackR);
+  trackGrad.addColorStop(0, '#2a1609');
+  trackGrad.addColorStop(0.75, '#47250f');
+  trackGrad.addColorStop(1, '#1c0d04');
+  ctx.beginPath();
+  ctx.arc(cx, cy, trackR, 0, Math.PI * 2);
+  ctx.fillStyle = trackGrad;
+  ctx.fill();
+
+  // 8 metallic diamond deflectors around the track
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const dx = cx + Math.cos(a) * (R * 0.835);
+    const dy = cy + Math.sin(a) * (R * 0.835);
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.rotate(a + Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.lineTo(2.6, 0);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-2.6, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#f6dfa8';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 2. Rotating wheel rotor (37 numbered pockets)
+  const outerPocketR = R * 0.765;
+  const numBandR = R * 0.615;
+  const innerPocketR = R * 0.435;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(wheelAngle);
+
+  for (let i = 0; i < segCount; i++) {
+    const a0 = i * segAngle - Math.PI / 2 - segAngle / 2;
+    const a1 = a0 + segAngle;
+    const side = pocketSideAtIndex(i);
+    const isWin = i === highlightIdx;
+
+    // Outer number band
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a0) * innerPocketR, Math.sin(a0) * innerPocketR);
+    ctx.arc(0, 0, outerPocketR, a0, a1);
+    ctx.lineTo(Math.cos(a1) * innerPocketR, Math.sin(a1) * innerPocketR);
+    ctx.arc(0, 0, innerPocketR, a1, a0, true);
+    ctx.closePath();
+
+    if (side === 'green') {
+      ctx.fillStyle = isWin ? '#22c55e' : '#15803d';
+    } else if (side === 'red') {
+      ctx.fillStyle = isWin ? '#f87171' : '#b91c1c';
+    } else {
+      ctx.fillStyle = isWin ? '#475569' : '#111827';
+    }
+    ctx.fill();
+
+    // Crisp silver/gold fret divider
+    ctx.strokeStyle = isWin ? '#fde047' : 'rgba(226, 232, 240, 0.72)';
+    ctx.lineWidth = isWin ? 1.8 : 0.9;
+    ctx.stroke();
+
+    // Inner pocket groove divider ring
+    ctx.beginPath();
+    ctx.arc(0, 0, numBandR, a0, a1);
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    // Number label
+    const aMid = (a0 + a1) / 2;
+    ctx.save();
+    ctx.rotate(aMid + Math.PI / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${Math.round(R * 0.088)}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(EURO_WHEEL[i]), 0, -(outerPocketR + numBandR) * 0.5);
+    ctx.restore();
+  }
+
+  // Outer silver ring around numbers
+  ctx.beginPath();
+  ctx.arc(0, 0, outerPocketR, 0, Math.PI * 2);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // 3. Central bronze-gold 3D dome
+  const domeGrad = ctx.createRadialGradient(-innerPocketR * 0.28, -innerPocketR * 0.28, innerPocketR * 0.08, 0, 0, innerPocketR);
+  domeGrad.addColorStop(0, '#fef0c7');
+  domeGrad.addColorStop(0.32, '#c89b52');
+  domeGrad.addColorStop(0.75, '#6b421c');
+  domeGrad.addColorStop(1, '#321b08');
+  ctx.beginPath();
+  ctx.arc(0, 0, innerPocketR, 0, Math.PI * 2);
+  ctx.fillStyle = domeGrad;
+  ctx.fill();
+  ctx.strokeStyle = '#e5c17b';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 4-spoke chrome/gold turret with spherical handles
+  for (let s = 0; s < 4; s++) {
+    const sa = (s * Math.PI) / 2 + 0.35;
+    const tx = Math.cos(sa) * (innerPocketR * 0.74);
+    const ty = Math.sin(sa) * (innerPocketR * 0.74);
+
+    // Shadow under spoke
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(tx, ty + 3);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Metallic spoke
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(tx, ty);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // End sphere knob
+    const knobGrad = ctx.createRadialGradient(tx - 2, ty - 2, 0.5, tx, ty, 5.5);
+    knobGrad.addColorStop(0, '#ffffff');
+    knobGrad.addColorStop(0.6, '#cbd5e1');
+    knobGrad.addColorStop(1, '#475569');
+    ctx.beginPath();
+    ctx.arc(tx, ty, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = knobGrad;
+    ctx.fill();
+  }
+
+  // Center turret cap
+  const capGrad = ctx.createRadialGradient(-4, -4, 1, 0, 0, innerPocketR * 0.28);
+  capGrad.addColorStop(0, '#fef9c3');
+  capGrad.addColorStop(0.45, '#d4af37');
+  capGrad.addColorStop(1, '#5c3b0e');
+  ctx.beginPath();
+  ctx.arc(0, 0, innerPocketR * 0.27, 0, Math.PI * 2);
+  ctx.fillStyle = capGrad;
+  ctx.fill();
+
+  const innerCapGrad = ctx.createRadialGradient(-2, -2, 0.5, 0, 0, innerPocketR * 0.13);
+  innerCapGrad.addColorStop(0, '#ffffff');
+  innerCapGrad.addColorStop(0.7, '#cbd5e1');
+  innerCapGrad.addColorStop(1, '#475569');
+  ctx.beginPath();
+  ctx.arc(0, 0, innerPocketR * 0.13, 0, Math.PI * 2);
+  ctx.fillStyle = innerCapGrad;
+  ctx.fill();
+
+  ctx.restore();
+
+  // 4. 3D Ivory Roulette Ball with dynamic drop shadow & bounce height
+  const bRad = R * ballRadNorm;
+  const bx = cx + Math.cos(ballAngle) * bRad;
+  const by = cy + Math.sin(ballAngle) * bRad;
+  const ballR = Math.max(4.6, R * 0.044) * (1 + ballHeight * 0.26);
+
+  // Soft shadow offset underneath ball
+  ctx.beginPath();
+  ctx.arc(bx + 2.5 + ballHeight * 5, by + 3.5 + ballHeight * 6, ballR * (1 + ballHeight * 0.18), 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(0, 0, 0, ${(0.58 - ballHeight * 0.25).toFixed(2)})`;
+  ctx.fill();
+
+  // 3D shaded ivory/pearl ball
+  const ballGrad = ctx.createRadialGradient(bx - ballR * 0.35, by - ballR * 0.35, ballR * 0.1, bx, by, ballR);
+  ballGrad.addColorStop(0, '#ffffff');
+  ballGrad.addColorStop(0.48, '#f1f5f9');
+  ballGrad.addColorStop(0.82, '#94a3b8');
+  ballGrad.addColorStop(1, '#334155');
+  ctx.beginPath();
+  ctx.arc(bx, by, ballR, 0, Math.PI * 2);
+  ctx.fillStyle = ballGrad;
+  ctx.fill();
+}
+
 function renderCasinoTab() {
   const content = document.getElementById('content');
   if (!content) return;
@@ -2495,22 +2727,21 @@ function renderCasinoTab() {
   const nick = getDefaultChatNick();
   casinoFlipping = false;
 
-  // Build 13 stacked golden rim layers (-6px .. +6px) for the 3D coin
+  // Build 13 stacked golden rim layers (-6px .. +6px) for the 3D lucky coin
   let edgesHtml = '';
   for (let z = -6; z <= 6; z++) {
     edgesHtml += `<div class="coin-edge" style="transform: translateZ(${z}px)"></div>`;
   }
 
-  // Build 60-tile alternating red/black roulette strip (even = red, odd = black)
-  let tilesHtml = '';
-  for (let i = 0; i < 60; i++) {
-    const isRed = i % 2 === 0;
-    tilesHtml += `<div class="roulette-tile ${isRed ? 'is-red' : 'is-black'}">${isRed ? 'К' : 'Ч'}</div>`;
+  // Build 10 stacked gold rim layers for the 3D clicker coin
+  let clickerEdgesHtml = '';
+  for (let z = -5; z <= 4; z++) {
+    clickerEdgesHtml += `<div class="tbuck-coin-edge" style="transform: translateZ(${z}px)"></div>`;
   }
 
   content.innerHTML = `
     <div class="casino-panel">
-      <!-- 1. TBucks Clicker -->
+      <!-- 1. 3D TBucks Clicker -->
       <div class="casino-section-card">
         <div class="clicker-head">
           <div>
@@ -2520,23 +2751,25 @@ function renderCasinoTab() {
           <span class="clicker-nick-tag">${escapeHtml(nick)}</span>
         </div>
         <div class="clicker-stage" id="clicker-stage">
-          <button type="button" class="tbuck-tap-btn" id="tbuck-tap-btn">
-            <span class="tbuck-tap-sym">₮</span>
-            <span class="tbuck-tap-sub">+1 Тбакс</span>
+          <button type="button" class="tbuck-coin-3d" id="tbuck-tap-btn" aria-label="Кликнуть +1 Тбакс">
+            ${clickerEdgesHtml}
+            <div class="tbuck-coin-face">
+              <span class="tbuck-tap-sym">₮</span>
+              <span class="tbuck-tap-sub">+1 Тбакс</span>
+            </div>
           </button>
         </div>
       </div>
 
-      <!-- 2. Online Red/Black Roulette -->
+      <!-- 2. 3D European Online Roulette -->
       <div class="casino-section-card">
         <div class="roulette-header">
-          <div class="casino-subtitle" style="margin:0;text-align:left">Онлайн-рулетка · ×2</div>
+          <div class="casino-subtitle" style="margin:0;text-align:left">Онлайн-рулетка</div>
           <span class="roulette-timer-pill" id="roulette-timer">Ставки · 10с</span>
         </div>
 
-        <div class="roulette-viewport" id="roulette-viewport">
-          <div class="roulette-pointer"></div>
-          <div class="roulette-track" id="roulette-track">${tilesHtml}</div>
+        <div class="roulette-wheel-wrap">
+          <canvas class="roulette-wheel-canvas" id="roulette-wheel-canvas"></canvas>
         </div>
 
         <div class="roulette-history" id="roulette-history"></div>
@@ -2552,11 +2785,15 @@ function renderCasinoTab() {
         <div class="roulette-sides">
           <button type="button" class="roulette-side-btn is-red" id="bet-red-btn">
             <span>Красное</span>
-            <span class="roulette-side-sub">Выигрыш ×2</span>
+            <span class="roulette-side-sub">×2</span>
+          </button>
+          <button type="button" class="roulette-side-btn is-green" id="bet-green-btn">
+            <span>0</span>
+            <span class="roulette-side-sub">×14</span>
           </button>
           <button type="button" class="roulette-side-btn is-black" id="bet-black-btn">
             <span>Чёрное</span>
-            <span class="roulette-side-sub">Выигрыш ×2</span>
+            <span class="roulette-side-sub">×2</span>
           </button>
         </div>
 
@@ -2617,35 +2854,74 @@ function renderCasinoTab() {
     </div>
   `;
 
-  // === Wire up Clicker ===
+  // === Wire up 3D Clicker Coin with tactile 3D tilt & golden sparkles ===
   const tapBtn = document.getElementById('tbuck-tap-btn');
   const clickerStage = document.getElementById('clicker-stage');
+  let tiltResetTimer = null;
   tapBtn.addEventListener('click', (e) => {
     haptic('light');
     setTBucks(getTBucks() + 1);
+
+    // 3D tilt toward exact tap coordinates
+    const btnRect = tapBtn.getBoundingClientRect();
+    const nx = e.clientX ? ((e.clientX - (btnRect.left + btnRect.width / 2)) / (btnRect.width / 2)) : 0;
+    const ny = e.clientY ? ((e.clientY - (btnRect.top + btnRect.height / 2)) / (btnRect.height / 2)) : 0;
+    const rx = 18 - ny * 22;
+    const ry = nx * 24;
+    tapBtn.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateZ(-8px) scale(0.92)`;
+    clearTimeout(tiltResetTimer);
+    tiltResetTimer = setTimeout(() => {
+      tapBtn.style.transform = 'rotateX(18deg) rotateY(0deg) scale(1)';
+    }, 110);
+
+    const stageRect = clickerStage.getBoundingClientRect();
+    const x = e.clientX ? (e.clientX - stageRect.left) : stageRect.width / 2;
+    const y = e.clientY ? (e.clientY - stageRect.top) : stageRect.height / 2;
+
+    // Floating +1 ₮ popup
     const pop = document.createElement('span');
     pop.className = 'tbuck-float-pop';
     pop.textContent = '+1 ₮';
-    const rect = clickerStage.getBoundingClientRect();
-    const x = e.clientX ? (e.clientX - rect.left) : rect.width / 2;
-    const y = e.clientY ? (e.clientY - rect.top - 10) : rect.height / 2;
     pop.style.left = `${x}px`;
-    pop.style.top = `${y}px`;
+    pop.style.top = `${y - 12}px`;
     clickerStage.appendChild(pop);
-    setTimeout(() => pop.remove(), 660);
+    setTimeout(() => pop.remove(), 680);
+
+    // 6 golden sparks bursting outward
+    for (let i = 0; i < 6; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'tbuck-spark';
+      const ang = (i / 6) * Math.PI * 2 + Math.random() * 0.5;
+      const dist = 36 + Math.random() * 28;
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
+      sp.style.setProperty('--sx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+      sp.style.setProperty('--sy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+      clickerStage.appendChild(sp);
+      setTimeout(() => sp.remove(), 530);
+    }
   });
 
-  // === Wire up Synchronized Online Roulette ===
+  // === Wire up 3D Synchronized European Roulette Wheel ===
   const ROUND_MS = 15000;
   const BET_PHASE_MS = 10000;
+  const SPIN_PHASE_MS = ROUND_MS - BET_PHASE_MS;
   const timerEl = document.getElementById('roulette-timer');
-  const trackEl = document.getElementById('roulette-track');
-  const viewportEl = document.getElementById('roulette-viewport');
+  const wheelCanvas = document.getElementById('roulette-wheel-canvas');
+  const wheelCtx = wheelCanvas.getContext('2d');
   const histEl = document.getElementById('roulette-history');
   const betInput = document.getElementById('roulette-bet-input');
   const redBtn = document.getElementById('bet-red-btn');
+  const greenBtn = document.getElementById('bet-green-btn');
   const blackBtn = document.getElementById('bet-black-btn');
   const statusEl = document.getElementById('roulette-status');
+
+  // Hi-DPI crisp canvas sizing
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cssSize = 268;
+  wheelCanvas.width = Math.round(cssSize * dpr);
+  wheelCanvas.height = Math.round(cssSize * dpr);
+  wheelCtx.scale(dpr, dpr);
 
   content.querySelectorAll('[data-qbet]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2657,16 +2933,19 @@ function renderCasinoTab() {
     });
   });
 
-  let lastSpunRound = -1;
   let lastSettledRound = -1;
   let activeRoundId = Math.floor(Date.now() / ROUND_MS);
+  const segAngle = (Math.PI * 2) / EURO_WHEEL.length;
+
+  const sideNameRu = (s) => (s === 'red' ? 'Красное' : (s === 'green' ? 'Зелёное (0)' : 'Чёрное'));
 
   const renderRouletteHistory = (curRound) => {
     if (!histEl) return;
     let h = '';
-    for (let r = curRound - 10; r < curRound; r++) {
-      const side = rouletteOutcomeForRound(r);
-      h += `<span class="roulette-hist-dot ${side === 'red' ? 'is-red' : 'is-black'}" title="${side === 'red' ? 'Красное' : 'Чёрное'}"></span>`;
+    for (let r = curRound - 9; r < curRound; r++) {
+      const res = rouletteResultForRound(r);
+      const cls = res.side === 'red' ? 'is-red' : (res.side === 'green' ? 'is-green' : 'is-black');
+      h += `<span class="roulette-hist-dot ${cls}" title="${sideNameRu(res.side)}">${res.num}</span>`;
     }
     histEl.innerHTML = h;
   };
@@ -2676,7 +2955,7 @@ function renderCasinoTab() {
     const rId = Math.floor(now / ROUND_MS);
     const msInRound = now % ROUND_MS;
     if (msInRound >= BET_PHASE_MS) {
-      showToast('Ставки закрыты — идёт прокрутка!');
+      showToast('Ставки закрыты — шарик уже в игре!');
       return;
     }
     const amt = Math.floor(Number(betInput.value) || 0);
@@ -2696,7 +2975,7 @@ function renderCasinoTab() {
     myRoundBets[rId].push({ side, amount: amt, settled: false });
 
     statusEl.className = 'roulette-status-msg';
-    statusEl.textContent = `Ставка ₮ ${amt} на ${side === 'red' ? 'Красное' : 'Чёрное'} принята!`;
+    statusEl.textContent = `Ставка ₮ ${amt} на ${sideNameRu(side)} принята!`;
 
     try {
       await fetch(`${SUPABASE_REST_URL}/casino_bets`, {
@@ -2721,92 +3000,125 @@ function renderCasinoTab() {
   };
 
   redBtn.addEventListener('click', () => placeBet('red'));
+  greenBtn.addEventListener('click', () => placeBet('green'));
   blackBtn.addEventListener('click', () => placeBet('black'));
 
-  const updateRouletteClock = () => {
+  // 60fps 3D Roulette Wheel + Ivory Ball physics loop
+  const renderWheelFrame = () => {
     if (activeMode !== 'casino') return;
+    casinoWheelRafId = requestAnimationFrame(renderWheelFrame);
+
     const now = Date.now();
     const rId = Math.floor(now / ROUND_MS);
     const msInRound = now % ROUND_MS;
 
     if (rId !== activeRoundId) {
       activeRoundId = rId;
-      // Reset track instantly for new round
-      trackEl.style.transition = 'none';
-      trackEl.style.transform = 'translateX(0px)';
       renderRouletteHistory(rId);
       fetchLiveRouletteBets(rId);
     }
 
+    // Continuous smooth clockwise wheel rotation
+    const wheelAngle = (now * 0.00055) % (Math.PI * 2);
+
+    let ballAngle = 0;
+    let ballRadNorm = 0.525; // resting inside pocket
+    let ballHeight = 0;
+    let highlightIdx = -1;
+
     if (msInRound < BET_PHASE_MS) {
+      // Betting phase: ball rests calmly in previous round's winning pocket
+      const prevRes = rouletteResultForRound(rId - 1);
+      ballAngle = wheelAngle + prevRes.idx * segAngle - Math.PI / 2;
+      ballRadNorm = 0.525;
+      ballHeight = 0;
+      highlightIdx = prevRes.idx;
+
       const leftSec = Math.ceil((BET_PHASE_MS - msInRound) / 1000);
       timerEl.textContent = `Ставки · ${leftSec}с`;
       timerEl.classList.remove('is-spinning');
       redBtn.disabled = false;
+      greenBtn.disabled = false;
       blackBtn.disabled = false;
     } else {
-      timerEl.textContent = 'Крутится…';
+      // Spin phase (5 seconds): ball launches counter-clockwise on outer track, spirals in, bounces, drops into pocket!
+      timerEl.textContent = 'Шарик крутится…';
       timerEl.classList.add('is-spinning');
       redBtn.disabled = true;
+      greenBtn.disabled = true;
       blackBtn.disabled = true;
 
-      if (lastSpunRound !== rId) {
-        lastSpunRound = rId;
-        const winner = rouletteOutcomeForRound(rId);
-        // Tile width 54px + gap 6px = 60px; even index = red (42), odd index = black (43)
-        const targetIdx = winner === 'red' ? 42 : 43;
-        const vpW = viewportEl ? viewportEl.clientWidth : 300;
-        const jitter = ((rId * 17) % 24) - 12; // deterministic small offset inside winning tile
-        const offsetPx = targetIdx * 60 + 27 - vpW / 2 + jitter;
+      const curRes = rouletteResultForRound(rId);
+      const p = Math.min(1, (msInRound - BET_PHASE_MS) / (SPIN_PHASE_MS - 600)); // 0..1 landing at 4.4s
+      const pocketWorldAngle = wheelAngle + curRes.idx * segAngle - Math.PI / 2;
 
-        trackEl.style.transition = 'none';
-        trackEl.style.transform = 'translateX(0px)';
-        void trackEl.offsetWidth;
-        const remMs = Math.max(800, ROUND_MS - msInRound - 700);
-        trackEl.style.transition = `transform ${remMs}ms cubic-bezier(0.12, 0.86, 0.18, 1)`;
-        trackEl.style.transform = `translateX(${-offsetPx}px)`;
-      }
+      if (p < 1) {
+        const ease = 1 - Math.pow(1 - p, 2.8);
+        // Ball starts 4 full counter-clockwise turns ahead and lands cleanly in pocketWorldAngle
+        ballAngle = pocketWorldAngle - (1 - ease) * (Math.PI * 2 * 4.5);
 
-      if (msInRound >= ROUND_MS - 650 && lastSettledRound !== rId) {
-        lastSettledRound = rId;
-        const winner = rouletteOutcomeForRound(rId);
-        const myBets = myRoundBets[rId] || [];
-        let wonTotal = 0;
-        let betTotal = 0;
-        for (const b of myBets) {
-          if (b.settled) continue;
-          b.settled = true;
-          betTotal += b.amount;
-          if (b.side === winner) wonTotal += b.amount * 2;
-        }
-        if (betTotal > 0) {
-          if (wonTotal > 0) {
-            setTBucks(getTBucks() + wonTotal);
-            statusEl.className = 'roulette-status-msg is-win';
-            statusEl.textContent = `Выпало ${winner === 'red' ? 'Красное' : 'Чёрное'}! Выигрыш +₮ ${wonTotal}`;
-            haptic('medium');
-          } else {
-            statusEl.className = 'roulette-status-msg is-lose';
-            statusEl.textContent = `Выпало ${winner === 'red' ? 'Красное' : 'Чёрное'} — ставка не зашла`;
-            haptic('heavy');
-          }
-          scheduleTBucksSync(true);
-          setTimeout(fetchCasinoLeaderboard, 600);
+        if (p < 0.58) {
+          // High speed along outer mahogany ball track
+          ballRadNorm = 0.835 - (p / 0.58) * 0.04;
+          ballHeight = 0.05;
         } else {
-          statusEl.className = 'roulette-status-msg';
-          statusEl.textContent = `Выпало ${winner === 'red' ? 'Красное' : 'Чёрное'}!`;
+          // Spiral drop inward + 3 crisp bounces over frets before settling into pocket!
+          const dp = (p - 0.58) / 0.42; // 0..1
+          const dropEase = 1 - Math.pow(1 - dp, 2.2);
+          const bounce = Math.abs(Math.sin(dp * Math.PI * 3)) * Math.pow(1 - dp, 1.4);
+          ballRadNorm = 0.795 - dropEase * (0.795 - 0.525) + bounce * 0.065;
+          ballHeight = bounce * 0.75;
+        }
+      } else {
+        // Landed in winning pocket — rides smoothly with the wheel!
+        ballAngle = pocketWorldAngle;
+        ballRadNorm = 0.525;
+        ballHeight = 0;
+        highlightIdx = curRes.idx;
+
+        if (lastSettledRound !== rId) {
+          lastSettledRound = rId;
+          const myBets = myRoundBets[rId] || [];
+          let wonTotal = 0;
+          let betTotal = 0;
+          for (const b of myBets) {
+            if (b.settled) continue;
+            b.settled = true;
+            betTotal += b.amount;
+            if (b.side === curRes.side) {
+              wonTotal += b.amount * (curRes.side === 'green' ? 14 : 2);
+            }
+          }
+          if (betTotal > 0) {
+            if (wonTotal > 0) {
+              setTBucks(getTBucks() + wonTotal);
+              statusEl.className = 'roulette-status-msg is-win';
+              statusEl.textContent = `Выпало ${curRes.num} (${sideNameRu(curRes.side)})! Выигрыш +₮ ${wonTotal}`;
+              haptic('medium');
+            } else {
+              statusEl.className = 'roulette-status-msg is-lose';
+              statusEl.textContent = `Выпало ${curRes.num} (${sideNameRu(curRes.side)}) — ставка не зашла`;
+              haptic('heavy');
+            }
+            scheduleTBucksSync(true);
+            setTimeout(fetchCasinoLeaderboard, 600);
+          } else {
+            statusEl.className = 'roulette-status-msg';
+            statusEl.textContent = `Выпало ${curRes.num} — ${sideNameRu(curRes.side)}!`;
+          }
         }
       }
     }
+
+    drawEuropeanRoulette(wheelCtx, cssSize, wheelAngle, ballAngle, ballRadNorm, ballHeight, highlightIdx);
   };
 
   renderRouletteHistory(activeRoundId);
-  updateRouletteClock();
   fetchLiveRouletteBets(activeRoundId);
   fetchCasinoLeaderboard();
   scheduleTBucksSync(true);
 
-  casinoTickTimer = setInterval(updateRouletteClock, 250);
+  casinoWheelRafId = requestAnimationFrame(renderWheelFrame);
   casinoPollTimer = setInterval(() => {
     if (activeMode === 'casino') {
       fetchLiveRouletteBets(activeRoundId);
