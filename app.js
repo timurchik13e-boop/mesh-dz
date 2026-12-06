@@ -375,14 +375,35 @@ function syncBackroomsEye(active) {
   }
 
   bindBackroomsPointer();
-  // Ultra-dense 32-level gothic ASCII ramp
   const ramp = ' .,:;-~=+*!icvxzr1tfjnuXYUJ0QOZmwqpdbkhao#MW&8%B@$';
   const rampLen = ramp.length;
-  let lastFrame = 0;
+
+  // Pre-built color palettes (zero per-cell string allocations -> silky 60fps!)
+  const PAL_IRIS = [];
+  const PAL_SCLERA = [];
+  const PAL_LID = [];
+  for (let i = 0; i < 16; i++) {
+    const l = i / 15;
+    PAL_IRIS.push(`rgb(${Math.round(130 + l * 125)},${Math.round(10 + Math.pow(l, 2.2) * 74)},${Math.round(14 + Math.pow(l, 2.4) * 64)})`);
+    const wv = Math.round(105 + l * 150);
+    PAL_SCLERA.push(`rgb(${wv},${Math.round(wv * 0.93)},${Math.round(wv * 0.94)})`);
+    PAL_LID.push(`rgb(${Math.round(85 + l * 115)},${Math.round(22 + l * 54)},${Math.round(24 + l * 54)})`);
+  }
+
+  // Slight menacing gothic slant (-6.5 deg)
+  const TILT = -0.115;
+  const cosT = Math.cos(TILT);
+  const sinT = Math.sin(TILT);
+
   let nextBlinkAt = performance.now() + 2600 + Math.random() * 3400;
   let blinkStart = 0;
   let glitchUntil = 0;
   let glitchSeed = 0;
+  let prevTargetX = eyeTarget.x;
+  let prevTargetY = eyeTarget.y;
+  let motionEnergy = 0;
+  let shimmerTick = 0;
+  let pupilCurr = 0.23;
 
   const hash2 = (x, y) => {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -391,8 +412,6 @@ function syncBackroomsEye(active) {
 
   const draw = (now) => {
     backroomsRafId = requestAnimationFrame(draw);
-    if (now - lastFrame < 45) return; // ~22fps crisp & smooth
-    lastFrame = now;
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -401,9 +420,18 @@ function syncBackroomsEye(active) {
       canvas.height = vh;
     }
 
-    // Responsive 3D gaze tracking directly toward cursor/finger
-    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.22;
-    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.22;
+    // Track cursor speed -> drives character shimmer & reactive pupil dilation!
+    const ptrDelta = Math.hypot(eyeTarget.x - prevTargetX, eyeTarget.y - prevTargetY);
+    prevTargetX = eyeTarget.x;
+    prevTargetY = eyeTarget.y;
+    motionEnergy = Math.min(1, motionEnergy * 0.86 + ptrDelta * 4.5);
+    if (motionEnergy > 0.05) {
+      shimmerTick += motionEnergy * 2.2;
+    }
+
+    // Smooth 60fps eye tracking
+    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.14;
+    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.14;
     const yaw = eyeCurr.x * 0.72;
     const pitch = eyeCurr.y * 0.52;
     const cosY = Math.cos(yaw);
@@ -411,11 +439,18 @@ function syncBackroomsEye(active) {
     const cosP = Math.cos(pitch);
     const sinP = Math.sin(pitch);
 
+    // Dynamic pupil dilation: constricts when cursor approaches center or moves fast, dilates wide when distant/calm
+    const distFromCenter = Math.min(1, Math.hypot(eyeTarget.x, eyeTarget.y));
+    const breathe = Math.sin(now * 0.0022) * 0.025;
+    const pupilTarget = 0.165 + distFromCenter * 0.105 - motionEnergy * 0.045 + breathe;
+    pupilCurr += (Math.max(0.14, Math.min(0.31, pupilTarget)) - pupilCurr) * 0.10;
+    const irisAngle = 0.52;
+
     // Realistic blink
     let blink = 0;
     if (now >= nextBlinkAt && blinkStart === 0) blinkStart = now;
     if (blinkStart > 0) {
-      const bp = (now - blinkStart) / 220;
+      const bp = (now - blinkStart) / 210;
       if (bp >= 1) {
         blinkStart = 0;
         nextBlinkAt = now + 3000 + Math.random() * 4400;
@@ -425,8 +460,8 @@ function syncBackroomsEye(active) {
     }
 
     // Periodic chromatic glitch burst
-    if (now > glitchUntil && Math.random() < 0.025) {
-      glitchUntil = now + 110 + Math.random() * 190;
+    if (now > glitchUntil && Math.random() < 0.012) {
+      glitchUntil = now + 100 + Math.random() * 170;
       glitchSeed = Math.random() * 100;
     }
     const isGlitch = now < glitchUntil;
@@ -434,125 +469,119 @@ function syncBackroomsEye(active) {
     ctx.fillStyle = '#040102';
     ctx.fillRect(0, 0, vw, vh);
 
-    // High-resolution dense ASCII grid (many more characters!)
-    const cellW = vw < 520 ? 4.5 : 5.4;
-    const cellH = vw < 520 ? 6.2 : 7.4;
-    const cols = Math.ceil(vw / cellW);
-    const rows = Math.ceil(vh / cellH);
-    const cx = cols * 0.5;
-    const cy = rows * 0.45;
+    const cellW = vw < 520 ? 5.6 : 6.8;
+    const cellH = vw < 520 ? 7.6 : 9.2;
+    const centerPxX = vw * 0.5;
+    const centerPxY = vh * 0.45;
 
-    const eyeW = Math.min(vw * 0.45, vh * 0.64);
+    const eyeW = Math.min(vw * 0.44, vh * 0.62);
     const eyeH = eyeW * 0.42;
     const sphereR = eyeW * 0.66;
 
-    const pupilAngle = 0.24 + Math.sin(now * 0.0024) * 0.02;
-    const irisAngle = 0.52;
+    // Only iterate over the eye's bounding box -> 80% faster (buttery 60fps!)
+    const minC = Math.max(0, Math.floor((centerPxX - eyeW * 1.18) / cellW));
+    const maxC = Math.min(Math.ceil(vw / cellW), Math.ceil((centerPxX + eyeW * 1.18) / cellW));
+    const minR = Math.max(0, Math.floor((centerPxY - eyeH * 1.55) / cellH));
+    const maxR = Math.min(Math.ceil(vh / cellH), Math.ceil((centerPxY + eyeH * 1.35) / cellH));
 
     ctx.font = `700 ${Math.round(cellH + 0.5)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     ctx.textBaseline = 'top';
 
-    const glitchBand1 = isGlitch ? Math.floor(hash2(glitchSeed, 1) * rows) : -999;
-    const glitchBand2 = isGlitch ? Math.floor(hash2(glitchSeed, 2) * rows) : -999;
+    const glitchRow1 = isGlitch ? minR + Math.floor(hash2(glitchSeed, 1) * (maxR - minR)) : -999;
+    const glitchRow2 = isGlitch ? minR + Math.floor(hash2(glitchSeed, 2) * (maxR - minR)) : -999;
+    const shimmerInt = Math.floor(shimmerTick);
+    const openFactor = Math.max(0.015, 1 - blink * 0.97);
 
-    for (let r = 0; r < rows; r++) {
-      const py = (r - cy) * cellH;
-      const inBand = isGlitch && (Math.abs(r - glitchBand1) < 4 || Math.abs(r - glitchBand2) < 3);
-      const bandShiftPx = inBand ? ((hash2(r, Math.floor(now / 50)) - 0.5) * 32) : 0;
+    // Sparse eerie ambient static specks outside the eye (very cheap)
+    const staticTick = Math.floor(now / 160);
+    for (let s = 0; s < 38; s++) {
+      const sx = hash2(s + 1, staticTick) * vw;
+      const sy = hash2(s + 99, staticTick) * vh;
+      ctx.fillStyle = s % 5 === 0 ? 'rgba(220, 38, 38, 0.48)' : 'rgba(170, 130, 130, 0.22)';
+      ctx.fillText(s % 3 === 0 ? '#' : (s % 2 === 0 ? ':' : '.'), sx, sy);
+    }
 
-      for (let c = 0; c < cols; c++) {
-        const px = (c - cx) * cellW + bandShiftPx;
+    for (let r = minR; r <= maxR; r++) {
+      const rawPy = r * cellH - centerPxY;
+      const inBand = isGlitch && (Math.abs(r - glitchRow1) < 3 || Math.abs(r - glitchRow2) < 2);
+      const bandShiftPx = inBand ? ((hash2(r, Math.floor(now / 50)) - 0.5) * 28) : 0;
+
+      for (let c = minC; c <= maxC; c++) {
+        const rawPx = c * cellW - centerPxX + bandShiftPx;
+
+        // Apply subtle gothic gaze slant to eye coordinates
+        const px = rawPx * cosT - rawPy * sinT;
+        const py = rawPx * sinT + rawPy * cosT;
+
         const nx = px / eyeW;
         const ny = py / eyeH;
         const absNx = Math.abs(nx);
 
-        // Full sculpted almond eyelids (sharp gothic proportions)
         const insideX = absNx < 1.08;
         const arch = Math.max(0, 1 - Math.min(1, nx * nx));
         const asym = nx < 0 ? (1 - 0.12 * absNx) : (1 + 0.05 * nx);
-        const openFactor = Math.max(0.015, 1 - blink * 0.97);
         const upperLid = -Math.pow(arch, 0.72) * 1.06 * asym * openFactor;
         const lowerLid = Math.pow(arch, 0.86) * 0.88 * openFactor;
 
+        // Character shimmer shift when cursor moves
+        const shimmerOff = motionEnergy > 0.06
+          ? Math.floor((hash2(c + shimmerInt, r) - 0.5) * 10 * motionEnergy)
+          : 0;
+
         if (absNx >= 1.04 || ny < upperLid || ny > lowerLid) {
-          // === SLEEK UPPER EYELID + CREASE + LASHES ===
+          if (!insideX) continue;
+
+          // Sleek upper eyelid + crease + lashes
           const upperOuter = -Math.pow(Math.max(0, 1 - Math.min(1, (nx / 1.08) * (nx / 1.08))), 0.68) * 1.38;
-          if (insideX && ny < upperLid && ny > upperOuter) {
+          if (ny < upperLid && ny > upperOuter) {
             const d = (upperLid - ny) / Math.max(0.10, upperLid - upperOuter);
             const crease = Math.exp(-Math.pow((d - 0.65) / 0.16, 2));
             const lidFold = Math.sin(d * Math.PI);
             const lash = d < 0.28 ? Math.max(0, Math.sin(nx * 56 + d * 8)) : 0;
             const lum = Math.max(0.08, Math.min(0.84, (lidFold * 0.56 + lash * 0.28) * (1 - crease * 0.68) * (1 - absNx * 0.50)));
             if (lum > 0.14) {
-              const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
-              if (inBand && Math.random() < 0.30) {
-                ctx.fillStyle = '#22d3ee';
-              } else if (d < 0.22) {
-                ctx.fillStyle = `rgb(${Math.round(170 + lum * 75)}, ${Math.round(18 + lum * 25)}, ${Math.round(22 + lum * 25)})`;
-              } else {
-                const red = Math.round(90 + lum * 105);
-                const gb = Math.round(28 + lum * 58);
-                ctx.fillStyle = `rgb(${red},${gb},${gb})`;
-              }
-              ctx.fillText(ch, c * cellW, r * cellH);
-              continue;
+              const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
+              ctx.fillStyle = inBand && hash2(c, r) > 0.7
+                ? '#22d3ee'
+                : (d < 0.22 ? PAL_IRIS[Math.min(15, Math.floor(lum * 15))] : PAL_LID[Math.min(15, Math.floor(lum * 15))]);
+              ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
             }
+            continue;
           }
 
-          // === SLEEK LOWER EYELID RIM ===
+          // Sleek lower eyelid rim
           const lowerOuter = Math.pow(Math.max(0, 1 - Math.min(1, (nx / 1.07) * (nx / 1.07))), 0.78) * 1.16;
-          if (insideX && ny > lowerLid && ny < lowerOuter) {
+          if (ny > lowerLid && ny < lowerOuter) {
             const d = (ny - lowerLid) / Math.max(0.08, lowerOuter - lowerLid);
             const rim = Math.exp(-Math.pow((d - 0.18) / 0.18, 2)) * 0.52;
             const fold = Math.sin(d * Math.PI) * 0.34;
             const lum = Math.max(0.06, Math.min(0.68, (rim + fold) * (1 - absNx * 0.55)));
             if (lum > 0.12) {
-              const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
-              if (inBand && Math.random() < 0.25) {
-                ctx.fillStyle = '#22d3ee';
-              } else {
-                const red = Math.round(85 + lum * 95);
-                const gb = Math.round(24 + lum * 52);
-                ctx.fillStyle = `rgb(${red},${gb},${gb})`;
-              }
-              ctx.fillText(ch, c * cellW, r * cellH);
-              continue;
+              const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
+              ctx.fillStyle = inBand && hash2(c, r) > 0.75 ? '#22d3ee' : PAL_LID[Math.min(15, Math.floor(lum * 15))];
+              ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
             }
-          }
-
-          // Ambient gothic ASCII static outside socket
-          const noise = hash2(c * 0.7 + Math.floor(now / 260), r * 0.7);
-          const threshold = inBand ? 0.84 : 0.974;
-          if (noise > threshold) {
-            if (inBand && noise > 0.93) {
-              ctx.fillStyle = noise > 0.965 ? 'rgba(34, 211, 238, 0.78)' : 'rgba(239, 68, 68, 0.78)';
-            } else {
-              ctx.fillStyle = noise > 0.99 ? 'rgba(220, 38, 38, 0.55)' : 'rgba(170, 130, 130, 0.22)';
-            }
-            ctx.fillText(noise > 0.985 ? '#' : (noise > 0.978 ? ':' : '.'), c * cellW, r * cellH);
           }
           continue;
         }
 
-        // === INSIDE THE EYEBALL: TRUE 3D SPHERICAL PROJECTION ===
+        // === INSIDE THE EYEBALL: 3D SPHERICAL PROJECTION ===
         const sx = px / sphereR;
         const sy = py / sphereR;
-        const r2 = sx * sx + sy * sy;
-        const sz = Math.sqrt(Math.max(0.02, 1 - Math.min(0.98, r2)));
+        const sz = Math.sqrt(Math.max(0.02, 1 - Math.min(0.98, sx * sx + sy * sy)));
 
-        // Realistic upper eyelid shadow cast onto top of eyeball
         const lidDist = Math.max(0, (ny - upperLid) / Math.max(0.08, lowerLid - upperLid));
         const lidShadow = Math.min(1, 0.24 + Math.pow(lidDist, 0.55) * 0.86);
 
-        // Tear duct (caruncle) at inner left corner
+        // Tear duct (caruncle)
         if (nx < -0.78 && Math.abs(ny) < 0.36) {
-          const ch = ramp[Math.floor((0.42 + hash2(c, r) * 0.28) * rampLen)];
-          ctx.fillStyle = 'rgb(165, 34, 46)';
-          ctx.fillText(ch, c * cellW, r * cellH);
+          const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor((0.45 + hash2(c, r) * 0.25) * rampLen) + shimmerOff));
+          ctx.fillStyle = PAL_IRIS[5];
+          ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
           continue;
         }
 
-        // Rotate 3D sphere point so iris & pupil track cursor accurately
+        // Rotate 3D sphere point toward cursor
         const x1 = sx * cosY - sz * sinY;
         const z1 = sx * sinY + sz * cosY;
         const y2 = sy * cosP - z1 * sinP;
@@ -560,7 +589,7 @@ function syncBackroomsEye(active) {
 
         const polar = Math.acos(Math.max(-1, Math.min(1, z2)));
 
-        // Dynamic corneal catchlight — glides naturally with eye rotation!
+        // Dynamic corneal catchlight
         const hx = x1 + 0.14 - eyeCurr.x * 0.08;
         const hy = y2 + 0.16 - eyeCurr.y * 0.08;
         const hl1 = Math.hypot(hx, hy);
@@ -571,18 +600,18 @@ function syncBackroomsEye(active) {
           continue;
         }
 
-        // 1. PITCH-BLACK PUPIL
-        if (polar < pupilAngle) {
-          if (polar > pupilAngle * 0.88) {
-            ctx.fillStyle = 'rgba(95, 10, 14, 0.82)';
-            ctx.fillText(':', c * cellW, r * cellH);
+        // 1. PITCH-BLACK REACTIVE PUPIL
+        if (polar < pupilCurr) {
+          if (polar > pupilCurr * 0.87) {
+            ctx.fillStyle = 'rgba(105, 10, 14, 0.82)';
+            ctx.fillText(motionEnergy > 0.2 ? '+' : ':', c * cellW, r * cellH);
           }
           continue;
         }
 
-        // 2. DETAILED GOTHIC CRIMSON IRIS
+        // 2. GOTHIC CRIMSON TEXTURED IRIS
         if (polar < irisAngle) {
-          const tIris = (polar - pupilAngle) / (irisAngle - pupilAngle);
+          const tIris = (polar - pupilCurr) / Math.max(0.05, irisAngle - pupilCurr);
           const ang = Math.atan2(y2, x1);
 
           const f1 = Math.sin(ang * 28 + tIris * 4.0);
@@ -593,19 +622,16 @@ function syncBackroomsEye(active) {
           const collarette = Math.exp(-Math.pow((tIris - 0.26) / 0.20, 2)) * 0.34;
           const limbal = tIris > 0.82 ? Math.max(0.10, 1 - (tIris - 0.82) / 0.18) : 1;
           const lum = Math.max(0.08, Math.min(0.98, (0.34 + fiber * 0.46 + collarette) * limbal * lidShadow * (0.55 + sz * 0.45)));
-          const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
+          const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
 
-          if (inBand && Math.random() < 0.28) {
-            ctx.fillStyle = Math.random() < 0.55 ? '#22d3ee' : '#ff1e42';
+          if (inBand && hash2(c, r) > 0.72) {
+            ctx.fillStyle = hash2(r, c) > 0.45 ? '#22d3ee' : '#ff1e42';
           } else if (tIris > 0.88) {
-            ctx.fillStyle = 'rgb(70, 8, 12)';
+            ctx.fillStyle = PAL_IRIS[0];
           } else {
-            const red = Math.round(135 + lum * 120);
-            const green = Math.round(10 + Math.pow(lum, 2.2) * 72);
-            const blue = Math.round(14 + Math.pow(lum, 2.4) * 64);
-            ctx.fillStyle = `rgb(${red},${green},${blue})`;
+            ctx.fillStyle = PAL_IRIS[Math.min(15, Math.floor(lum * 15))];
           }
-          ctx.fillText(ch, c * cellW, r * cellH);
+          ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
           continue;
         }
 
@@ -613,20 +639,19 @@ function syncBackroomsEye(active) {
         const light = Math.max(0.14, sz * 0.90 + (-sx * 0.14 - sy * 0.16));
         const cornerDim = Math.max(0.24, 1 - Math.pow(absNx, 2.3) * 0.76);
         const lum = Math.max(0.10, Math.min(0.96, light * cornerDim * lidShadow));
-        const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
+        const rIdx = Math.max(1, Math.min(rampLen - 1, Math.floor(lum * rampLen) + shimmerOff));
 
         const veinWave = Math.sin(nx * 24 + Math.sin(ny * 12) * 1.7) * Math.cos(ny * 19 - nx * 10);
         const isVein = absNx > 0.42 && veinWave > 0.60;
 
-        if (inBand && Math.random() < 0.22) {
+        if (inBand && hash2(c, r) > 0.78) {
           ctx.fillStyle = '#38bdf8';
         } else if (isVein) {
-          ctx.fillStyle = `rgba(218, 26, 36, ${(0.55 + lum * 0.4).toFixed(2)})`;
+          ctx.fillStyle = PAL_IRIS[Math.min(15, Math.floor(4 + lum * 9))];
         } else {
-          const wv = Math.round(110 + lum * 145);
-          ctx.fillStyle = `rgb(${wv},${Math.round(wv * 0.93)},${Math.round(wv * 0.94)})`;
+          ctx.fillStyle = PAL_SCLERA[Math.min(15, Math.floor(lum * 15))];
         }
-        ctx.fillText(ch, c * cellW, r * cellH);
+        ctx.fillText(ramp[rIdx], c * cellW, r * cellH);
       }
     }
   };
