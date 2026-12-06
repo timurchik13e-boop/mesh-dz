@@ -3260,17 +3260,63 @@ body[data-theme="backrooms"] .mode-slider {
   color: #f5c542;
 }
 
-/* ===== Casino Clicker Card ===== */
+/* ===== Casino Clicker & Section Cards with Luxury Animated Gold Sheen ===== */
 .casino-section-card {
   position: relative;
   padding: 18px 16px;
   border-radius: var(--radius-xl, 24px);
-  background: radial-gradient(circle at 50% 25%, rgba(20, 83, 55, 0.62) 0%, rgba(6, 26, 17, 0.92) 85%);
-  border: 1.5px solid rgba(245, 197, 66, 0.34);
-  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 14px 36px rgba(0, 0, 0, 0.48);
+  background: radial-gradient(circle at 50% 20%, rgba(22, 92, 61, 0.68) 0%, rgba(6, 26, 17, 0.94) 85%);
+  border: 1.5px solid rgba(245, 197, 66, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.34),
+    inset 0 -18px 34px rgba(0, 0, 0, 0.35),
+    0 14px 36px rgba(0, 0, 0, 0.50);
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s var(--spring);
+}
+
+/* Subtle diagonal golden shimmer sweep across casino widgets */
+.casino-section-card::before,
+.casino-table-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(253, 224, 71, 0.05) 45%, rgba(254, 249, 195, 0.11) 50%, rgba(253, 224, 71, 0.04) 55%, transparent 100%);
+  pointer-events: none;
+  animation: casinoCardSheen 7.5s ease-in-out infinite;
+  z-index: 1;
+}
+
+.casino-section-card:nth-child(2)::before { animation-delay: 2.2s; }
+.casino-section-card:nth-child(3)::before { animation-delay: 4.5s; }
+
+@keyframes casinoCardSheen {
+  0%, 62% { left: -120%; }
+  100%    { left: 165%; }
+}
+
+.casino-section-card:hover {
+  border-color: rgba(253, 224, 71, 0.54);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.44),
+    0 18px 42px rgba(0, 0, 0, 0.56),
+    0 0 24px rgba(245, 197, 66, 0.12);
+}
+
+/* Subtle casino ambient glow on all normal cards too */
+body[data-theme="casino"] .card {
+  transition: transform 0.22s var(--spring), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+body[data-theme="casino"] .card:hover {
+  border-color: rgba(253, 224, 71, 0.52);
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.36), 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 197, 66, 0.14);
 }
 
 .clicker-head {
@@ -3414,23 +3460,21 @@ body[data-theme="backrooms"] .mode-slider {
   100% { opacity: 0; transform: translate(-50%, -62px) scale(1.2); }
 }
 
-/* ===== 3D Minimalist European Roulette Wheel ===== */
+/* ===== Razor-Sharp 3D Minimalist European Roulette Wheel (zero CSS blur!) ===== */
 .roulette-wheel-wrap {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0 0 4px;
-  perspective: 760px;
+  padding: 6px 0 8px;
 }
 
 .roulette-wheel-canvas {
-  width: 274px;
-  height: 274px;
+  width: 280px;
+  height: 280px;
   max-width: 100%;
   display: block;
-  transform: rotateX(22deg);
-  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.68));
 }
 
 /* ===== Live Online Roulette (Red / Black) ===== */
