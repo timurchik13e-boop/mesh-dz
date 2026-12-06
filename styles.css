@@ -3859,3 +3859,448 @@ body[data-theme="casino"] .card:hover {
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
+
+/* ===== Solar System Entry Button (smoothly revealed ONLY in Космос theme) ===== */
+.solar-entry-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-6px) scale(0.97);
+  margin-bottom: 0;
+  pointer-events: none;
+  transition:
+    max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 0.35s ease;
+}
+
+body[data-theme="space"] .solar-entry-wrap {
+  max-height: 56px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  margin-bottom: 8px;
+  pointer-events: auto;
+}
+
+.solar-entry-btn {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 92, 246, 0.48);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.24) 0%, rgba(6, 182, 212, 0.18) 100%);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(196, 181, 253, 0.36),
+    0 4px 18px rgba(139, 92, 246, 0.24);
+  transition: transform 0.22s var(--spring), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  overflow: hidden;
+}
+
+.solar-entry-btn:hover {
+  border-color: rgba(103, 232, 249, 0.72);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.34) 0%, rgba(6, 182, 212, 0.28) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.50),
+    0 0 24px rgba(103, 232, 249, 0.32),
+    0 6px 22px rgba(139, 92, 246, 0.35);
+}
+
+.solar-entry-btn:active {
+  transform: scale(0.975);
+}
+
+.solar-entry-orb {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef08a 0%, #a855f7 55%, #06b6d4 100%);
+  box-shadow: 0 0 10px rgba(103, 232, 249, 0.8);
+  flex-shrink: 0;
+}
+
+.solar-entry-orb::after {
+  content: '';
+  position: absolute;
+  inset: -4px -7px;
+  border: 1.3px solid rgba(165, 243, 252, 0.78);
+  border-radius: 50%;
+  transform: rotate(-22deg);
+}
+
+.solar-entry-text {
+  flex: 1;
+  text-align: left;
+}
+
+.solar-entry-arrow {
+  color: #67e8f9;
+  font-size: 0.92rem;
+  transition: transform 0.2s ease;
+}
+
+.solar-entry-btn:hover .solar-entry-arrow {
+  transform: translateX(3px);
+}
+
+/* ===== Fullscreen Interactive Solar System Overlay ===== */
+.solar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: #020108;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.solar-overlay[hidden] {
+  display: none;
+}
+
+.solar-overlay.is-visible {
+  opacity: 1;
+}
+
+.solar-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.solar-canvas:active {
+  cursor: grabbing;
+}
+
+/* Top HUD Bar */
+.solar-topbar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.solar-topbar > * {
+  pointer-events: auto;
+}
+
+.solar-hud-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(241, 245, 255, 0.92);
+  text-shadow: 0 2px 14px rgba(103, 232, 249, 0.35);
+}
+
+.solar-cam-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.solar-hud-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(165, 180, 252, 0.26);
+  background: rgba(10, 12, 32, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s var(--spring), border-color 0.2s ease, background 0.2s ease;
+}
+
+.solar-hud-btn:hover {
+  border-color: rgba(103, 232, 249, 0.62);
+  background: rgba(20, 24, 58, 0.85);
+}
+
+.solar-hud-btn:active {
+  transform: scale(0.94);
+}
+
+.solar-hud-btn.is-highlighted {
+  border-color: rgba(103, 232, 249, 0.72);
+  color: #67e8f9;
+}
+
+.solar-icon-btn {
+  width: 34px;
+  padding: 0;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sci-Fi Starship Logbook HUD Panel */
+.solar-logbook {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  width: min(350px, calc(100vw - 32px));
+  max-height: calc(100vh - 148px);
+  overflow-y: auto;
+  z-index: 6;
+  padding: 16px 16px 15px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(10, 14, 38, 0.84) 0%, rgba(5, 8, 22, 0.90) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(165, 243, 252, 0.22),
+    0 0 32px rgba(6, 182, 212, 0.14),
+    0 18px 46px rgba(0, 0, 0, 0.65);
+  color: #f1f5f9;
+  opacity: 0;
+  transform: translateX(26px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.solar-logbook.is-open {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+}
+
+.logbook-scanline {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.85), rgba(168, 85, 247, 0.85), transparent);
+}
+
+.logbook-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: #67e8f9;
+}
+
+.logbook-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+
+.logbook-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+
+.logbook-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logbook-code {
+  color: rgba(165, 180, 252, 0.72);
+}
+
+.logbook-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.logbook-head {
+  margin-bottom: 12px;
+}
+
+.logbook-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: #c4b5fd;
+  margin-bottom: 2px;
+}
+
+.logbook-name {
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.logbook-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.logbook-field {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(15, 23, 52, 0.56);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+}
+
+.logbook-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(103, 232, 249, 0.85);
+  margin-bottom: 4px;
+}
+
+.logbook-val {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: rgba(241, 245, 255, 0.92);
+  min-height: 1.2em;
+}
+
+.logbook-desc {
+  color: rgba(226, 232, 255, 0.86);
+}
+
+/* Bottom Compact Planet Navigation Strip */
+.solar-nav-wrap {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.solar-nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(10, 12, 32, 0.76);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(165, 180, 252, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.55);
+  scrollbar-width: none;
+}
+
+.solar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.solar-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 232, 255, 0.78);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s var(--spring);
+}
+
+.solar-nav-btn:hover {
+  background: rgba(139, 92, 246, 0.20);
+  color: #ffffff;
+}
+
+.solar-nav-btn.active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(6, 182, 212, 0.34));
+  border-color: rgba(103, 232, 249, 0.65);
+  color: #ffffff;
+}
+
+.solar-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Mobile Responsive Layout for Solar System */
+@media (max-width: 759px) {
+  .solar-hud-title {
+    display: none;
+  }
+
+  .solar-logbook {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 40vh;
+    padding: 13px 14px;
+    transform: translateY(22px) scale(0.98);
+  }
+
+  .solar-logbook.is-open {
+    transform: translateY(0) scale(1);
+  }
+
+  .logbook-name {
+    font-size: 1.24rem;
+  }
+
+  .logbook-val {
+    font-size: 0.78rem;
+  }
+}
