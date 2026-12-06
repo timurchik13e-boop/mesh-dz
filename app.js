@@ -242,7 +242,46 @@ function applyCustomThemeObject(ct) {
   if (labelEl) labelEl.textContent = ct.name || 'Своя тема';
 }
 
-function encodeThemeCode(ct) {
+function makeCompactShareImage(dataUrl) {
+  return new Promise((resolve) => {
+    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+      resolve('');
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      // Try progressively smaller sizes so the full MESH-... code always fits in 1 Telegram message (< 3850 chars)
+      const attempts = [
+        { max: 180, q: 0.54 },
+        { max: 150, q: 0.46 },
+        { max: 120, q: 0.40 },
+        { max: 96,  q: 0.34 }
+      ];
+      let best = '';
+      for (const a of attempts) {
+        let w = img.width;
+        let h = img.height;
+        const k = Math.min(1, a.max / Math.max(w, h));
+        w = Math.max(1, Math.round(w * k));
+        h = Math.max(1, Math.round(h * k));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const out = canvas.toDataURL('image/jpeg', a.q);
+        const rawB64 = out.split(',')[1] || '';
+        best = rawB64;
+        if (rawB64.length <= 2550) break; // stays comfortably under 3850 chars after outer base64
+      }
+      resolve(best);
+    };
+    img.onerror = () => resolve('');
+    img.src = dataUrl;
+  });
+}
+
+async function encodeThemeCode(ct) {
   const payload = {
     n: ct.name || 'Своя тема',
     bg: ct.bg,
@@ -255,15 +294,19 @@ function encodeThemeCode(ct) {
     rd: ct.radius,
     u: ct.bgUrl || ''
   };
+  if (ct.bgData && !ct.bgUrl) {
+    const compactB64 = await makeCompactShareImage(ct.bgData);
+    if (compactB64) payload.d = compactB64;
+  }
   const json = JSON.stringify(payload);
   const b64 = btoa(unescape(encodeURIComponent(json)));
   return 'MESH-' + b64;
 }
 
 function decodeThemeCode(raw) {
-  const clean = (raw || '').trim();
+  const clean = (raw || '').replace(/\s+/g, '');
   if (!clean.startsWith('MESH-')) throw new Error('bad prefix');
-  const b64 = clean.slice(5).trim();
+  const b64 = clean.slice(5);
   const json = decodeURIComponent(escape(atob(b64)));
   const p = JSON.parse(json);
   return {
@@ -278,7 +321,7 @@ function decodeThemeCode(raw) {
     alpha: Number(p.al ?? 78),
     radius: Number(p.rd ?? 24),
     bgUrl: typeof p.u === 'string' && p.u.startsWith('http') ? p.u : '',
-    bgData: ''
+    bgData: typeof p.d === 'string' && p.d.length > 20 ? `data:image/jpeg;base64,${p.d}` : ''
   };
 }
 
@@ -384,11 +427,11 @@ function renderThemeMenu() {
       haptic('light');
       const ct = getCustomThemes().find((c) => c.id === btn.dataset.shareId);
       if (!ct) return;
-      const code = encodeThemeCode(ct);
+      const code = await encodeThemeCode(ct);
       try {
         await navigator.clipboard.writeText(code);
-        showToast(ct.bgData && !ct.bgUrl
-          ? 'Код скопирован! (Для передачи фото вставь его URL)'
+        showToast(ct.bgData || ct.bgUrl
+          ? 'Код с картинкой скопирован — отправь другу!'
           : 'Код темы скопирован — отправь другу!');
       } catch {
         prompt('Скопируй код темы:', code);
