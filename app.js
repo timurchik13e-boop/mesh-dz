@@ -36,8 +36,19 @@ const OWNER_TG_ID = 8210947048;
 
 const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
 
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 const CHANGELOG = [
+  {
+    ver: 'v3.4',
+    date: '06.12.2026',
+    title: 'Музыкальная библиотека и встроенный плеер',
+    points: [
+      'Добавлена отдельная вкладка «Музыка» с 6 встроенными треками (Lo-Fi, Rainy Chill, Космос Ambient, Synthwave, Chillhop и Deep Focus) — работают мгновенно на сайте и в Telegram Mini App',
+      'Можно загружать свои MP3 / M4A / WAV треки с телефона или ПК — они сохраняются в библиотеке и доступны даже без интернета',
+      'Настройки звука: плавная громкость (ползунок, кнопки − / + и быстрый mute — работает и на iPhone), повтор, перемешивание и тёплый Lo-Fi фильтр',
+      'Компактный мини-плеер внизу экрана: музыка продолжает играть без прерываний при переходе между домашкой, расписанием, чатом и казино'
+    ]
+  },
   {
     ver: 'v3.3',
     date: '06.12.2026',
@@ -3733,10 +3744,12 @@ function switchMode(mode, animate = true) {
   });
 
   const dayTabsEl = document.getElementById('day-tabs');
-  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio' || mode === 'chat' || mode === 'casino');
+  if (dayTabsEl) dayTabsEl.hidden = (mode === 'studio' || mode === 'chat' || mode === 'music' || mode === 'casino');
 
   if (mode === 'casino') {
     renderCasinoTab();
+  } else if (mode === 'music') {
+    if (typeof window.renderMusicTab === 'function') window.renderMusicTab();
   } else if (mode === 'studio') {
     renderStudioTab();
   } else if (mode === 'chat') {
@@ -3753,12 +3766,19 @@ function switchMode(mode, animate = true) {
     renderDay(activeDate || homeworkData.days[homeworkData.days.length - 1]?.date);
   }
 
+  if (typeof window.updateMusicMiniPlayer === 'function') {
+    window.updateMusicMiniPlayer();
+  }
+
   if (animate && prevMode !== mode) {
-    const order = ['homework', 'schedule', 'chat', 'studio', 'casino'];
+    const order = ['homework', 'schedule', 'chat', 'music', 'studio', 'casino'];
     const dir = order.indexOf(mode) >= order.indexOf(prevMode) ? 'slide-from-right' : 'slide-from-left';
     animateContent(dir);
   }
 }
+
+window.getActiveMode = () => activeMode;
+window.switchMode = switchMode;
 
 async function init() {
   const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
@@ -3823,7 +3843,7 @@ async function init() {
     const params = new URLSearchParams(window.location.search);
     activeDate = params.get('date') || homeworkData.days[homeworkData.days.length - 1]?.date;
     const tabParam = params.get('tab');
-    const initialMode = (tabParam === 'schedule' || tabParam === 'chat' || tabParam === 'studio') ? tabParam : 'homework';
+    const initialMode = (tabParam === 'schedule' || tabParam === 'chat' || tabParam === 'music' || tabParam === 'studio') ? tabParam : 'homework';
     switchMode(initialMode);
   } catch (err) {
     document.getElementById('content').innerHTML =
