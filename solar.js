@@ -1,4 +1,4 @@
-/* ===== True 3D Spherical-Shader Solar System + Black Hole & Starship Logbook ===== */
+/* ===== Minimalist 3D Solar System + Fisheye Black Hole + Deep-Space Galaxies ===== */
 (function () {
   const BODIES = [
     {
@@ -12,9 +12,10 @@
       incl: 0,
       radius: 36,
       speed: 0,
-      spinSpeed: 0.28,
       angle0: 0,
-      color: '#ffb703',
+      litCol: '#fffbeb',
+      midCol: '#f59e0b',
+      darkCol: '#b45309',
       accent: '#fb923c',
       isSun: true
     },
@@ -29,9 +30,10 @@
       incl: 0.12,
       radius: 6.4,
       speed: 0.62,
-      spinSpeed: 0.18,
       angle0: 0.8,
-      color: '#a8a29e',
+      litCol: '#e7e5e4',
+      midCol: '#a8a29e',
+      darkCol: '#292524',
       accent: '#d6d3d1'
     },
     {
@@ -45,9 +47,10 @@
       incl: 0.06,
       radius: 9.4,
       speed: 0.44,
-      spinSpeed: -0.10,
       angle0: 2.3,
-      color: '#e6b87d',
+      litCol: '#fef3c7',
+      midCol: '#e6b26f',
+      darkCol: '#451a03',
       accent: '#fde68a'
     },
     {
@@ -61,9 +64,10 @@
       incl: 0.0,
       radius: 10.6,
       speed: 0.34,
-      spinSpeed: 0.72,
       angle0: 4.1,
-      color: '#2563eb',
+      litCol: '#7dd3fc',
+      midCol: '#2563eb',
+      darkCol: '#0a1638',
       accent: '#38bdf8',
       hasMoon: true
     },
@@ -78,9 +82,10 @@
       incl: 0.035,
       radius: 8.4,
       speed: 0.25,
-      spinSpeed: 0.68,
       angle0: 5.5,
-      color: '#c2410c',
+      litCol: '#fdba74',
+      midCol: '#dc4a1c',
+      darkCol: '#380e06',
       accent: '#fb923c'
     },
     {
@@ -89,14 +94,15 @@
       tag: 'ГАЗОВЫЙ ГИГАНТ',
       composition: 'Газовый гигант: преимущественно водород (~89%) и гелий (~10%), с глубоким слоем жидкого металлического водорода.',
       discovered: 'Известен с древности (четыре крупнейшие луны открыл Галилей в 1610 году)',
-      description: 'Крупнейшая планета Солнечной системы — она тяжелее всех остальных планет вместе взятых более чем в два раза. Её мощная атмосфера разделена на стремительные светлые и янтарные газовые пояса с колоссальными вихрями. Вокруг Юпитера вращается почти сотня спутников, включая подлёдный океан Европы.',
+      description: 'Крупнейшая планета Солнечной системы — она тяжелее всех остальных планет вместе взятых более чем в два раза. Её мощная атмосфера разделена на стремительные светлые и янтарные газовые пояса. Вокруг Юпитера вращается почти сотня спутников, включая подлёдный океан Европы.',
       orbitR: 270,
       incl: 0.025,
       radius: 22.0,
       speed: 0.145,
-      spinSpeed: 1.15,
       angle0: 1.4,
-      color: '#d97706',
+      litCol: '#fde8cd',
+      midCol: '#d48d55',
+      darkCol: '#361a0a',
       accent: '#fdba74'
     },
     {
@@ -110,9 +116,10 @@
       incl: 0.045,
       radius: 18.0,
       speed: 0.105,
-      spinSpeed: 1.05,
       angle0: 3.4,
-      color: '#eab308',
+      litCol: '#fef3c7',
+      midCol: '#dbb968',
+      darkCol: '#33240a',
       accent: '#fde047',
       hasRings: true
     },
@@ -127,9 +134,10 @@
       incl: 0.015,
       radius: 13.4,
       speed: 0.072,
-      spinSpeed: -0.82,
       angle0: 0.4,
-      color: '#22d3ee',
+      litCol: '#cffafe',
+      midCol: '#22d3ee',
+      darkCol: '#072a36',
       accent: '#67e8f9',
       hasTiltRing: true
     },
@@ -144,9 +152,10 @@
       incl: 0.032,
       radius: 13.0,
       speed: 0.052,
-      spinSpeed: 0.88,
       angle0: 5.0,
-      color: '#1d4ed8',
+      litCol: '#93c5fd',
+      midCol: '#2563eb',
+      darkCol: '#081236',
       accent: '#60a5fa'
     },
     {
@@ -155,14 +164,15 @@
       tag: 'АНОМАЛИЯ · СВЕРХМАССИВНАЯ ЧЁРНАЯ ДЫРА',
       composition: 'Гравитационная сингулярность за горизонтом событий, окружённая раскалённым аккреционным диском из плазмы и фотонным кольцом.',
       discovered: 'Предсказана ОТО Эйнштейна (1915); первый прямой снимок горизонта событий получен телескопом EHT в 2019 году',
-      description: 'Область пространства-времени с настолько чудовищной гравитацией, что её не способен покинуть даже свет. Огромная масса искривляет лучи вокруг себя, создавая сияющее гравитационное гало над и под чёрной тенью. Вблизи горизонта событий время для стороннего наблюдателя почти полностью останавливается.',
+      description: 'Область пространства-времени с настолько чудовищной гравитацией, что её не способен покинуть даже свет. Огромная масса искривляет лучи вокруг себя, создавая эффект «рыбьего глаза» и сияющее гравитационное гало. Вблизи горизонта событий время для стороннего наблюдателя почти полностью останавливается.',
       orbitR: 585,
       incl: -0.15,
       radius: 25.0,
       speed: 0.022,
-      spinSpeed: 1.8,
       angle0: 2.75,
-      color: '#f97316',
+      litCol: '#000000',
+      midCol: '#000000',
+      darkCol: '#000000',
       accent: '#fb923c',
       isBlackHole: true
     }
@@ -185,7 +195,8 @@
     tx: 0, ty: 0, tz: 0,
     yaw: 0.45, tyaw: 0.45,
     pitch: 0.56, tpitch: 0.56,
-    dist: 1180, tdist: 1180
+    dist: 1180, tdist: 1180,
+    bhWarp: 0 // 0..1 smooth fisheye/gravitational warp intensity near Black Hole!
   };
 
   let dragging = false;
@@ -198,47 +209,47 @@
   let pinchStartCamDist = 1180;
   const activePointers = new Map();
 
-  // Reusable offscreen 3D sphere shader buffers (tiny & ultra-fast!)
-  const sphereBufBig = document.createElement('canvas');
-  sphereBufBig.width = 96;
-  sphereBufBig.height = 96;
-  const sphereCtxBig = sphereBufBig.getContext('2d');
-  const sphereImgBig = sphereCtxBig.createImageData(96, 96);
-
-  const sphereBufSmall = document.createElement('canvas');
-  sphereBufSmall.width = 40;
-  sphereBufSmall.height = 40;
-  const sphereCtxSmall = sphereBufSmall.getContext('2d');
-  const sphereImgSmall = sphereCtxSmall.createImageData(40, 40);
-
-  // 3D Starfield Dome
+  // ===== Rich Deep-Space 3D Starfield Dome (900 stars!) =====
   const stars3D = [];
-  for (let i = 0; i < 360; i++) {
+  const starPalette = ['#ffffff', '#e0f2fe', '#ede9fe', '#fef3c7', '#bae6fd', '#f5d0fe'];
+  for (let i = 0; i < 900; i++) {
     const u = Math.random() * 2 - 1;
     const phi = Math.random() * Math.PI * 2;
     const s = Math.sqrt(1 - u * u);
+    const bright = Math.random() > 0.92;
     stars3D.push({
       dx: s * Math.cos(phi),
       dy: u,
       dz: s * Math.sin(phi),
-      r: 0.5 + Math.random() * 1.6,
-      a: 0.25 + Math.random() * 0.72,
-      tw: 1.0 + Math.random() * 2.5,
+      r: bright ? (1.4 + Math.random() * 1.1) : (0.45 + Math.random() * 1.05),
+      a: bright ? (0.72 + Math.random() * 0.28) : (0.20 + Math.random() * 0.62),
+      tw: 0.8 + Math.random() * 2.6,
       ph: Math.random() * Math.PI * 2,
-      col: i % 6 === 0 ? '#c4b5fd' : (i % 8 === 0 ? '#bae6fd' : '#ffffff')
+      col: starPalette[i % starPalette.length],
+      flare: bright && i % 3 === 0
     });
   }
 
+  // ===== Distant 3D Spiral Galaxies & Nebulae on the Celestial Sphere =====
+  const galaxies3D = [
+    { dx: -0.68, dy: 0.34, dz: -0.65, size: 135, tilt: -0.42, squash: 0.36, core: '#fef08a', arm1: 'rgba(168, 85, 247, 0.36)', arm2: 'rgba(56, 189, 248, 0.24)', isSpiral: true },
+    { dx: 0.72,  dy: 0.22, dz: -0.66, size: 110, tilt: 0.55,  squash: 0.42, core: '#e0f2fe', arm1: 'rgba(56, 189, 248, 0.34)', arm2: 'rgba(99, 102, 241, 0.22)', isSpiral: true },
+    { dx: 0.28,  dy: -0.44, dz: 0.85, size: 125, tilt: -0.25, squash: 0.32, core: '#fed7aa', arm1: 'rgba(244, 114, 182, 0.30)', arm2: 'rgba(139, 92, 246, 0.22)', isSpiral: true },
+    { dx: -0.82, dy: -0.28, dz: 0.50, size: 95,  tilt: 0.78,  squash: 0.40, core: '#f5d0fe', arm1: 'rgba(192, 132, 252, 0.32)', arm2: 'rgba(34, 211, 238, 0.20)', isSpiral: true },
+    { dx: 0.12,  dy: 0.78,  dz: -0.61, size: 220, tilt: 0.2,  squash: 0.65, core: 'rgba(124, 58, 237, 0.22)', arm1: 'rgba(6, 182, 212, 0.14)', arm2: 'rgba(0,0,0,0)', isSpiral: false },
+    { dx: -0.42, dy: -0.65, dz: -0.63, size: 240, tilt: -0.5, squash: 0.60, core: 'rgba(236, 72, 153, 0.16)', arm1: 'rgba(99, 102, 241, 0.14)', arm2: 'rgba(0,0,0,0)', isSpiral: false }
+  ];
+
   // 3D Asteroid Belt
   const asteroids3D = [];
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 180; i++) {
     asteroids3D.push({
       r: 220 + Math.random() * 28,
       yOff: (Math.random() - 0.5) * 18,
       a: Math.random() * Math.PI * 2,
       spd: 0.14 + Math.random() * 0.06,
-      sz: 0.7 + Math.random() * 1.4,
-      op: 0.20 + Math.random() * 0.42
+      sz: 0.65 + Math.random() * 1.25,
+      op: 0.18 + Math.random() * 0.40
     });
   }
 
@@ -260,8 +271,24 @@
     return { x, y, z, ang };
   }
 
-  function makeProjector(vw, vh) {
-    const fov = Math.min(vw, vh) * 0.92;
+  // Compute true 3D world position of the camera lens (for Black Hole distance!)
+  function getCameraWorldPos() {
+    const cosY = Math.cos(cam.yaw);
+    const sinY = Math.sin(cam.yaw);
+    const cosP = Math.cos(cam.pitch);
+    const sinP = Math.sin(cam.pitch);
+    // Inverse of view rotation applied to (0, 0, cam.dist)
+    const wy = cam.dist * sinP;
+    const z1 = cam.dist * cosP;
+    const wx = z1 * sinY;
+    const wz = z1 * cosY;
+    return { x: cam.x + wx, y: cam.y + wy, z: cam.z + wz };
+  }
+
+  function makeProjector(vw, vh, warpAmt, bhScreenPos) {
+    // Wide-angle FOV shift when near Black Hole -> authentic fisheye lens feel!
+    const baseFov = Math.min(vw, vh) * 0.92;
+    const fov = baseFov * (1 - warpAmt * 0.34);
     const cosY = Math.cos(cam.yaw);
     const sinY = Math.sin(cam.yaw);
     const cosP = Math.cos(cam.pitch);
@@ -269,11 +296,42 @@
 
     const offX = selectedId ? (vw >= 760 ? -155 : 0) : 0;
     const offY = selectedId ? (vw >= 760 ? -6 : -vh * 0.13) : 0;
+    const cx0 = vw * 0.5 + offX;
+    const cy0 = vh * 0.5 + offY;
+    const normR = Math.hypot(vw * 0.5, vh * 0.5) || 1;
+
+    // Fisheye barrel distortion + gravitational Einstein-ring bend around Black Hole!
+    function applyFisheye(sx, sy, skipLensing) {
+      if (warpAmt <= 0.005) return { sx, sy, warpScale: 1 };
+
+      // 1. Barrel fisheye distortion centered on the lens
+      const dx = (sx - cx0) / normR;
+      const dy = (sy - cy0) / normR;
+      const r2 = dx * dx + dy * dy;
+      const barrel = 1 + warpAmt * 0.58 * r2;
+      let fx = cx0 + dx * barrel * normR;
+      let fy = cy0 + dy * barrel * normR;
+
+      // 2. Gravitational lensing push around Black Hole screen center (bends background stars/galaxies!)
+      if (!skipLensing && bhScreenPos) {
+        const bx = fx - bhScreenPos.sx;
+        const by = fy - bhScreenPos.sy;
+        const bd = Math.hypot(bx, by);
+        const lensR = Math.max(45, bhScreenPos.r * 2.4);
+        if (bd > 4 && bd < lensR * 3.8) {
+          const push = (lensR * lensR * 0.52 * warpAmt) / (bd + lensR * 0.45);
+          fx += (bx / bd) * push;
+          fy += (by / bd) * push;
+        }
+      }
+      return { sx: fx, sy: fy, warpScale: Math.min(1.45, barrel) };
+    }
 
     return {
       fov,
       cosY, sinY, cosP, sinP,
-      project(wx, wy, wz) {
+      warpAmt,
+      projectRaw(wx, wy, wz) {
         const rx = wx - cam.x;
         const ry = wy - cam.y;
         const rz = wz - cam.z;
@@ -285,24 +343,36 @@
         if (depth < 18) return null;
         const scale = fov / depth;
         return {
-          sx: vw * 0.5 + offX + x1 * scale,
-          sy: vh * 0.5 + offY - y2 * scale,
+          sx: cx0 + x1 * scale,
+          sy: cy0 - y2 * scale,
           scale,
-          depth
+          depth,
+          camX: x1,
+          camY: y2,
+          camZ: z2
         };
+      },
+      project(wx, wy, wz, skipLensing) {
+        const p = this.projectRaw(wx, wy, wz);
+        if (!p) return null;
+        const w = applyFisheye(p.sx, p.sy, skipLensing);
+        p.sx = w.sx;
+        p.sy = w.sy;
+        p.scale *= (1 + (w.warpScale - 1) * 0.35);
+        return p;
       },
       projectDirection(dx, dy, dz) {
         const x1 = dx * cosY - dz * sinY;
         const z1 = dx * sinY + dz * cosY;
         const y2 = dy * cosP - z1 * sinP;
         const z2 = dy * sinP + z1 * cosP;
-        if (z2 > 0.15) return null;
-        const depth = Math.max(0.25, -z2);
+        if (z2 > 0.25) return null;
+        const depth = Math.max(0.28, -z2);
         const scale = (fov * 0.95) / depth;
-        return {
-          sx: vw * 0.5 + x1 * scale,
-          sy: vh * 0.5 - y2 * scale
-        };
+        const rawX = vw * 0.5 + x1 * scale;
+        const rawY = vh * 0.5 - y2 * scale;
+        const w = applyFisheye(rawX, rawY, false);
+        return { sx: w.sx, sy: w.sy, warpScale: w.warpScale };
       }
     };
   }
@@ -332,7 +402,7 @@
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const fov = Math.min(vw, vh) * 0.92;
-    const targetVisualR = body.isBlackHole ? (vw < 680 ? 38 : 54) : (vw < 680 ? 52 : 78);
+    const targetVisualR = body.isBlackHole ? (vw < 680 ? 36 : 52) : (vw < 680 ? 50 : 76);
     cam.tdist = Math.max(body.radius * 3.4, Math.min(540, (body.radius * fov) / targetVisualR));
     cam.tpitch = body.isBlackHole ? 0.22 : 0.32;
     showLogbook(body);
@@ -398,180 +468,82 @@
     typeTimer = setTimeout(tickType, 140);
   }
 
-  // ===== TRUE 3D SPHERICAL PIXEL SHADER (real poles, real 3D rotation, real sunlight!) =====
-  function renderTrue3DSphere(destCtx, body, wp, sx, sy, screenR, proj, t, dimAlpha) {
-    const useBig = screenR >= 24;
-    const buf = useBig ? sphereBufBig : sphereBufSmall;
-    const bCtx = useBig ? sphereCtxBig : sphereCtxSmall;
-    const imgData = useBig ? sphereImgBig : sphereImgSmall;
-    const size = buf.width;
-    const half = size * 0.5;
-    const invHalf = 1 / (half - 1.5);
-    const data = imgData.data;
+  // ===== Distant 3D Spiral Galaxies & Nebulae =====
+  function drawGalaxies3D(c, proj, vw, vh) {
+    for (let i = 0; i < galaxies3D.length; i++) {
+      const g = galaxies3D[i];
+      const pt = proj.projectDirection(g.dx, g.dy, g.dz);
+      if (!pt || pt.sx < -g.size || pt.sx > vw + g.size || pt.sy < -g.size || pt.sy > vh + g.size) continue;
 
-    // Inverse camera rotation matrices (camera-space normal -> true world-space 3D normal!)
-    const cosY = proj.cosY;
-    const sinY = proj.sinY;
-    const cosP = proj.cosP;
-    const sinP = proj.sinP;
+      const s = g.size * pt.warpScale;
+      c.save();
+      c.translate(pt.sx, pt.sy);
+      c.rotate(g.tilt + cam.yaw * 0.15);
+      c.scale(1, g.squash);
 
-    // Unit vector pointing from planet toward Sun (0,0,0) in world space
-    const dLen = Math.hypot(wp.x, wp.y, wp.z) || 1;
-    const lx = -wp.x / dLen;
-    const ly = -wp.y / dLen;
-    const lz = -wp.z / dLen;
+      if (g.isSpiral) {
+        // Outer luminous spiral disk
+        const outer = c.createRadialGradient(0, 0, s * 0.05, 0, 0, s);
+        outer.addColorStop(0, g.core);
+        outer.addColorStop(0.18, g.arm1);
+        outer.addColorStop(0.55, g.arm2);
+        outer.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.beginPath();
+        c.arc(0, 0, s, 0, Math.PI * 2);
+        c.fillStyle = outer;
+        c.fill();
 
-    const spin = t * body.spinSpeed;
-    const id = body.id;
-
-    for (let py = 0; py < size; py++) {
-      const nyCam = (half - py) * invHalf; // +Y is UP
-      const ny2 = nyCam * nyCam;
-      for (let px = 0; px < size; px++) {
-        const idx = (py * size + px) * 4;
-        const nxCam = (px - half) * invHalf;
-        const r2 = nxCam * nxCam + ny2;
-        if (r2 >= 1) {
-          data[idx + 3] = 0;
-          continue;
-        }
-        const nzCam = Math.sqrt(1 - r2);
-
-        // Smooth anti-aliased edge alpha
-        const edgeAlpha = r2 > 0.90 ? Math.max(0, (1 - r2) / 0.10) : 1;
-
-        // Transform camera-space sphere normal -> WORLD-SPACE 3D normal!
-        // Inverse of pitch (X-rot), then inverse of yaw (Y-rot)
-        const wy = nyCam * cosP + nzCam * sinP;
-        const z1 = -nyCam * sinP + nzCam * cosP;
-        const wx = nxCam * cosY + z1 * sinY;
-        const wz = -nxCam * sinY + z1 * cosY;
-
-        // True spherical latitude (-PI/2 South Pole .. +PI/2 North Pole) & longitude
-        const lat = Math.asin(Math.max(-1, Math.min(1, wy)));
-        const lon = Math.atan2(wz, wx) - spin;
-
-        let cr = 180, cg = 180, cb = 180;
-
-        if (id === 'sun') {
-          const n1 = Math.sin(lon * 6 + lat * 5 + t * 0.9) * Math.cos(lat * 8 - lon * 4 - t * 0.6);
-          const n2 = Math.sin(lon * 13 - lat * 11 + t * 1.4);
-          const gran = 0.5 + 0.32 * n1 + 0.18 * n2;
-          const limb = Math.pow(nzCam, 0.45);
-          cr = 255;
-          cg = Math.min(255, Math.round(135 + gran * 95 * limb + limb * 35));
-          cb = Math.min(255, Math.round(25 + gran * 85 * limb * limb));
-          data[idx] = cr;
-          data[idx + 1] = cg;
-          data[idx + 2] = cb;
-          data[idx + 3] = Math.round(255 * edgeAlpha * dimAlpha);
-          continue;
-        } else if (id === 'earth') {
-          const absLat = Math.abs(lat);
-          const cont =
-            Math.sin(lon * 2.1 + Math.sin(lat * 2.4) * 1.2) * Math.cos(lat * 1.7 + 0.3) +
-            0.48 * Math.sin(lon * 4.5 - lat * 3.8);
-          const clouds = Math.sin(lon * 3.4 - t * 0.18 + Math.cos(lat * 5.2)) * Math.cos(lat * 4.1 + lon * 1.8);
-          if (absLat > 1.24 + cont * 0.12) {
-            // Arctic / Antarctic 3D ice caps!
-            cr = 238; cg = 246; cb = 255;
-          } else if (cont > 0.16) {
-            // Land (emerald forests -> warm arid plains)
-            const arid = Math.max(0, Math.min(1, (cont - 0.55) * 1.8));
-            cr = Math.round(42 + arid * 120);
-            cg = Math.round(145 + arid * 22);
-            cb = Math.round(68 - arid * 18);
-          } else {
-            // Deep ocean
-            const shallow = Math.max(0, (cont + 0.15) * 2.2);
-            cr = Math.round(16 + shallow * 22);
-            cg = Math.round(78 + shallow * 72);
-            cb = Math.round(182 + shallow * 55);
+        // Delicate 2-arm spiral swirl
+        c.strokeStyle = g.arm1;
+        c.lineWidth = Math.max(1.2, s * 0.045);
+        for (let arm = 0; arm < 2; arm++) {
+          c.beginPath();
+          const a0 = arm * Math.PI;
+          for (let k = 0; k <= 24; k++) {
+            const f = k / 24;
+            const ang = a0 + f * 3.8;
+            const rr = f * s * 0.78;
+            const gx = Math.cos(ang) * rr;
+            const gy = Math.sin(ang) * rr;
+            if (k === 0) c.moveTo(gx, gy);
+            else c.lineTo(gx, gy);
           }
-          if (clouds > 0.56) {
-            const ca = Math.min(0.82, (clouds - 0.56) * 2.2);
-            cr = Math.round(cr * (1 - ca) + 250 * ca);
-            cg = Math.round(cg * (1 - ca) + 252 * ca);
-            cb = Math.round(cb * (1 - ca) + 255 * ca);
-          }
-        } else if (id === 'jupiter') {
-          // Clean, refined gas-giant atmospheric bands (NO red pimple/spot!)
-          const turb = Math.sin(lon * 4.0 + Math.sin(lat * 9.0) * 1.5) * 0.055 +
-                       Math.cos(lon * 7.5 - lat * 12.0) * 0.025;
-          const bLat = lat + turb;
-          const band1 = Math.sin(bLat * 11.5);
-          const band2 = Math.cos(bLat * 5.2 + 0.4);
-          const polarDark = Math.max(0, (Math.abs(lat) - 0.92) / 0.65);
-          const mix = 0.5 + 0.34 * band1 + 0.16 * band2;
-          cr = Math.round((168 + mix * 76) * (1 - polarDark * 0.32));
-          cg = Math.round((118 + mix * 94) * (1 - polarDark * 0.30));
-          cb = Math.round((78 + mix * 92) * (1 - polarDark * 0.22));
-        } else if (id === 'saturn') {
-          const turb = Math.sin(lon * 3.0 + lat * 8.0) * 0.02;
-          const band = 0.5 + 0.5 * Math.sin((lat + turb) * 13.0);
-          const polarHex = Math.abs(lat) > 1.15 ? 0.72 : 1.0;
-          cr = Math.round((194 + band * 48) * polarHex);
-          cg = Math.round((166 + band * 52) * polarHex);
-          cb = Math.round((106 + band * 56) * polarHex);
-        } else if (id === 'mars') {
-          const absLat = Math.abs(lat);
-          const terrain = 0.5 + 0.35 * Math.sin(lon * 3.0 + lat * 2.5) * Math.cos(lat * 3.2 - lon * 1.8) +
-                          0.15 * Math.sin(lon * 7.0 - lat * 5.0);
-          if (absLat > 1.32) {
-            cr = 248; cg = 242; cb = 236;
-          } else {
-            cr = Math.round(145 + terrain * 86);
-            cg = Math.round(52 + terrain * 52);
-            cb = Math.round(28 + terrain * 30);
-          }
-        } else if (id === 'venus') {
-          const swirl = 0.5 + 0.5 * Math.sin(lat * 7.0 + Math.sin(lon * 2.5 + lat * 3.0) * 1.6);
-          cr = Math.round(205 + swirl * 42);
-          cg = Math.round(158 + swirl * 58);
-          cb = Math.round(92 + swirl * 58);
-        } else if (id === 'mercury') {
-          const crat = 0.5 + 0.3 * Math.sin(lon * 6.0) * Math.cos(lat * 6.0) +
-                       0.2 * Math.sin(lon * 13.0 + lat * 11.0);
-          const g = Math.round(108 + crat * 88);
-          cr = g + 4; cg = g; cb = g - 4;
-        } else if (id === 'uranus') {
-          const band = 0.5 + 0.5 * Math.sin(lat * 6.0);
-          cr = Math.round(92 + band * 68);
-          cg = Math.round(208 + band * 34);
-          cb = Math.round(224 + band * 24);
-        } else {
-          // Neptune
-          const storm = 0.5 + 0.35 * Math.sin(lat * 9.0 + Math.sin(lon * 3.5) * 0.8) + 0.15 * Math.cos(lon * 5.0 - lat * 4.0);
-          cr = Math.round(28 + storm * 52);
-          cg = Math.round(78 + storm * 86);
-          cb = Math.round(192 + storm * 58);
+          c.stroke();
         }
 
-        // True 3D Lambert solar lighting + soft ambient & Fresnel rim
-        const ndl = wx * lx + wy * ly + wz * lz;
-        const diffuse = Math.max(0, ndl);
-        const lit = 0.14 + Math.pow(diffuse, 0.82) * 0.96;
-        const rim = Math.pow(1 - nzCam, 3.0) * (0.20 + diffuse * 0.45);
-
-        data[idx]     = Math.min(255, Math.round(cr * lit + rim * 120));
-        data[idx + 1] = Math.min(255, Math.round(cg * lit + rim * 145));
-        data[idx + 2] = Math.min(255, Math.round(cb * lit + rim * 185));
-        data[idx + 3] = Math.round(255 * edgeAlpha * dimAlpha);
+        // Bright pinpoint galactic nucleus
+        const nuc = c.createRadialGradient(0, 0, 0, 0, 0, s * 0.22);
+        nuc.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        nuc.addColorStop(0.45, g.arm1);
+        nuc.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.beginPath();
+        c.arc(0, 0, s * 0.22, 0, Math.PI * 2);
+        c.fillStyle = nuc;
+        c.fill();
+      } else {
+        // Soft deep-space nebula cloud
+        const neb = c.createRadialGradient(0, 0, s * 0.08, 0, 0, s);
+        neb.addColorStop(0, g.core);
+        neb.addColorStop(0.5, g.arm1);
+        neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.beginPath();
+        c.arc(0, 0, s, 0, Math.PI * 2);
+        c.fillStyle = neb;
+        c.fill();
       }
-    }
 
-    bCtx.putImageData(imgData, 0, 0);
-    destCtx.drawImage(buf, sx - screenR, sy - screenR, screenR * 2, screenR * 2);
+      c.restore();
+    }
   }
 
-  // ===== 3D Ring Renderer (Saturn, Uranus, and Black Hole Accretion Disk) =====
-  function drawRings3D(c, proj, worldPos, bodyR, innerK, outerK, tiltX, tiltZ, bands, frontHalf, alpha) {
+  // ===== 3D Ring Renderer =====
+  function drawRings3D(c, proj, worldPos, bodyR, innerK, outerK, tiltX, tiltZ, bands, frontHalf, alpha, skipLensing) {
     const segs = 54;
     const cosTX = Math.cos(tiltX);
     const sinTX = Math.sin(tiltX);
     const cosTZ = Math.cos(tiltZ);
     const sinTZ = Math.sin(tiltZ);
-    const centerProj = proj.project(worldPos.x, worldPos.y, worldPos.z);
+    const centerProj = proj.project(worldPos.x, worldPos.y, worldPos.z, skipLensing);
     if (!centerProj) return;
 
     c.save();
@@ -595,7 +567,7 @@
         const x2 = lx * cosTZ - y1 * sinTZ;
         const y2 = lx * sinTZ + y1 * cosTZ;
 
-        const pt = proj.project(worldPos.x + x2, worldPos.y + y2, worldPos.z + z1);
+        const pt = proj.project(worldPos.x + x2, worldPos.y + y2, worldPos.z + z1, skipLensing);
         if (!pt) {
           started = false;
           continue;
@@ -620,156 +592,81 @@
     c.restore();
   }
 
-  // ===== Interstellar / Gargantua 3D Black Hole Renderer =====
-  function drawBlackHole3D(c, proj, body, wp, sp, t, dimAlpha, isSelected) {
-    const sx = sp.sx;
-    const sy = sp.sy;
-    const r = Math.max(4, body.radius * sp.scale);
-
-    const diskBands = [
-      { pos: 0.08, w: 0.24, col: 'rgba(255, 250, 235, 0.94)' },
-      { pos: 0.28, w: 0.28, col: 'rgba(253, 186, 116, 0.85)' },
-      { pos: 0.54, w: 0.30, col: 'rgba(249, 115, 22, 0.65)' },
-      { pos: 0.82, w: 0.28, col: 'rgba(194, 65, 12, 0.34)' }
-    ];
-
-    c.save();
-    c.globalAlpha = dimAlpha;
-
-    // 1. Deep outer gravitational glow
-    const outerGlow = c.createRadialGradient(sx, sy, r * 0.9, sx, sy, r * 3.8);
-    outerGlow.addColorStop(0, 'rgba(251, 146, 60, 0.42)');
-    outerGlow.addColorStop(0.38, 'rgba(234, 88, 12, 0.16)');
-    outerGlow.addColorStop(0.72, 'rgba(124, 58, 237, 0.07)');
-    outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    c.beginPath();
-    c.arc(sx, sy, r * 3.8, 0, Math.PI * 2);
-    c.fillStyle = outerGlow;
-    c.fill();
-
-    // 2. Back half of 3D swirling accretion disk
-    drawRings3D(c, proj, wp, body.radius, 1.32, 3.15, 0.18, -0.14, diskBands, false, dimAlpha);
-
-    // 3. Gravitational Lensing Photon Halo (bent light arching OVER top & UNDER bottom of event horizon!)
-    const lensArch = c.createRadialGradient(sx, sy, r * 0.95, sx, sy, r * 1.72);
-    lensArch.addColorStop(0, 'rgba(255, 247, 237, 0.92)');
-    lensArch.addColorStop(0.22, 'rgba(251, 146, 60, 0.68)');
-    lensArch.addColorStop(0.55, 'rgba(234, 88, 12, 0.22)');
-    lensArch.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    c.beginPath();
-    c.arc(sx, sy, r * 1.72, 0, Math.PI * 2);
-    c.fillStyle = lensArch;
-    c.fill();
-
-    // 4. Pitch-Black Event Horizon Sphere
-    c.beginPath();
-    c.arc(sx, sy, r, 0, Math.PI * 2);
-    c.fillStyle = '#000000';
-    c.fill();
-
-    // Razor-thin incandescent photon ring around event horizon
-    c.beginPath();
-    c.arc(sx, sy, r * 1.03, 0, Math.PI * 2);
-    c.strokeStyle = 'rgba(255, 245, 225, 0.92)';
-    c.lineWidth = Math.max(1.2, r * 0.065);
-    c.stroke();
-
-    // 5. Front half of 3D swirling accretion disk crossing IN FRONT of the black hole!
-    drawRings3D(c, proj, wp, body.radius, 1.32, 3.15, 0.18, -0.14, diskBands, true, dimAlpha);
-
-    // Subtle animated glowing plasma streaks orbiting in the disk
-    for (let i = 0; i < 6; i++) {
-      const a = t * 1.35 + i * 1.05;
-      const rr = body.radius * (1.55 + (i % 3) * 0.45);
-      const px = wp.x + Math.cos(a) * rr;
-      const pz = wp.z + Math.sin(a) * rr;
-      const py = wp.y + Math.sin(a) * rr * 0.18;
-      const pt = proj.project(px, py, pz);
-      if (pt && pt.depth < sp.depth) {
-        c.beginPath();
-        c.arc(pt.sx, pt.sy, Math.max(1.2, r * 0.07), 0, Math.PI * 2);
-        c.fillStyle = 'rgba(255, 248, 220, 0.85)';
-        c.fill();
-      }
-    }
-
-    if (!selectedId && r > 4) {
-      c.font = '600 11px system-ui, -apple-system, sans-serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'top';
-      c.fillStyle = 'rgba(253, 186, 116, 0.88)';
-      c.fillText(body.name, sx, sy + r * 1.6 + 6);
-    }
-
-    if (isSelected) {
-      c.save();
-      c.translate(sx, sy);
-      c.rotate(t * 0.35);
-      c.beginPath();
-      c.setLineDash([8, 8]);
-      c.arc(0, 0, r * 2.4, 0, Math.PI * 2);
-      c.strokeStyle = 'rgba(251, 146, 60, 0.45)';
-      c.lineWidth = 1.2;
-      c.stroke();
-      c.restore();
-    }
-
-    c.restore();
-  }
-
-  function drawSun(c, proj, body, wp, sp, t, dimAlpha) {
+  // ===== Minimalist 3D Sun =====
+  function drawSun(c, sp, body, dimAlpha) {
     const sx = sp.sx;
     const sy = sp.sy;
     const r = Math.max(5, body.radius * sp.scale);
     c.save();
     c.globalAlpha = dimAlpha;
 
-    const corona = c.createRadialGradient(sx, sy, r * 0.65, sx, sy, r * 3.4);
-    corona.addColorStop(0, 'rgba(255, 224, 130, 0.62)');
+    const corona = c.createRadialGradient(sx, sy, r * 0.65, sx, sy, r * 3.6);
+    corona.addColorStop(0, 'rgba(255, 232, 160, 0.65)');
     corona.addColorStop(0.28, 'rgba(251, 146, 60, 0.28)');
     corona.addColorStop(0.62, 'rgba(234, 88, 12, 0.08)');
     corona.addColorStop(1, 'rgba(234, 88, 12, 0)');
     c.beginPath();
-    c.arc(sx, sy, r * 3.4, 0, Math.PI * 2);
+    c.arc(sx, sy, r * 3.6, 0, Math.PI * 2);
     c.fillStyle = corona;
     c.fill();
 
-    // True 3D granulated plasma Sun sphere!
-    renderTrue3DSphere(c, body, wp, sx, sy, r, proj, t, dimAlpha);
+    const grad = c.createRadialGradient(sx - r * 0.18, sy - r * 0.18, r * 0.05, sx, sy, r);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.32, '#fef08a');
+    grad.addColorStop(0.76, '#f97316');
+    grad.addColorStop(1, '#c2410c');
+    c.beginPath();
+    c.arc(sx, sy, r, 0, Math.PI * 2);
+    c.fillStyle = grad;
+    c.fill();
+
     c.restore();
   }
 
-  function drawPlanet(c, proj, body, wp, sp, t, dimAlpha, isSelected) {
+  // ===== Ultra-Clean Minimalist 3D Sphere Planet (true 3D directional sunlight, zero noisy texture!) =====
+  function drawMinimalPlanet3D(c, proj, body, wp, sp, sunSp, t, dimAlpha, isSelected) {
     const sx = sp.sx;
     const sy = sp.sy;
     const r = Math.max(2.6, body.radius * sp.scale);
 
+    // True 3D directional sunlight vector in camera space (updates smoothly as you orbit 360°!)
+    const sunCamX = sunSp ? sunSp.camX : 0;
+    const sunCamY = sunSp ? sunSp.camY : 0;
+    const sunCamZ = sunSp ? sunSp.camZ : 0;
+    const lvx = sunCamX - sp.camX;
+    const lvy = sunCamY - sp.camY;
+    const lvz = sunCamZ - sp.camZ;
+    const lLen = Math.hypot(lvx, lvy, lvz) || 1;
+    const ndx = lvx / lLen;
+    const ndy = -lvy / lLen;
+    const ndz = lvz / lLen; // >0 sunlit face toward camera, <0 eclipse silhouette!
+
     const saturnRings = [
-      { pos: 0.14, w: 0.22, col: 'rgba(180, 155, 115, 0.36)' },
-      { pos: 0.42, w: 0.26, col: 'rgba(238, 215, 168, 0.78)' },
-      { pos: 0.70, w: 0.18, col: 'rgba(212, 185, 136, 0.56)' },
-      { pos: 0.90, w: 0.14, col: 'rgba(248, 232, 196, 0.42)' }
+      { pos: 0.15, w: 0.20, col: 'rgba(200, 178, 138, 0.34)' },
+      { pos: 0.44, w: 0.26, col: 'rgba(245, 226, 184, 0.76)' },
+      { pos: 0.72, w: 0.16, col: 'rgba(214, 190, 146, 0.50)' },
+      { pos: 0.90, w: 0.12, col: 'rgba(254, 243, 199, 0.36)' }
     ];
     const uranusRings = [
-      { pos: 0.50, w: 0.24, col: 'rgba(165, 243, 252, 0.34)' }
+      { pos: 0.50, w: 0.22, col: 'rgba(165, 243, 252, 0.34)' }
     ];
 
     if (body.hasRings) {
-      drawRings3D(c, proj, wp, body.radius, 1.32, 2.38, 0.46, 0.16, saturnRings, false, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.32, 2.38, 0.46, 0.16, saturnRings, false, dimAlpha, false);
     } else if (body.hasTiltRing) {
-      drawRings3D(c, proj, wp, body.radius, 1.38, 1.72, 1.45, 0.2, uranusRings, false, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.38, 1.72, 1.45, 0.2, uranusRings, false, dimAlpha, false);
     }
 
-    // Earth's 3D orbiting Moon
+    // Earth's minimalist 3D Moon
     let moonFront = null;
     if (body.hasMoon) {
       const mAng = t * 2.1;
       const mx = wp.x + Math.cos(mAng) * body.radius * 2.15;
       const my = wp.y + Math.sin(mAng) * body.radius * 0.45;
       const mz = wp.z + Math.sin(mAng) * body.radius * 2.15;
-      const mp = proj.project(mx, my, mz);
+      const mp = proj.project(mx, my, mz, false);
       if (mp) {
-        const mr = Math.max(1.8, body.radius * 0.24 * mp.scale);
+        const mr = Math.max(1.8, body.radius * 0.23 * mp.scale);
         if (mp.depth >= sp.depth) {
           c.save();
           c.globalAlpha = dimAlpha;
@@ -787,23 +684,55 @@
     c.save();
     c.globalAlpha = dimAlpha;
 
-    if (isSelected || r > 11) {
-      const halo = c.createRadialGradient(sx, sy, r * 0.85, sx, sy, r * 1.55);
-      halo.addColorStop(0, `${body.accent}40`);
+    // Soft outer atmospheric halo
+    if (isSelected || r > 10) {
+      const halo = c.createRadialGradient(sx, sy, r * 0.85, sx, sy, r * 1.62);
+      halo.addColorStop(0, `${body.accent}42`);
       halo.addColorStop(1, 'rgba(0,0,0,0)');
       c.beginPath();
-      c.arc(sx, sy, r * 1.55, 0, Math.PI * 2);
+      c.arc(sx, sy, r * 1.62, 0, Math.PI * 2);
       c.fillStyle = halo;
       c.fill();
     }
 
-    // TRUE 3D Ray-Cast Spherical Planet Surface (poles & continents rotate accurately in 3D!)
-    renderTrue3DSphere(c, body, wp, sx, sy, r, proj, t, dimAlpha);
+    // Pure silky minimalist 3D shaded sphere (no messy textures!)
+    const hlX = sx + ndx * r * 0.46;
+    const hlY = sy + ndy * r * 0.46;
+    const sphereGrad = c.createRadialGradient(hlX, hlY, r * 0.06, sx - ndx * r * 0.16, sy - ndy * r * 0.16, r * 1.28);
+    if (ndz < -0.45) {
+      // Backlit eclipse phase when orbiting behind planet!
+      sphereGrad.addColorStop(0, body.midCol);
+      sphereGrad.addColorStop(0.55, body.darkCol);
+      sphereGrad.addColorStop(1, '#04060e');
+    } else {
+      sphereGrad.addColorStop(0, body.litCol);
+      sphereGrad.addColorStop(0.45, body.midCol);
+      sphereGrad.addColorStop(0.86, body.darkCol);
+      sphereGrad.addColorStop(1, '#03050c');
+    }
+
+    c.beginPath();
+    c.arc(sx, sy, r, 0, Math.PI * 2);
+    c.fillStyle = sphereGrad;
+    c.fill();
+
+    // Subtle sunlit atmospheric Fresnel crescent along the lit limb
+    c.save();
+    c.beginPath();
+    c.arc(sx, sy, r, 0, Math.PI * 2);
+    c.clip();
+    const rimGrad = c.createRadialGradient(sx - ndx * r * 0.12, sy - ndy * r * 0.12, r * 0.78, sx, sy, r * 1.05);
+    rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    rimGrad.addColorStop(0.84, 'rgba(255, 255, 255, 0)');
+    rimGrad.addColorStop(1, `${body.accent}88`);
+    c.fillStyle = rimGrad;
+    c.fillRect(sx - r, sy - r, r * 2, r * 2);
+    c.restore();
 
     if (body.hasRings) {
-      drawRings3D(c, proj, wp, body.radius, 1.32, 2.38, 0.46, 0.16, saturnRings, true, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.32, 2.38, 0.46, 0.16, saturnRings, true, dimAlpha, false);
     } else if (body.hasTiltRing) {
-      drawRings3D(c, proj, wp, body.radius, 1.38, 1.72, 1.45, 0.2, uranusRings, true, dimAlpha);
+      drawRings3D(c, proj, wp, body.radius, 1.38, 1.72, 1.45, 0.2, uranusRings, true, dimAlpha, false);
     }
 
     if (moonFront) {
@@ -817,7 +746,7 @@
       c.font = '600 11px system-ui, -apple-system, sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'top';
-      c.fillStyle = 'rgba(226, 232, 255, 0.78)';
+      c.fillStyle = 'rgba(226, 232, 255, 0.80)';
       c.fillText(body.name, sx, sy + r + (body.hasRings ? r * 0.42 : 6));
     }
 
@@ -829,6 +758,86 @@
       c.setLineDash([8, 8]);
       c.arc(0, 0, r * (body.hasRings ? 2.55 : 1.38), 0, Math.PI * 2);
       c.strokeStyle = 'rgba(103, 232, 249, 0.42)';
+      c.lineWidth = 1.2;
+      c.stroke();
+      c.restore();
+    }
+
+    c.restore();
+  }
+
+  // ===== Gargantua 3D Black Hole =====
+  function drawBlackHole3D(c, proj, body, wp, sp, t, dimAlpha, isSelected) {
+    const sx = sp.sx;
+    const sy = sp.sy;
+    const r = Math.max(4, body.radius * sp.scale);
+
+    const diskBands = [
+      { pos: 0.08, w: 0.24, col: 'rgba(255, 250, 235, 0.95)' },
+      { pos: 0.28, w: 0.28, col: 'rgba(253, 186, 116, 0.86)' },
+      { pos: 0.54, w: 0.30, col: 'rgba(249, 115, 22, 0.65)' },
+      { pos: 0.82, w: 0.28, col: 'rgba(194, 65, 12, 0.32)' }
+    ];
+
+    c.save();
+    c.globalAlpha = dimAlpha;
+
+    const outerGlow = c.createRadialGradient(sx, sy, r * 0.9, sx, sy, r * 4.0);
+    outerGlow.addColorStop(0, 'rgba(251, 146, 60, 0.44)');
+    outerGlow.addColorStop(0.38, 'rgba(234, 88, 12, 0.16)');
+    outerGlow.addColorStop(0.72, 'rgba(124, 58, 237, 0.08)');
+    outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.beginPath();
+    c.arc(sx, sy, r * 4.0, 0, Math.PI * 2);
+    c.fillStyle = outerGlow;
+    c.fill();
+
+    // Back half of 3D accretion disk
+    drawRings3D(c, proj, wp, body.radius, 1.32, 3.15, 0.18, -0.14, diskBands, false, dimAlpha, true);
+
+    // Gravitational Lensing Photon Halo
+    const lensArch = c.createRadialGradient(sx, sy, r * 0.95, sx, sy, r * 1.75);
+    lensArch.addColorStop(0, 'rgba(255, 247, 237, 0.94)');
+    lensArch.addColorStop(0.22, 'rgba(251, 146, 60, 0.70)');
+    lensArch.addColorStop(0.55, 'rgba(234, 88, 12, 0.22)');
+    lensArch.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.beginPath();
+    c.arc(sx, sy, r * 1.75, 0, Math.PI * 2);
+    c.fillStyle = lensArch;
+    c.fill();
+
+    // Pitch-black Event Horizon
+    c.beginPath();
+    c.arc(sx, sy, r, 0, Math.PI * 2);
+    c.fillStyle = '#000000';
+    c.fill();
+
+    // Razor-sharp incandescent photon ring
+    c.beginPath();
+    c.arc(sx, sy, r * 1.03, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(255, 245, 225, 0.94)';
+    c.lineWidth = Math.max(1.2, r * 0.065);
+    c.stroke();
+
+    // Front half of 3D accretion disk
+    drawRings3D(c, proj, wp, body.radius, 1.32, 3.15, 0.18, -0.14, diskBands, true, dimAlpha, true);
+
+    if (!selectedId && r > 4) {
+      c.font = '600 11px system-ui, -apple-system, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'top';
+      c.fillStyle = 'rgba(253, 186, 116, 0.90)';
+      c.fillText(body.name, sx, sy + r * 1.6 + 6);
+    }
+
+    if (isSelected) {
+      c.save();
+      c.translate(sx, sy);
+      c.rotate(t * 0.35);
+      c.beginPath();
+      c.setLineDash([8, 8]);
+      c.arc(0, 0, r * 2.4, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(251, 146, 60, 0.48)';
       c.lineWidth = 1.2;
       c.stroke();
       c.restore();
@@ -877,7 +886,19 @@
     cam.pitch += (cam.tpitch - cam.pitch) * ease;
     cam.dist += (cam.tdist - cam.dist) * ease;
 
-    const proj = makeProjector(vw, vh);
+    // Compute Black Hole proximity -> smooth Fisheye & Gravitational Lensing intensity!
+    const bhBody = BODIES[BODIES.length - 1];
+    const bhWp = getBodyWorld3D(bhBody, simTime);
+    const camWorld = getCameraWorldPos();
+    const distToBh = Math.hypot(camWorld.x - bhWp.x, camWorld.y - bhWp.y, camWorld.z - bhWp.z);
+    const targetWarp = Math.max(0, Math.min(1, (540 - distToBh) / 380));
+    cam.bhWarp += (targetWarp - cam.bhWarp) * Math.min(1, dt * 6);
+
+    // Pre-project Black Hole screen center so the fisheye gravitational lens bends light around it
+    const preProj = makeProjector(vw, vh, cam.bhWarp, null);
+    const bhRaw = preProj.projectRaw(bhWp.x, bhWp.y, bhWp.z);
+    const bhScreenRef = bhRaw ? { sx: bhRaw.sx, sy: bhRaw.sy, r: Math.max(12, bhBody.radius * bhRaw.scale) } : null;
+    const proj = makeProjector(vw, vh, cam.bhWarp, bhScreenRef);
 
     // 1. Deep space backdrop
     const bg = ctx.createRadialGradient(vw * 0.5, vh * 0.45, 20, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.85);
@@ -887,27 +908,40 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, vw, vh);
 
-    // 2. 3D Rotating Starfield Dome
+    // 2. Distant 3D Spiral Galaxies & Cosmic Nebulae (warp in fisheye near Black Hole!)
+    drawGalaxies3D(ctx, proj, vw, vh);
+
+    // 3. Rich 900-Star 3D Celestial Dome (bends around Black Hole!)
     for (let i = 0; i < stars3D.length; i++) {
       const st = stars3D[i];
       const sp = proj.projectDirection(st.dx, st.dy, st.dz);
-      if (!sp || sp.sx < -4 || sp.sx > vw + 4 || sp.sy < -4 || sp.sy > vh + 4) continue;
-      const tw = 0.58 + 0.42 * Math.sin(now * 0.001 * st.tw + st.ph);
+      if (!sp || sp.sx < -6 || sp.sx > vw + 6 || sp.sy < -6 || sp.sy > vh + 6) continue;
+      const tw = 0.55 + 0.45 * Math.sin(now * 0.001 * st.tw + st.ph);
       ctx.globalAlpha = st.a * tw;
       ctx.fillStyle = st.col;
       ctx.beginPath();
-      ctx.arc(sp.sx, sp.sy, st.r, 0, Math.PI * 2);
+      ctx.arc(sp.sx, sp.sy, st.r * Math.min(1.4, sp.warpScale), 0, Math.PI * 2);
       ctx.fill();
+      if (st.flare) {
+        ctx.strokeStyle = st.col;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(sp.sx - st.r * 3.2, sp.sy);
+        ctx.lineTo(sp.sx + st.r * 3.2, sp.sy);
+        ctx.moveTo(sp.sx, sp.sy - st.r * 3.2);
+        ctx.lineTo(sp.sx, sp.sy + st.r * 3.2);
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
 
-    // 3. 3D Projected Orbital Rings (skip drawing orbit ring for Black Hole so it floats mysteriously!)
+    // 4. 3D Projected Orbital Rings
     const orbitSegs = 72;
     for (let i = 1; i < BODIES.length; i++) {
       const b = BODIES[i];
       if (b.isBlackHole) continue;
       const isFocused = selectedId === b.id;
-      const orbAlpha = selectedId ? (isFocused ? 0.52 : 0.09) : 0.24;
+      const orbAlpha = selectedId ? (isFocused ? 0.50 : 0.08) : 0.22;
       const sinIncl = Math.sin(b.incl);
 
       ctx.beginPath();
@@ -917,7 +951,7 @@
         const wx = Math.cos(a) * b.orbitR;
         const wz = Math.sin(a) * b.orbitR;
         const wy = Math.sin(a + b.angle0) * b.orbitR * sinIncl;
-        const pt = proj.project(wx, wy, wz);
+        const pt = proj.project(wx, wy, wz, false);
         if (!pt) {
           started = false;
           continue;
@@ -929,20 +963,20 @@
           ctx.lineTo(pt.sx, pt.sy);
         }
       }
-      ctx.strokeStyle = isFocused ? b.accent : 'rgba(165, 180, 252, 0.80)';
+      ctx.strokeStyle = isFocused ? b.accent : 'rgba(165, 180, 252, 0.78)';
       ctx.globalAlpha = orbAlpha;
       ctx.lineWidth = isFocused ? 1.5 : 1;
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    // 4. 3D Asteroid Belt
-    const beltAlpha = selectedId ? 0.20 : 0.78;
+    // 5. 3D Asteroid Belt
+    const beltAlpha = selectedId ? 0.18 : 0.75;
     ctx.fillStyle = '#cbd5e1';
     for (let i = 0; i < asteroids3D.length; i++) {
       const a = asteroids3D[i];
       const ang = a.a + simTime * a.spd * 0.35;
-      const pt = proj.project(Math.cos(ang) * a.r, a.yOff, Math.sin(ang) * a.r);
+      const pt = proj.project(Math.cos(ang) * a.r, a.yOff, Math.sin(ang) * a.r, false);
       if (!pt || pt.sx < -10 || pt.sx > vw + 10 || pt.sy < -10 || pt.sy > vh + 10) continue;
       ctx.globalAlpha = a.op * beltAlpha;
       ctx.beginPath();
@@ -951,13 +985,14 @@
     }
     ctx.globalAlpha = 1;
 
-    // 5. Depth-Sort Sun + All 8 Planets + Black Hole (farthest -> closest)
+    // 6. Depth-Sort & Render Sun + All 8 Minimalist 3D Planets + Black Hole
+    const sunProj = proj.project(0, 0, 0, false);
     const drawList = [];
     screenCache.clear();
 
     for (const body of BODIES) {
       const wp = getBodyWorld3D(body, simTime);
-      const sp = proj.project(wp.x, wp.y, wp.z);
+      const sp = proj.project(wp.x, wp.y, wp.z, body.isBlackHole);
       if (!sp) continue;
       const sr = Math.max(2.6, body.radius * sp.scale);
       screenCache.set(body.id, { sx: sp.sx, sy: sp.sy, r: sr, depth: sp.depth });
@@ -970,12 +1005,22 @@
       const isSel = selectedId === item.body.id;
       const dim = selectedId ? (isSel ? 1 : 0.34) : 1;
       if (item.body.isSun) {
-        drawSun(ctx, proj, item.body, item.wp, item.sp, simTime, dim);
+        drawSun(ctx, item.sp, item.body, dim);
       } else if (item.body.isBlackHole) {
         drawBlackHole3D(ctx, proj, item.body, item.wp, item.sp, simTime, dim, isSel);
       } else {
-        drawPlanet(ctx, proj, item.body, item.wp, item.sp, simTime, dim, isSel);
+        drawMinimalPlanet3D(ctx, proj, item.body, item.wp, item.sp, sunProj, simTime, dim, isSel);
       }
+    }
+
+    // 7. Subtle Fisheye Lens Edge Vignette when deep inside Black Hole gravity well
+    if (cam.bhWarp > 0.04) {
+      const vig = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.30, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.72);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(0.75, `rgba(120, 40, 12, ${(cam.bhWarp * 0.14).toFixed(3)})`);
+      vig.addColorStop(1, `rgba(2, 1, 8, ${(cam.bhWarp * 0.62).toFixed(3)})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, vw, vh);
     }
 
     ctx.restore();
@@ -1026,7 +1071,7 @@
       if (activePointers.size === 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        cam.tdist = Math.max(60, Math.min(2400, pinchStartCamDist * (pinchStartDist / Math.max(10, dist))));
+        cam.tdist = Math.max(55, Math.min(2400, pinchStartCamDist * (pinchStartDist / Math.max(10, dist))));
         return;
       }
 
@@ -1101,6 +1146,7 @@
     cam.pitch = 0.92; cam.tpitch = 0.54;
     cam.dist = d0 * 1.35;
     cam.tdist = d0;
+    cam.bhWarp = 0;
 
     hideLogbook();
     document.querySelectorAll('.solar-nav-btn').forEach((b) => b.classList.remove('active'));
