@@ -111,9 +111,14 @@ body[data-theme="sunset"] {
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
-body {
+html {
   min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
@@ -122,10 +127,14 @@ body {
   transition: background 0.3s var(--spring), color 0.3s var(--spring);
 }
 
-/* Ambient refractive backdrop (pure radial gradients — zero GPU blur crash on iOS WebView) */
+/* Ambient refractive backdrop (always fills 100% viewport — fixes bottom bar on desktop) */
 .ambient {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg);
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
@@ -860,7 +869,7 @@ body[data-theme="light"] .card {
    SECRET THEME: WINDOWS XP LUNA (Bliss + Classic Windows)
    ========================================================= */
 body[data-theme="xp"] {
-  --bg: #3a6ea5;
+  --bg: #5ca2f5;
   --text: #000000;
   --text-secondary: #333333;
   --text-tertiary: #666666;
@@ -874,7 +883,7 @@ body[data-theme="xp"] {
   --glass-highlight: #ffffff;
   --pill-track: #d4d0c8;
   font-family: "Tahoma", "Verdana", "Segoe UI", sans-serif;
-  background: linear-gradient(180deg, #245edb 0%, #63a4ff 48%, #a6d1ff 62%, #65b32e 63%, #3b8e1c 100%) fixed;
+  background: #5ca2f5;
 }
 
 body[data-theme="xp"] .orb {
@@ -885,11 +894,9 @@ body[data-theme="xp"] .xp-hills {
   display: block;
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(ellipse 90% 45% at 20% 92%, #72c433 0%, #4b9c1f 55%, transparent 56%),
-    radial-gradient(ellipse 95% 42% at 85% 96%, #5bb524 0%, #388414 55%, transparent 56%),
-    radial-gradient(circle at 25% 18%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 26%),
-    radial-gradient(circle at 75% 24%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 22%);
+  width: 100%;
+  height: 100%;
+  background: #5ca2f5 url('./assets/dreamcore.jpg') center bottom / cover no-repeat;
 }
 
 body[data-theme="xp"] .header-glass {
