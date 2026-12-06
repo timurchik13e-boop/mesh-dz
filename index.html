@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss hills -->
@@ -37,8 +37,10 @@
             <span class="subtitle" id="updated-at">Загрузка...</span>
           </div>
           <div class="theme-picker-wrap">
-            <button class="glass-icon-btn" id="theme-toggle" title="Выбрать тему" aria-label="Выбрать тему" aria-expanded="false">
-              <span id="theme-icon">🎨</span>
+            <button class="theme-pill-btn" id="theme-toggle" title="Выбрать тему" aria-label="Выбрать тему" aria-expanded="false">
+              <span class="theme-pill-dot" id="theme-dot"></span>
+              <span class="theme-pill-label" id="theme-label">Obsidian</span>
+              <span class="theme-pill-chevron">▾</span>
             </button>
             <div class="theme-menu" id="theme-menu" hidden></div>
           </div>
@@ -50,9 +52,15 @@
     <main class="content" id="content">
       <div class="loading">Загружаем задания…</div>
     </main>
+
+    <footer class="footer-hint" id="footer-hint">
+      <span>@tizuuk</span>
+      <span class="footer-sep">·</span>
+      <span id="secret-hint-text">говорят, заголовок «Дневник» хранит секрет…</span>
+    </footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=5"></script>
+  <script defer src="./app.js?v=6"></script>
 </body>
 </html>
