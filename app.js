@@ -32,7 +32,7 @@ const THEMES = [
   { id: 'newyear', name: 'Новый год 🎄',  swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
-  { id: 'sunset',  name: 'Sunset',        swatch: 'linear-gradient(135deg, #ff9f0a, #9a3412)', meta: '#140b07' },
+  { id: 'cloud',   name: 'Cloud ☁️',      swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
   { id: 'xp',      name: 'Windows XP',    swatch: 'linear-gradient(135deg, #0053ee 50%, #4eb849 50%)', meta: '#0053ee', secret: 'xp' },
   { id: 'hacker',  name: 'Hacker // 0xFF', swatch: 'linear-gradient(135deg, #00ff41, #020804)', meta: '#020804', secret: 'hacker' }
 ];
@@ -397,7 +397,7 @@ function applyTheme(themeId) {
   }
 
   clearCustomThemeVars();
-  const normalizedId = themeId === 'light' ? 'space' : themeId;
+  const normalizedId = themeId === 'light' ? 'space' : (themeId === 'sunset' ? 'cloud' : themeId);
   const theme = THEMES.find((t) => t.id === normalizedId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', theme.id);
   document.body.setAttribute('data-theme', theme.id);
