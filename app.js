@@ -234,9 +234,10 @@ function renderDay(date) {
   const doneMap = getDoneMap();
   let html = `<h2 class="day-heading">${escapeHtml(day.label)}</h2>`;
 
-  for (const subj of day.subjects) {
+  for (let sIdx = 0; sIdx < day.subjects.length; sIdx++) {
+    const subj = day.subjects[sIdx];
     html += `
-      <article class="card">
+      <article class="card" style="--i:${sIdx}">
         <div class="card-header">
           <div>
             <div class="subject-name">${escapeHtml(subj.name)}</div>
@@ -341,36 +342,126 @@ function toMinutes(hhmm) {
   return h * 60 + m;
 }
 
+function moveDaySlider(instant = false) {
+  const tabsEl = document.getElementById('day-tabs');
+  if (!tabsEl) return;
+  const slider = tabsEl.querySelector('.day-slider');
+  const activeBtn = tabsEl.querySelector('.day-tab.active');
+  if (!slider || !activeBtn) return;
+
+  if (instant) {
+    slider.style.transition = 'none';
+  }
+  slider.style.width = `${activeBtn.offsetWidth}px`;
+  slider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+  slider.style.opacity = '1';
+
+  if (instant) {
+    void slider.offsetWidth;
+    slider.style.transition = '';
+  }
+
+  // Smoothly scroll active pill into view if day tabs overflow horizontally
+  try {
+    activeBtn.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  } catch {
+    // ignore
+  }
+}
+
 function renderScheduleTabs() {
   const tabsEl = document.getElementById('day-tabs');
   if (!scheduleData) return;
-  tabsEl.innerHTML = scheduleData.days
-    .map((d) => `<button class="day-tab ${d.weekday === activeWeekday ? 'active' : ''}" data-weekday="${d.weekday}">${escapeHtml(d.short)}</button>`)
-    .join('');
+  tabsEl.innerHTML =
+    '<span class="day-slider" aria-hidden="true"></span>' +
+    scheduleData.days
+      .map((d) => `<button class="day-tab ${d.weekday === activeWeekday ? 'active' : ''}" data-weekday="${d.weekday}">${escapeHtml(d.short)}</button>`)
+      .join('');
 
   tabsEl.querySelectorAll('.day-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const nextWd = Number(btn.dataset.weekday);
+      if (nextWd === activeWeekday) return;
+      const dir = nextWd > activeWeekday ? 'slide-from-right' : 'slide-from-left';
       haptic('selection');
-      renderScheduleDay(Number(btn.dataset.weekday));
-      animateContent('fade-switch');
+      renderScheduleDay(nextWd);
+      moveDaySlider(false);
+      animateContent(dir);
     });
   });
+
+  requestAnimationFrame(() => moveDaySlider(true));
 }
 
 function renderHomeworkTabs() {
   const tabsEl = document.getElementById('day-tabs');
   if (!homeworkData) return;
-  tabsEl.innerHTML = homeworkData.days
-    .map((d) => `<button class="day-tab ${d.date === activeDate ? 'active' : ''}" data-date="${escapeHtml(d.date)}">${escapeHtml(d.shortLabel || d.label)}</button>`)
-    .join('');
+  tabsEl.innerHTML =
+    '<span class="day-slider" aria-hidden="true"></span>' +
+    homeworkData.days
+      .map((d) => `<button class="day-tab ${d.date === activeDate ? 'active' : ''}" data-date="${escapeHtml(d.date)}">${escapeHtml(d.shortLabel || d.label)}</button>`)
+      .join('');
 
   tabsEl.querySelectorAll('.day-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const nextDate = btn.dataset.date;
+      if (nextDate === activeDate) return;
+      const prevIdx = homeworkData.days.findIndex((d) => d.date === activeDate);
+      const nextIdx = homeworkData.days.findIndex((d) => d.date === nextDate);
+      const dir = nextIdx > prevIdx ? 'slide-from-right' : 'slide-from-left';
       haptic('selection');
-      renderDay(btn.dataset.date);
-      animateContent('fade-switch');
+      renderDay(nextDate);
+      moveDaySlider(false);
+      animateContent(dir);
     });
   });
+
+  requestAnimationFrame(() => moveDaySlider(true));
+}
+
+function stepDay(delta) {
+  if (activeMode === 'schedule' && scheduleData) {
+    const idx = scheduleData.days.findIndex((d) => d.weekday === activeWeekday);
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= scheduleData.days.length) return;
+    haptic('selection');
+    renderScheduleDay(scheduleData.days[nextIdx].weekday);
+    moveDaySlider(false);
+    animateContent(delta > 0 ? 'slide-from-right' : 'slide-from-left');
+  } else if (activeMode === 'homework' && homeworkData) {
+    const idx = homeworkData.days.findIndex((d) => d.date === activeDate);
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= homeworkData.days.length) return;
+    haptic('selection');
+    renderDay(homeworkData.days[nextIdx].date);
+    moveDaySlider(false);
+    animateContent(delta > 0 ? 'slide-from-right' : 'slide-from-left');
+  }
+}
+
+function setupSwipeNavigation() {
+  const content = document.getElementById('content');
+  if (!content) return;
+  let startX = 0;
+  let startY = 0;
+  let ignoreSwipe = false;
+
+  content.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    const target = e.target;
+    ignoreSwipe = Boolean(target && target.closest('.solution, .katex-display'));
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  content.addEventListener('touchend', (e) => {
+    if (ignoreSwipe || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      stepDay(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 }
 
 function renderScheduleDay(weekday) {
@@ -441,7 +532,7 @@ function renderScheduleDay(weekday) {
     const cls = idx === currentIdx ? 'is-current' : (idx === nextIdx ? 'is-next' : '');
     const extraBadge = l.extra ? '<span class="lesson-extra-tag">Внеурочная</span>' : '';
     return `
-      <div class="lesson-row ${cls}">
+      <div class="lesson-row ${cls}" style="--i:${idx}">
         <div class="lesson-num">${l.num}</div>
         <div class="lesson-info">
           <div class="lesson-title">${escapeHtml(l.subject)}${extraBadge}</div>
@@ -499,6 +590,8 @@ async function init() {
   const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || (tg && tg.colorScheme === 'light' ? 'light' : 'dark');
   applyTheme(savedTheme);
   setupSecretXpTrigger();
+  setupSwipeNavigation();
+  window.addEventListener('resize', () => moveDaySlider(true));
 
   const themeBtn = document.getElementById('theme-toggle');
   const themeMenu = document.getElementById('theme-menu');
