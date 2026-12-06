@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=22" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
@@ -47,8 +47,8 @@
             <span class="subtitle" id="updated-at">Загрузка...</span>
           </div>
           <div class="header-actions">
-            <button class="updates-pill-btn" id="updates-btn" title="Что нового" aria-label="Список обновлений">
-              ✨<span class="updates-dot" id="updates-dot" hidden></span>
+            <button class="updates-pill-btn" id="updates-btn" title="Список обновлений" aria-label="Список обновлений">
+              <span>v2.4</span><span class="updates-dot" id="updates-dot" hidden></span>
             </button>
             <div class="theme-picker-wrap">
               <button class="theme-pill-btn" id="theme-toggle" title="Выбрать тему" aria-label="Выбрать тему" aria-expanded="false">
@@ -180,7 +180,7 @@
   <div class="modal-backdrop" id="updates-modal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="updates-title">
       <div class="modal-header">
-        <h2 class="modal-title" id="updates-title">✨ Что нового</h2>
+        <h2 class="modal-title" id="updates-title">Обновления</h2>
         <button class="modal-close" id="close-updates" aria-label="Закрыть">✕</button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>
@@ -188,6 +188,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=24"></script>
+  <script defer src="./app.js?v=25"></script>
 </body>
 </html>
