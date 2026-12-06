@@ -1158,7 +1158,7 @@ body[data-theme="xp"] .mode-switch {
 body[data-theme="xp"] .mode-slider {
   top: 6px;
   left: 8px;
-  width: calc(50% - 8px);
+  width: calc((100% - 16px) / 3);
   height: calc(100% - 10px);
   border-radius: 3px;
   background: linear-gradient(180deg, #0997ff 0%, #0053ee 100%);
@@ -1990,7 +1990,7 @@ body[data-theme="xp"] .toast {
 
 .studio-hero-card {
   padding: 16px;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl, 24px);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-card);
@@ -2052,7 +2052,7 @@ body[data-theme="xp"] .toast {
 
 .studio-theme-card {
   padding: 14px;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl, 24px);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-card);
@@ -2165,7 +2165,7 @@ body[data-theme="xp"] .toast {
 
 .studio-empty {
   padding: 26px 18px;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl, 24px);
   background: var(--glass-bg);
   border: 1px dashed var(--glass-border);
   text-align: center;
