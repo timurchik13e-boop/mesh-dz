@@ -17,10 +17,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body data-theme="dark">
-  <!-- Ambient light orbs / XP Bliss / New Year cabin & snow -->
+  <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix -->
   <div class="ambient" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -28,6 +28,8 @@
     <div class="xp-hills"></div>
     <div class="ny-bg"></div>
     <div class="snow-layer" id="snow-layer"></div>
+    <div class="matrix-layer" id="matrix-layer"></div>
+    <div class="crt-scanlines"></div>
   </div>
 
   <div class="app">
@@ -63,13 +65,13 @@
     </main>
 
     <footer class="footer-hint" id="footer-hint">
-      <span>@tizuuk</span>
+      <span id="hacker-trigger" class="footer-trigger">@tizuuk</span>
       <span class="footer-sep">·</span>
-      <span id="secret-hint-text">говорят, заголовок «Дневник» хранит секрет…</span>
+      <span id="secret-hint-text">говорят, «Дневник» и @tizuuk хранят секреты…</span>
     </footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=14"></script>
+  <script defer src="./app.js?v=16"></script>
 </body>
 </html>
