@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=35" />
+  <link rel="stylesheet" href="./styles.css?v=36" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
@@ -53,7 +53,7 @@
               <span class="tbuck-sym">₮</span><span id="tbucks-header-val">0</span>
             </button>
             <button class="updates-pill-btn" id="updates-btn" title="Список обновлений" aria-label="Список обновлений">
-              <span>v2.9</span><span class="updates-dot" id="updates-dot" hidden></span>
+              <span>v3.0</span><span class="updates-dot" id="updates-dot" hidden></span>
             </button>
             <div class="theme-picker-wrap">
               <button class="theme-pill-btn" id="theme-toggle" title="Выбрать тему" aria-label="Выбрать тему" aria-expanded="false">
@@ -71,6 +71,13 @@
           <button class="mode-btn" data-mode="chat" role="tab">Чат</button>
           <button class="mode-btn" data-mode="studio" role="tab">Редактор</button>
           <button class="mode-btn mode-btn-casino" data-mode="casino" role="tab" hidden>Казино</button>
+        </div>
+        <div class="solar-entry-wrap" id="solar-entry-wrap">
+          <button type="button" class="solar-entry-btn" id="open-solar-btn">
+            <span class="solar-entry-orb" aria-hidden="true"></span>
+            <span class="solar-entry-text">Солнечная система</span>
+            <span class="solar-entry-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
         <nav class="day-tabs" id="day-tabs" aria-label="Выбор дня"></nav>
       </div>
@@ -259,7 +266,64 @@
     </div>
   </div>
 
+  <!-- Fullscreen Interactive Solar System (Theme: Космос) -->
+  <div class="solar-overlay" id="solar-overlay" hidden>
+    <canvas class="solar-canvas" id="solar-canvas"></canvas>
+
+    <div class="solar-topbar">
+      <button type="button" class="solar-hud-btn solar-back-btn" id="solar-back-btn">← Назад</button>
+      <div class="solar-hud-title">Солнечная система</div>
+      <div class="solar-cam-controls">
+        <button type="button" class="solar-hud-btn" id="solar-overview-btn" title="Вернуться к общему виду">Общий вид</button>
+        <button type="button" class="solar-hud-btn solar-icon-btn" id="solar-zoom-out" aria-label="Отдалить">−</button>
+        <button type="button" class="solar-hud-btn solar-icon-btn" id="solar-zoom-in" aria-label="Приблизить">+</button>
+        <button type="button" class="solar-hud-btn solar-icon-btn" id="solar-pause-btn" aria-label="Пауза">⏸</button>
+      </div>
+    </div>
+
+    <!-- Starship Logbook HUD -->
+    <aside class="solar-logbook" id="solar-logbook" aria-live="polite">
+      <div class="logbook-scanline" aria-hidden="true"></div>
+      <div class="logbook-top">
+        <div class="logbook-kicker">
+          <span class="logbook-dot" id="log-dot"></span>
+          <span>БОРТОВОЙ ЖУРНАЛ</span>
+        </div>
+        <div class="logbook-top-right">
+          <span class="logbook-code" id="log-code">OBJ-00</span>
+          <button type="button" class="logbook-close" id="solar-log-close" aria-label="Свернуть журнал">✕</button>
+        </div>
+      </div>
+
+      <div class="logbook-head">
+        <div class="logbook-tag" id="log-tag">ПЛАНЕТА</div>
+        <h2 class="logbook-name" id="log-name">Земля</h2>
+      </div>
+
+      <div class="logbook-grid">
+        <div class="logbook-field">
+          <div class="logbook-label">СОСТАВ</div>
+          <div class="logbook-val" id="log-comp"></div>
+        </div>
+        <div class="logbook-field">
+          <div class="logbook-label">ДАТА ОТКРЫТИЯ</div>
+          <div class="logbook-val" id="log-disc"></div>
+        </div>
+        <div class="logbook-field">
+          <div class="logbook-label">ЗАПИСЬ СКАНЕРА</div>
+          <div class="logbook-val logbook-desc" id="log-desc"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Planet Quick Navigation -->
+    <nav class="solar-nav-wrap" aria-label="Навигация по планетам">
+      <div class="solar-nav" id="solar-nav"></div>
+    </nav>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=48"></script>
+  <script defer src="./app.js?v=49"></script>
+  <script defer src="./solar.js?v=1"></script>
 </body>
 </html>
