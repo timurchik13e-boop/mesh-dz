@@ -372,15 +372,24 @@ function syncBackroomsEye(active) {
   }
 
   bindBackroomsPointer();
-  const ramp = ' .:-=+*#%@';
+  // Dense gothic ASCII density ramp
+  const ramp = ' .,:;irsXA253hMHGS#9B&@';
+  const rampLen = ramp.length;
   let lastFrame = 0;
-  let nextBlinkAt = performance.now() + 3000 + Math.random() * 3500;
+  let nextBlinkAt = performance.now() + 2800 + Math.random() * 3200;
   let blinkStart = 0;
   let glitchUntil = 0;
+  let glitchSeed = 0;
+
+  // Pre-build deterministic micro-noise lookup for organic iris fibers & capillaries
+  const hash2 = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
 
   const draw = (now) => {
     backroomsRafId = requestAnimationFrame(draw);
-    if (now - lastFrame < 42) return; // ~24fps: super crisp & light on mobile
+    if (now - lastFrame < 42) return; // ~24fps silky & light
     lastFrame = now;
 
     const vw = window.innerWidth;
@@ -390,137 +399,217 @@ function syncBackroomsEye(active) {
       canvas.height = vh;
     }
 
-    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.14;
-    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.14;
+    // Smooth eye tracking (yaw & pitch in radians)
+    eyeCurr.x += (eyeTarget.x - eyeCurr.x) * 0.16;
+    eyeCurr.y += (eyeTarget.y - eyeCurr.y) * 0.16;
+    const yaw = eyeCurr.x * 0.56;
+    const pitch = eyeCurr.y * 0.42;
+    const cosY = Math.cos(-yaw);
+    const sinY = Math.sin(-yaw);
+    const cosP = Math.cos(-pitch);
+    const sinP = Math.sin(-pitch);
 
-    // Blink state (0 = open, 1 = closed)
+    // Realistic blink curve
     let blink = 0;
-    if (now >= nextBlinkAt && blinkStart === 0) {
-      blinkStart = now;
-    }
+    if (now >= nextBlinkAt && blinkStart === 0) blinkStart = now;
     if (blinkStart > 0) {
-      const bp = (now - blinkStart) / 240;
+      const bp = (now - blinkStart) / 230;
       if (bp >= 1) {
         blinkStart = 0;
-        nextBlinkAt = now + 3500 + Math.random() * 4500;
+        nextBlinkAt = now + 3200 + Math.random() * 4400;
       } else {
         blink = Math.sin(bp * Math.PI);
       }
     }
 
-    // Occasional analog horror glitch burst
-    if (now > glitchUntil && Math.random() < 0.015) {
-      glitchUntil = now + 110 + Math.random() * 140;
+    // Periodic chromatic glitch burst like the reference video
+    if (now > glitchUntil && Math.random() < 0.024) {
+      glitchUntil = now + 110 + Math.random() * 190;
+      glitchSeed = Math.random() * 100;
     }
     const isGlitch = now < glitchUntil;
 
-    ctx.fillStyle = '#050203';
+    ctx.fillStyle = '#040102';
     ctx.fillRect(0, 0, vw, vh);
 
-    const cellW = vw < 500 ? 8 : 10;
-    const cellH = vw < 500 ? 11 : 14;
+    // High-density ASCII grid (crisp detail like reference)
+    const cellW = vw < 520 ? 5.6 : 7.2;
+    const cellH = vw < 520 ? 7.6 : 9.8;
     const cols = Math.ceil(vw / cellW);
     const rows = Math.ceil(vh / cellH);
-    const cx = cols / 2;
-    const cy = rows * 0.44;
-    const rx = Math.min(cols * 0.44, rows * 0.72);
-    const ry = rx * 0.44;
+    const cx = cols * 0.5;
+    const cy = rows * 0.45;
 
-    const gazeX = eyeCurr.x * rx * 0.28;
-    const gazeY = eyeCurr.y * ry * 0.28;
-    const irisR = ry * 0.78;
-    const pupilR = irisR * (0.44 + Math.sin(now * 0.0018) * 0.04);
+    // Eye bounding radii in pixel space (aspect-corrected)
+    const eyeW = Math.min(vw * 0.44, vh * 0.62);
+    const eyeH = eyeW * 0.43;
+    const sphereR = eyeW * 0.68;
 
-    ctx.font = `700 ${cellH - 1}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    // Subtle breathing pupil dilation
+    const pupilAngle = 0.235 + Math.sin(now * 0.0022) * 0.018;
+    const irisAngle = 0.50;
+
+    ctx.font = `700 ${Math.round(cellH)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     ctx.textBaseline = 'top';
 
-    const glitchBandY = isGlitch ? Math.floor(Math.random() * rows) : -99;
+    const glitchBand1 = isGlitch ? Math.floor(hash2(glitchSeed, 1) * rows) : -999;
+    const glitchBand2 = isGlitch ? Math.floor(hash2(glitchSeed, 2) * rows) : -999;
 
     for (let r = 0; r < rows; r++) {
-      const dy = r - cy;
-      const rowShift = (isGlitch && Math.abs(r - glitchBandY) < 4) ? ((Math.random() - 0.5) * 6) : 0;
+      const py = (r - cy) * cellH;
+      const inBand = isGlitch && (Math.abs(r - glitchBand1) < 3 || Math.abs(r - glitchBand2) < 2);
+      const bandShiftPx = inBand ? ((hash2(r, Math.floor(now / 50)) - 0.5) * 28) : 0;
 
       for (let c = 0; c < cols; c++) {
-        const dx = c - cx + rowShift;
-        const nx = dx / rx;
-        const ny = dy / ry;
+        const px = (c - cx) * cellW + bandShiftPx;
+        const nx = px / eyeW; // -1..1 across eyelid width
+        const ny = py / eyeH; // -1..1 across eyelid height
 
-        // Almond eyelid curve
-        const openH = Math.max(0.02, (1 - blink * 0.96) * Math.max(0, 1 - nx * nx));
-        const absNy = Math.abs(ny);
+        // Asymmetric anatomical almond eyelid curves
+        // Upper lid arches higher; lower lid is flatter; inner corner (left) tapers into tear duct
+        const absNx = Math.abs(nx);
+        const insideX = absNx < 1.06;
+        const arch = Math.max(0, 1 - nx * nx);
+        const asym = nx < 0 ? (1 - 0.14 * Math.abs(nx)) : (1 + 0.06 * nx);
+        const openFactor = Math.max(0.015, 1 - blink * 0.97);
+        const upperLid = -Math.pow(arch, 0.72) * 1.08 * asym * openFactor;
+        const lowerLid = Math.pow(arch, 0.88) * 0.86 * openFactor;
 
-        if (Math.abs(nx) <= 1.04 && absNy <= openH * 1.15) {
-          // Eyelid rim (dark crimson outline)
-          if (absNy > openH * 0.92) {
-            const ch = (c + r) % 2 === 0 ? '#' : '=';
-            ctx.fillStyle = isGlitch && Math.random() < 0.3 ? '#38bdf8' : 'rgba(185, 28, 28, 0.72)';
+        // Outer gothic eye socket crease & lashes
+        if (!insideX || ny < upperLid || ny > lowerLid) {
+          // Upper crease & thick gothic lash rim
+          if (insideX && ny < upperLid && ny > upperLid - 0.34) {
+            const d = (upperLid - ny) / 0.34;
+            const lashWave = Math.sin(nx * 42 + r * 0.6);
+            if (d < 0.45 || lashWave > 0.35) {
+              const lum = Math.max(0.1, (1 - d) * 0.75);
+              const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
+              ctx.fillStyle = inBand && Math.random() < 0.35
+                ? '#22d3ee'
+                : `rgba(${Math.round(140 + lum * 80)}, ${Math.round(16 + lum * 28)}, ${Math.round(20 + lum * 28)}, 0.85)`;
+              ctx.fillText(ch, c * cellW, r * cellH);
+              continue;
+            }
+          }
+          // Subtle lower eyelid rim shadow
+          if (insideX && ny > lowerLid && ny < lowerLid + 0.22) {
+            const d = (ny - lowerLid) / 0.22;
+            const ch = d < 0.5 ? '=' : ':';
+            ctx.fillStyle = `rgba(130, 26, 30, ${(0.55 * (1 - d)).toFixed(2)})`;
             ctx.fillText(ch, c * cellW, r * cellH);
             continue;
           }
 
-          // Inside eyeball
-          const ix = (dx - gazeX);
-          const iy = (dy - gazeY) * (cellH / cellW);
-          const dist = Math.hypot(ix, iy);
-          const sphereShade = Math.max(0.22, 1 - (nx * nx * 0.55 + (ny / Math.max(0.2, openH)) * (ny / Math.max(0.2, openH)) * 0.35));
-
-          // Specular highlight dot on upper-left of pupil
-          const hx = ix + irisR * 0.28;
-          const hy = iy + irisR * 0.28;
-          if (Math.hypot(hx, hy) < irisR * 0.17) {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('@', c * cellW, r * cellH);
-            continue;
-          }
-
-          if (dist < pupilR) {
-            // Pitch-black pupil
-            if (dist > pupilR * 0.82) {
-              ctx.fillStyle = 'rgba(127, 29, 29, 0.7)';
-              ctx.fillText(':', c * cellW, r * cellH);
-            }
-            continue;
-          }
-
-          if (dist < irisR) {
-            // Crimson textured iris with radial fibers
-            const ang = Math.atan2(iy, ix);
-            const fiber = 0.5 + 0.5 * Math.sin(ang * 16 + dist * 0.4);
-            const rim = 1 - Math.abs((dist - pupilR) / (irisR - pupilR) - 0.5) * 1.1;
-            const lum = Math.max(0.18, Math.min(1, (0.42 + fiber * 0.45) * rim * sphereShade + 0.15));
-            const idx = Math.min(ramp.length - 1, Math.floor(lum * ramp.length));
-            if (isGlitch && Math.random() < 0.14) {
-              ctx.fillStyle = '#22d3ee';
+          // Ambient dark red/white gothic ASCII static in background
+          const noise = hash2(c * 0.7 + Math.floor(now / 260), r * 0.7);
+          const threshold = inBand ? 0.84 : 0.972;
+          if (noise > threshold) {
+            if (inBand && noise > 0.93) {
+              ctx.fillStyle = noise > 0.965 ? 'rgba(34, 211, 238, 0.75)' : 'rgba(239, 68, 68, 0.75)';
             } else {
-              const red = Math.round(165 + lum * 90);
-              const gb = Math.round(18 + lum * 42);
-              ctx.fillStyle = `rgb(${red},${gb},${gb})`;
+              ctx.fillStyle = noise > 0.99 ? 'rgba(220, 38, 38, 0.55)' : 'rgba(170, 130, 130, 0.24)';
             }
-            ctx.fillText(ramp[idx], c * cellW, r * cellH);
-            continue;
+            ctx.fillText(noise > 0.985 ? '#' : (noise > 0.978 ? ':' : '.'), c * cellW, r * cellH);
           }
-
-          // Sclera (white/ash with subtle red veins near edges)
-          const vein = Math.sin(nx * 14 + ny * 9) * Math.cos(nx * 7 - ny * 11);
-          const edgeRed = Math.abs(nx) > 0.55 && vein > 0.42;
-          const lum = Math.max(0.15, Math.min(0.95, sphereShade * 0.85));
-          const idx = Math.min(ramp.length - 1, Math.floor(lum * ramp.length));
-          if (edgeRed) {
-            ctx.fillStyle = 'rgba(220, 38, 38, 0.78)';
-          } else {
-            const v = Math.round(135 + lum * 110);
-            ctx.fillStyle = `rgb(${v},${Math.round(v * 0.92)},${Math.round(v * 0.92)})`;
-          }
-          ctx.fillText(ramp[idx], c * cellW, r * cellH);
-        } else {
-          // Sparse eerie red/gray ASCII static around the eye
-          const hash = Math.sin(c * 12.9898 + r * 78.233 + Math.floor(now / 180)) * 43758.5453;
-          const rnd = hash - Math.floor(hash);
-          if (rnd > (isGlitch ? 0.92 : 0.975)) {
-            ctx.fillStyle = rnd > 0.99 ? 'rgba(220, 38, 38, 0.55)' : 'rgba(160, 120, 120, 0.25)';
-            ctx.fillText(rnd > 0.985 ? '#' : '.', c * cellW, r * cellH);
-          }
+          continue;
         }
+
+        // === INSIDE THE EYEBALL: 3D SPHERICAL PROJECTION ===
+        const sx = px / sphereR;
+        const sy = py / sphereR;
+        const r2 = sx * sx + sy * sy;
+        const sz = Math.sqrt(Math.max(0.02, 1 - Math.min(0.98, r2)));
+
+        // Upper eyelid occlusion shadow cast onto top of eyeball
+        const lidDist = Math.max(0, (ny - upperLid) / Math.max(0.08, lowerLid - upperLid));
+        const lidShadow = Math.min(1, 0.28 + Math.pow(lidDist, 0.55) * 0.82);
+
+        // Inner corner tear duct (caruncle) on left side
+        if (nx < -0.78 && Math.abs(ny) < 0.36) {
+          const ch = ramp[Math.floor((0.45 + hash2(c, r) * 0.25) * rampLen)];
+          ctx.fillStyle = 'rgb(165, 36, 48)';
+          ctx.fillText(ch, c * cellW, r * cellH);
+          continue;
+        }
+
+        // Rotate 3D sphere point by (-yaw, -pitch) to find local iris/pupil coordinates
+        const x1 = sx * cosY - sz * sinY;
+        const z1 = sx * sinY + sz * cosY;
+        const y2 = sy * cosP - z1 * sinP;
+        const z2 = sy * sinP + z1 * cosP;
+
+        // Angular distance from front center of eyeball (0, 0, 1)
+        const polar = Math.acos(Math.max(-1, Math.min(1, z2)));
+
+        // Wet corneal catchlight (fixed relative to viewer light source, upper-left!)
+        const hl1 = Math.hypot(sx + 0.20, sy + 0.24);
+        const hl2 = Math.hypot(sx - 0.16, sy - 0.16);
+        if (hl1 < 0.085 || (hl1 < 0.115 && sx + 0.20 > 0) || hl2 < 0.032) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('@', c * cellW, r * cellH);
+          continue;
+        }
+
+        // 1. PITCH-BLACK PUPIL
+        if (polar < pupilAngle) {
+          // Subtle inner velvet edge
+          if (polar > pupilAngle * 0.88) {
+            ctx.fillStyle = 'rgba(85, 8, 12, 0.8)';
+            ctx.fillText('.', c * cellW, r * cellH);
+          }
+          continue;
+        }
+
+        // 2. GOTHIC CRIMSON TEXTURED IRIS
+        if (polar < irisAngle) {
+          const tIris = (polar - pupilAngle) / (irisAngle - pupilAngle); // 0 = inner, 1 = outer limbal ring
+          const ang = Math.atan2(y2, x1);
+
+          // Multi-layer organic radial iris fibers (crypts + collarette + striations)
+          const f1 = Math.sin(ang * 24 + tIris * 3.5);
+          const f2 = Math.sin(ang * 47 - tIris * 6.0);
+          const f3 = Math.cos(ang * 13 + Math.sin(ang * 5) * 1.4);
+          const fiber = 0.5 + 0.26 * f1 + 0.14 * f2 + 0.10 * f3;
+
+          // Brighter inner collarette, deep dark limbal ring at outer edge (tIris > 0.84)
+          const collarette = Math.exp(-Math.pow((tIris - 0.28) / 0.22, 2)) * 0.32;
+          const limbal = tIris > 0.82 ? Math.max(0.12, 1 - (tIris - 0.82) / 0.18) : 1;
+          const lum = Math.max(0.08, Math.min(0.98, (0.34 + fiber * 0.46 + collarette) * limbal * lidShadow * (0.55 + sz * 0.45)));
+          const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
+
+          if (inBand && Math.random() < 0.28) {
+            ctx.fillStyle = Math.random() < 0.55 ? '#22d3ee' : '#ff1e42';
+          } else if (tIris > 0.88) {
+            ctx.fillStyle = 'rgb(75, 10, 14)';
+          } else {
+            const red = Math.round(135 + lum * 120);
+            const green = Math.round(10 + Math.pow(lum, 2.2) * 75);
+            const blue = Math.round(14 + Math.pow(lum, 2.4) * 68);
+            ctx.fillStyle = `rgb(${red},${green},${blue})`;
+          }
+          ctx.fillText(ch, c * cellW, r * cellH);
+          continue;
+        }
+
+        // 3. 3D-SHADED WHITE GOTHIC SCLERA + RED CAPILLARIES
+        const light = Math.max(0.14, sz * 0.88 + (-sx * 0.16 - sy * 0.18));
+        const cornerDim = Math.max(0.28, 1 - Math.pow(absNx, 2.4) * 0.72);
+        const lum = Math.max(0.12, Math.min(0.96, light * cornerDim * lidShadow));
+        const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
+
+        // Organic red bloodshot veins near left & right edges of sclera
+        const veinWave = Math.sin(nx * 22 + Math.sin(ny * 10) * 1.6) * Math.cos(ny * 18 - nx * 9);
+        const isVein = absNx > 0.46 && veinWave > 0.62;
+
+        if (inBand && Math.random() < 0.22) {
+          ctx.fillStyle = '#38bdf8';
+        } else if (isVein) {
+          ctx.fillStyle = `rgba(215, 28, 38, ${(0.55 + lum * 0.4).toFixed(2)})`;
+        } else {
+          const wv = Math.round(115 + lum * 140);
+          ctx.fillStyle = `rgb(${wv},${Math.round(wv * 0.93)},${Math.round(wv * 0.94)})`;
+        }
+        ctx.fillText(ch, c * cellW, r * cellH);
       }
     }
   };
