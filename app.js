@@ -466,8 +466,8 @@ function syncBackroomsEye(active) {
         const ny = py / eyeH;
         const absNx = Math.abs(nx);
 
-        // Full sculpted almond eyelids
-        const insideX = absNx < 1.18;
+        // Full sculpted almond eyelids (sharp gothic proportions)
+        const insideX = absNx < 1.08;
         const arch = Math.max(0, 1 - Math.min(1, nx * nx));
         const asym = nx < 0 ? (1 - 0.12 * absNx) : (1 + 0.05 * nx);
         const openFactor = Math.max(0.015, 1 - blink * 0.97);
@@ -475,23 +475,23 @@ function syncBackroomsEye(active) {
         const lowerLid = Math.pow(arch, 0.86) * 0.88 * openFactor;
 
         if (absNx >= 1.04 || ny < upperLid || ny > lowerLid) {
-          // === PROMINENT SCULPTED UPPER EYELID + CREASE + LASHES ===
-          const upperOuter = -Math.pow(Math.max(0, 1 - Math.min(1, (nx / 1.18) * (nx / 1.18))), 0.65) * 1.85;
+          // === SLEEK UPPER EYELID + CREASE + LASHES ===
+          const upperOuter = -Math.pow(Math.max(0, 1 - Math.min(1, (nx / 1.08) * (nx / 1.08))), 0.68) * 1.38;
           if (insideX && ny < upperLid && ny > upperOuter) {
-            const d = (upperLid - ny) / Math.max(0.15, upperLid - upperOuter); // 0 at lash line, 1 at brow crease
-            const crease = Math.exp(-Math.pow((d - 0.68) / 0.14, 2)); // deep dark upper-lid crease
-            const lidFold = Math.sin(d * Math.PI); // 3D curved eyelid volume
-            const lash = d < 0.24 ? Math.max(0, Math.sin(nx * 56 + d * 8)) : 0;
-            const lum = Math.max(0.08, Math.min(0.88, (lidFold * 0.62 + lash * 0.25) * (1 - crease * 0.72) * (1 - absNx * 0.45)));
-            if (lum > 0.12) {
+            const d = (upperLid - ny) / Math.max(0.10, upperLid - upperOuter);
+            const crease = Math.exp(-Math.pow((d - 0.65) / 0.16, 2));
+            const lidFold = Math.sin(d * Math.PI);
+            const lash = d < 0.28 ? Math.max(0, Math.sin(nx * 56 + d * 8)) : 0;
+            const lum = Math.max(0.08, Math.min(0.84, (lidFold * 0.56 + lash * 0.28) * (1 - crease * 0.68) * (1 - absNx * 0.50)));
+            if (lum > 0.14) {
               const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
               if (inBand && Math.random() < 0.30) {
                 ctx.fillStyle = '#22d3ee';
-              } else if (d < 0.16) {
+              } else if (d < 0.22) {
                 ctx.fillStyle = `rgb(${Math.round(170 + lum * 75)}, ${Math.round(18 + lum * 25)}, ${Math.round(22 + lum * 25)})`;
               } else {
-                const red = Math.round(95 + lum * 115);
-                const gb = Math.round(32 + lum * 70);
+                const red = Math.round(90 + lum * 105);
+                const gb = Math.round(28 + lum * 58);
                 ctx.fillStyle = `rgb(${red},${gb},${gb})`;
               }
               ctx.fillText(ch, c * cellW, r * cellH);
@@ -499,20 +499,20 @@ function syncBackroomsEye(active) {
             }
           }
 
-          // === PROMINENT SCULPTED LOWER EYELID + UNDER-EYE FOLD ===
-          const lowerOuter = Math.pow(Math.max(0, 1 - Math.min(1, (nx / 1.16) * (nx / 1.16))), 0.72) * 1.58;
+          // === SLEEK LOWER EYELID RIM ===
+          const lowerOuter = Math.pow(Math.max(0, 1 - Math.min(1, (nx / 1.07) * (nx / 1.07))), 0.78) * 1.16;
           if (insideX && ny > lowerLid && ny < lowerOuter) {
-            const d = (ny - lowerLid) / Math.max(0.15, lowerOuter - lowerLid);
-            const rim = Math.exp(-Math.pow((d - 0.12) / 0.12, 2)) * 0.55;
-            const pouch = Math.sin(d * Math.PI) * 0.45;
-            const lum = Math.max(0.06, Math.min(0.75, (rim + pouch) * (1 - absNx * 0.48)));
-            if (lum > 0.10) {
+            const d = (ny - lowerLid) / Math.max(0.08, lowerOuter - lowerLid);
+            const rim = Math.exp(-Math.pow((d - 0.18) / 0.18, 2)) * 0.52;
+            const fold = Math.sin(d * Math.PI) * 0.34;
+            const lum = Math.max(0.06, Math.min(0.68, (rim + fold) * (1 - absNx * 0.55)));
+            if (lum > 0.12) {
               const ch = ramp[Math.min(rampLen - 1, Math.floor(lum * rampLen))];
               if (inBand && Math.random() < 0.25) {
                 ctx.fillStyle = '#22d3ee';
               } else {
-                const red = Math.round(90 + lum * 105);
-                const gb = Math.round(28 + lum * 62);
+                const red = Math.round(85 + lum * 95);
+                const gb = Math.round(24 + lum * 52);
                 ctx.fillStyle = `rgb(${red},${gb},${gb})`;
               }
               ctx.fillText(ch, c * cellW, r * cellH);
