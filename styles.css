@@ -5651,3 +5651,131 @@ body.has-mini-player .app {
 .eq-switch-input:checked + .eq-switch-track .eq-switch-knob {
   transform: translateX(20px);
 }
+
+
+/* =====================================================================
+   Windows XP Theme: Music Player, Library & Mini-Player Fix
+   ===================================================================== */
+body[data-theme="xp"] .music-player-card,
+body[data-theme="xp"] .music-library-card {
+  padding: 16px;
+  background: #ece9d8;
+  border: 2px solid #0054e3;
+  border-radius: 6px;
+}
+
+body[data-theme="xp"] .music-viz-canvas {
+  background: #101622;
+  border: 1px solid #7f9db9;
+  border-radius: 4px;
+}
+
+body[data-theme="xp"] .music-badge {
+  background: #ffffff;
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  color: #003c74;
+}
+
+body[data-theme="xp"] .music-settings-box {
+  border-top: 1px solid #aca899;
+}
+
+body[data-theme="xp"] .music-ctl-btn,
+body[data-theme="xp"] .music-mute-btn,
+body[data-theme="xp"] .music-step-btn,
+body[data-theme="xp"] .music-chip-toggle,
+body[data-theme="xp"] .music-eq-open-btn,
+body[data-theme="xp"] .music-filter-btn,
+body[data-theme="xp"] .music-genre-chip,
+body[data-theme="xp"] .music-row-save {
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 85%, #d6d0c0 100%);
+  border: 1px solid #7f9db9;
+  color: #000000;
+  border-radius: 4px;
+}
+
+body[data-theme="xp"] .music-ctl-btn,
+body[data-theme="xp"] .music-play-btn {
+  border-radius: 50%;
+}
+
+body[data-theme="xp"] .music-ctl-btn.active,
+body[data-theme="xp"] .music-filter-btn.active,
+body[data-theme="xp"] .music-genre-chip.active,
+body[data-theme="xp"] .music-play-btn,
+body[data-theme="xp"] .music-search-btn,
+body[data-theme="xp"] .music-upload-btn {
+  background: linear-gradient(180deg, #0997ff 0%, #0053ee 100%);
+  border: 1px solid #003c74;
+  color: #ffffff;
+}
+
+body[data-theme="xp"] .music-upload-btn,
+body[data-theme="xp"] .music-search-btn {
+  border-radius: 4px;
+}
+
+body[data-theme="xp"] .music-eq-open-btn.active {
+  background: #e3f7ee;
+  border-color: #2c8a28;
+  color: #0f5f3a;
+}
+
+body[data-theme="xp"] .music-search-input {
+  background: #ffffff;
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  color: #000000;
+}
+
+body[data-theme="xp"] .music-row {
+  background: #ffffff;
+  border: 1px solid #c5c2b8;
+  border-radius: 4px;
+}
+
+body[data-theme="xp"] .music-row.active {
+  background: #e6f0ff;
+  border-color: #0054e3;
+}
+
+body[data-theme="xp"] .music-row-save.saved {
+  background: #e3f7ee;
+  border-color: #2c8a28;
+  color: #1c7430;
+}
+
+body[data-theme="xp"] .music-row-del {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  border-radius: 4px;
+}
+
+body[data-theme="xp"] .mini-player-inner {
+  background: #ece9d8;
+  border: 2px solid #0054e3;
+  border-radius: 6px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 2px 4px 14px rgba(0, 0, 0, 0.42);
+}
+
+body[data-theme="xp"] .mini-ctl-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 85%, #d6d0c0 100%);
+  border: 1px solid #7f9db9;
+  color: #000000;
+}
+
+body[data-theme="xp"] .mini-ctl-play {
+  background: linear-gradient(180deg, #0997ff 0%, #0053ee 100%);
+  border: 1px solid #003c74;
+  color: #ffffff;
+}
+
+body[data-theme="xp"] .mini-ctl-close {
+  background: transparent;
+  border-color: transparent;
+  color: #333333;
+}
