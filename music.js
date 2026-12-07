@@ -1251,11 +1251,13 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const bars = 20;
-    const gap = 4;
-    const barW = (w - gap * (bars - 1)) / bars;
+    const bars = 32;
+    const gap = 3.5;
+    const padX = 6;
+    const usableW = Math.max(40, w - padX * 2);
+    const barW = Math.max(2, (usableW - gap * (bars - 1)) / bars);
     const accent = (currentTrack && currentTrack.accent) || ['#6366f1', '#38bdf8'];
-    const grad = ctx.createLinearGradient(0, h, 0, 0);
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
     grad.addColorStop(0, accent[0]);
     grad.addColorStop(1, accent[1]);
     ctx.fillStyle = grad;
@@ -1267,25 +1269,33 @@
       analyser.getByteFrequencyData(bins);
     }
 
-    const now = performance.now() * 0.005;
+    const now = performance.now() * 0.004;
+    const midY = h * 0.5;
     for (let i = 0; i < bars; i++) {
-      let val = 0.1;
+      // Gentle envelope so edges taper smoothly like a real soundwave
+      const norm = i / (bars - 1);
+      const env = Math.sin(norm * Math.PI);
+      let val = 0.14;
       if (usingAnalyser && bins) {
-        const raw = bins[Math.min(i + 1, bins.length - 1)] / 255;
-        val = Math.max(0.12, Math.min(1, raw * 1.15));
+        const binIdx = Math.min(Math.floor(norm * (bins.length * 0.7)) + 1, bins.length - 1);
+        const raw = bins[binIdx] / 255;
+        val = Math.max(0.14, Math.min(0.96, raw * 1.1 * (0.45 + 0.55 * env)));
       } else if (isPlaying) {
-        val = 0.22 + 0.45 * Math.abs(Math.sin(now * 1.3 + i * 0.55) * Math.cos(now * 0.7 + i * 0.25));
+        val = (0.20 + 0.58 * Math.abs(Math.sin(now * 1.4 + i * 0.42) * Math.cos(now * 0.75 + i * 0.2))) * (0.4 + 0.6 * env);
       } else {
-        val = 0.12 + 0.04 * Math.sin(now * 0.5 + i * 0.45);
+        // Sleek calm centered waveform when paused
+        val = (0.16 + 0.24 * Math.abs(Math.sin(i * 0.55 + now * 0.35))) * (0.35 + 0.65 * env);
       }
-      const bh = Math.max(4, val * h);
-      const x = i * (barW + gap);
-      const y = h - bh;
+      const bh = Math.max(4, val * (h - 8));
+      const x = padX + i * (barW + gap);
+      const y = midY - bh * 0.5;
+      ctx.globalAlpha = isPlaying ? 0.92 : 0.48;
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, 3);
+      if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, barW * 0.5);
       else ctx.rect(x, y, barW, bh);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
 
   function updateProgressDOM() {
