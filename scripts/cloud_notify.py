@@ -4,11 +4,31 @@ import subprocess
 from datetime import datetime, timezone, timedelta
 
 MSK = timezone(timedelta(hours=3))
+STATE_FILE = ".bell_state.json"
 
 
 def to_minutes(hhmm: str) -> int:
     h, m = map(int, hhmm.split(":"))
     return h * 60 + m
+
+
+def load_state(today_str: str) -> set:
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if data.get("date") == today_str and isinstance(data.get("sent"), list):
+            return set(data["sent"])
+    except Exception:
+        pass
+    return set()
+
+
+def save_state(today_str: str, sent: set) -> None:
+    try:
+        with open(STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"date": today_str, "sent": sorted(sent)}, f, ensure_ascii=False)
+    except Exception as e:
+        print("Warning: could not save state:", e)
 
 
 def send_telegram(token: str, chat_id: str, text: str, site_url: str) -> None:
@@ -58,20 +78,22 @@ def main() -> None:
         schedule = json.load(f)
 
     if test_mode:
-        mon = schedule["days"][0]
-        l1, l2 = mon["lessons"][2], mon["lessons"][3]
+        tue = schedule["days"][1]
+        l1, l2 = tue["lessons"][0], tue["lessons"][1]
         br = to_minutes(l2["start"]) - to_minutes(l1["end"])
         msg = (
-            "☁️ <b>Облачные уведомления работают!</b> <i>(тест из GitHub Actions)</i>\n\n"
-            f"➡️ <b>Следующий:</b> {l2['num']} урок — {l2['subject']}\n"
+            "☁️ <b>Уведомления о следующем уроке исправлены!</b> <i>(проверка GitHub Actions)</i>\n\n"
+            f"➡️ <b>Пример (Вт):</b> {l2['num']} урок — {l2['subject']}\n"
             f"🚪 <b>Кабинет:</b> № {l2['room']}\n"
             f"⏰ <b>Начало:</b> {l2['start']} (перемена {br} мин)\n\n"
+            "Теперь бот проверяет расписание каждые 5 минут (Пн–Пт, 08:00–16:55 МСК) без дублей.\n\n"
             "@tizuuk владелец"
         )
         send_telegram(token, chat_id, msg, site_url)
         return
 
     now_msk = datetime.now(MSK)
+    today_str = now_msk.strftime("%Y-%m-%d")
     wd = now_msk.isoweekday()  # 1=Mon .. 5=Fri
     if wd < 1 or wd > 5:
         print(f"Weekend (weekday={wd}), skipping.")
@@ -82,13 +104,16 @@ def main() -> None:
         return
 
     now_min = now_msk.hour * 60 + now_msk.minute
-    print(f"MSK now: {now_msk.strftime('%Y-%m-%d %H:%M')} (weekday={wd}, min={now_min})")
+    sent = load_state(today_str)
+    print(f"MSK now: {now_msk.strftime('%Y-%m-%d %H:%M')} (weekday={wd}, min={now_min}), sent={sorted(sent)}")
 
-    # Build list of bell events: (target_min, message_html)
+    # Build list of bell events: (key, target_min, message_html)
     events = []
     first = day["lessons"][0]
+    first_target = to_minutes(first["start"]) - 10
     events.append((
-        to_minutes(first["start"]) - 10,
+        f"{first_target // 60:02d}:{first_target % 60:02d}",
+        first_target,
         (
             "🌅 <b>Скоро 1 урок!</b>\n\n"
             f"📚 <b>{first['num']} урок — {first['subject']}</b>\n"
@@ -100,6 +125,7 @@ def main() -> None:
 
     for i, cur in enumerate(day["lessons"]):
         end_min = to_minutes(cur["end"])
+        key = cur["end"]
         if i + 1 < len(day["lessons"]):
             nxt = day["lessons"][i + 1]
             br = to_minutes(nxt["start"]) - end_min
@@ -117,22 +143,28 @@ def main() -> None:
                 f"Последний урок ({cur['subject']}) завершён.\n\n"
                 "@tizuuk владелец"
             )
-        events.append((end_min, msg))
+        events.append((key, end_min, msg))
 
-    # Match the closest bell event within [-3, +18] min (absorbs GitHub Actions cron jitter)
+    # Match the closest unsent bell event within [-2, +20] min (handles GitHub Actions jitter reliably)
     matched = None
     best_diff = 999
-    for target_min, msg in events:
+    for key, target_min, msg in events:
+        if key in sent:
+            continue
         diff = now_min - target_min
-        if -3 <= diff <= 18 and abs(diff) < best_diff:
+        if -2 <= diff <= 20 and abs(diff) < best_diff:
             best_diff = abs(diff)
-            matched = (target_min, msg)
+            matched = (key, target_min, msg)
 
     if matched:
-        print(f"Matched bell at {matched[0] // 60:02d}:{matched[0] % 60:02d} (diff={now_min - matched[0]}m)")
-        send_telegram(token, chat_id, matched[1], site_url)
+        key, target_min, msg = matched
+        print(f"Matched bell {key} (diff={now_min - target_min}m)")
+        send_telegram(token, chat_id, msg, site_url)
+        sent.add(key)
+        save_state(today_str, sent)
     else:
-        print("No bell event matched current time.")
+        print("No unsent bell event matched current time.")
+        save_state(today_str, sent)
 
 
 if __name__ == "__main__":
