@@ -17,7 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="./styles.css?v=45" />
+  <link rel="stylesheet" href="./styles.css?v=46" />
 </head>
 <body data-theme="dark">
   <!-- Ambient light orbs / XP Bliss / New Year / Hacker Matrix / Custom photo -->
@@ -31,6 +31,7 @@
     <div class="space-bg"></div>
     <div class="stars-layer" id="stars-layer"></div>
     <div class="casino-layer" id="casino-layer"></div>
+    <div class="arcade-bg" aria-hidden="true"></div>
     <canvas class="backrooms-eye-canvas" id="backrooms-eye-canvas"></canvas>
     <div class="matrix-layer" id="matrix-layer"></div>
     <div class="crt-scanlines"></div>
@@ -53,7 +54,7 @@
               <span class="tbuck-sym">₮</span><span id="tbucks-header-val">0</span>
             </button>
             <button class="updates-pill-btn" id="updates-btn" title="Список обновлений" aria-label="Список обновлений">
-              <span>v3.6</span><span class="updates-dot" id="updates-dot" hidden></span>
+              <span>v3.7</span><span class="updates-dot" id="updates-dot" hidden></span>
             </button>
             <div class="theme-picker-wrap">
               <button class="theme-pill-btn" id="theme-toggle" title="Выбрать тему" aria-label="Выбрать тему" aria-expanded="false">
@@ -77,6 +78,13 @@
           <button type="button" class="solar-entry-btn" id="open-solar-btn">
             <span class="solar-entry-orb" aria-hidden="true"></span>
             <span class="solar-entry-text">Солнечная система</span>
+            <span class="solar-entry-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="arcade-entry-wrap" id="arcade-entry-wrap">
+          <button type="button" class="arcade-entry-btn" id="open-arcade-btn">
+            <span class="arcade-entry-dot" aria-hidden="true"></span>
+            <span class="arcade-entry-text">Игровой зал · Аркада 80-х</span>
             <span class="solar-entry-arrow" aria-hidden="true">→</span>
           </button>
         </div>
@@ -331,6 +339,35 @@
     </nav>
   </div>
 
+  <!-- Fullscreen Retro Arcade Hall (Theme: Аркада) -->
+  <div class="arcade-overlay" id="arcade-overlay" hidden>
+    <div class="arcade-shell">
+      <div class="arcade-topbar">
+        <button type="button" class="arcade-hud-btn" id="arcade-back-btn">← Назад</button>
+        <div class="arcade-hud-title">ARCADE // 80s</div>
+        <div class="arcade-hud-nick" id="arcade-nick-badge">Гость</div>
+      </div>
+
+      <div class="arcade-game-tabs" id="arcade-game-tabs">
+        <button type="button" class="arcade-tab-btn active" data-game="snake">Змейка</button>
+        <button type="button" class="arcade-tab-btn" data-game="g2048">2048</button>
+        <button type="button" class="arcade-tab-btn" data-game="mines">Сапёр</button>
+      </div>
+
+      <div class="arcade-stage" id="arcade-stage"></div>
+
+      <section class="arcade-lb-card">
+        <div class="arcade-lb-head">
+          <span class="arcade-lb-title" id="arcade-lb-title">Онлайн-рекорды класса</span>
+          <button type="button" class="arcade-hud-btn arcade-lb-refresh" id="arcade-lb-refresh">Обновить</button>
+        </div>
+        <div class="arcade-lb-list" id="arcade-lb-list">
+          <div class="arcade-lb-empty">Загрузка рекордов…</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <!-- Fullscreen Global Red Emergency Alert Overlay -->
   <div class="global-alert-overlay" id="global-alert-overlay" hidden>
     <div class="global-alert-stripes global-alert-stripes-top" aria-hidden="true"></div>
@@ -373,9 +410,10 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script defer src="./app.js?v=58"></script>
+  <script defer src="./app.js?v=59"></script>
   <script defer src="./solar.js?v=5"></script>
   <script defer src="./arena.js?v=1"></script>
   <script defer src="./music.js?v=4"></script>
+  <script defer src="./arcade.js?v=1"></script>
 </body>
 </html>
