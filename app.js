@@ -36,8 +36,19 @@ const OWNER_TG_ID = 8210947048;
 
 const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
 
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const CHANGELOG = [
+  {
+    ver: 'v3.7',
+    date: '09.12.2026',
+    title: 'Новая тема «Аркада» + Игровой зал (Змейка, 2048, Сапёр)',
+    points: [
+      'Добавлена ретро-неоновая тема «Аркада» в стиле 80-х с лазерной сеткой на фоне',
+      'В теме «Аркада» плавно появляется кнопка «Игровой зал · Аркада 80-х» — открывает зал с тремя классическими мини-играми: Змейка, 2048 и Сапёр',
+      'Удобное управление и на ПК (стрелки / WASD / правый клик), и на телефоне (свайпы, D-pad, режим флажков)',
+      'Общая онлайн-таблица рекордов класса для каждой игры — ставь рекорды под своим ником и обгоняй одноклассников'
+    ]
+  },
   {
     ver: 'v3.6',
     date: '06.12.2026',
@@ -215,6 +226,7 @@ const THEMES = [
   { id: 'space',   name: 'Космос',        swatch: 'linear-gradient(135deg, #a855f7, #06b6d4)', meta: '#050412' },
   { id: 'newyear', name: 'Новый год',     swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
   { id: 'casino',  name: 'Казино',        swatch: 'linear-gradient(135deg, #f5c542, #065f46)', meta: '#05160e' },
+  { id: 'arcade',  name: 'Аркада',        swatch: 'linear-gradient(135deg, #ff2e97, #00f0ff)', meta: '#0b0618' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
   { id: 'cloud',   name: 'Cloud',         swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
