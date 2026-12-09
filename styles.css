@@ -3283,9 +3283,8 @@ body[data-theme="backrooms"] .mode-slider {
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s var(--spring);
 }
 
-/* Subtle diagonal golden shimmer sweep across casino widgets */
-.casino-section-card::before,
-.casino-table-card::before {
+/* Subtle diagonal golden shimmer sweep across casino section widgets (keep ::before free on casino-table-card for its poker chip!) */
+.casino-section-card::before {
   content: '';
   position: absolute;
   top: 0;
@@ -6685,24 +6684,43 @@ body[data-theme="sakura"] .lesson-row,
 body[data-theme="sakura"] .schedule-live,
 body[data-theme="sakura"] .studio-theme-card {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   border: 1.5px solid rgba(219, 39, 119, 0.24);
   box-shadow: 0 10px 28px rgba(74, 28, 50, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
+/* Perched 3D Sakura Blossom flower crest on outer top-left corner of every widget */
+body[data-theme="sakura"] .card::before,
+body[data-theme="sakura"] .schedule-live::before,
+body[data-theme="sakura"] .studio-theme-card::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cg fill='%23fbcfe8' stroke='%23db2777' stroke-width='1'%3E%3Cellipse cx='18' cy='8' rx='4.6' ry='6.5'/%3E%3Cellipse cx='27.5' cy='15' rx='4.6' ry='6.5' transform='rotate(72 27.5 15)'/%3E%3Cellipse cx='24' cy='26' rx='4.6' ry='6.5' transform='rotate(144 24 26)'/%3E%3Cellipse cx='12' cy='26' rx='4.6' ry='6.5' transform='rotate(216 12 26)'/%3E%3Cellipse cx='8.5' cy='15' rx='4.6' ry='6.5' transform='rotate(288 8.5 15)'/%3E%3C/g%3E%3Ccircle cx='18' cy='18' r='3.4' fill='%23f43f5e'/%3E%3Ccircle cx='18' cy='18' r='1.5' fill='%23fef08a'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 2px 4px rgba(157, 23, 77, 0.25));
+}
+
+/* Distinct Japanese Vector Illustrations at bottom-right (never overlaps top-right badges!) */
 body[data-theme="sakura"] .card::after,
 body[data-theme="sakura"] .schedule-live::after,
 body[data-theme="sakura"] .studio-theme-card::after {
   content: "";
   position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 68px;
-  height: 54px;
+  bottom: 6px;
+  right: 10px;
+  width: 66px;
+  height: 50px;
   pointer-events: none;
-  opacity: 0.88;
+  opacity: 0.52;
   background-repeat: no-repeat;
-  background-position: top right;
+  background-position: bottom right;
   background-size: contain;
 }
 
@@ -6976,4 +6994,239 @@ body[data-theme="sakura"] .zen-entry-wrap {
 .zen-tool-clear {
   border-color: rgba(220, 38, 38, 0.28);
   color: #b91c1c;
+}
+
+
+/* =====================================================================
+   MASTER AUDIT & VISUAL POLISH ACROSS ALL 11 THEMES (v4.1)
+   ===================================================================== */
+
+/* 1. HACKER // 0xFF — High-contrast dark ink on neon #00ff41 + sharp CRT geometry */
+body[data-theme="hacker"] .primary-btn,
+body[data-theme="hacker"] .studio-btn-primary,
+body[data-theme="hacker"] .studio-import-btn,
+body[data-theme="hacker"] .chat-send-btn,
+body[data-theme="hacker"] .chat-msg.is-mine .chat-bubble,
+body[data-theme="hacker"] .music-play-btn,
+body[data-theme="hacker"] .music-ctl-btn.active,
+body[data-theme="hacker"] .music-filter-btn.active,
+body[data-theme="hacker"] .music-genre-chip.active,
+body[data-theme="hacker"] .music-search-btn,
+body[data-theme="hacker"] .music-upload-btn,
+body[data-theme="hacker"] .mini-ctl-play,
+body[data-theme="hacker"] .changelog-ver,
+body[data-theme="hacker"] .lesson-row.is-current .lesson-num,
+body[data-theme="hacker"] .lesson-row.is-next .lesson-num {
+  color: #020c05;
+  font-weight: 800;
+}
+
+body[data-theme="hacker"] .chat-topbar,
+body[data-theme="hacker"] .chat-box,
+body[data-theme="hacker"] .chat-compose,
+body[data-theme="hacker"] .chat-bubble,
+body[data-theme="hacker"] .chat-input,
+body[data-theme="hacker"] .chat-nick-input,
+body[data-theme="hacker"] .studio-hero-card,
+body[data-theme="hacker"] .studio-theme-card,
+body[data-theme="hacker"] .studio-btn,
+body[data-theme="hacker"] .mini-player-inner,
+body[data-theme="hacker"] .modal-sheet,
+body[data-theme="hacker"] .updates-pill-btn {
+  border-radius: 4px;
+  border-color: rgba(0, 255, 65, 0.42);
+}
+
+/* 2. EMERALD — Crisp dark forest ink on bright #30d158 emerald buttons */
+body[data-theme="emerald"] .mode-btn.active,
+body[data-theme="emerald"] .primary-btn,
+body[data-theme="emerald"] .studio-btn-primary,
+body[data-theme="emerald"] .studio-import-btn,
+body[data-theme="emerald"] .chat-send-btn,
+body[data-theme="emerald"] .chat-msg.is-mine .chat-bubble,
+body[data-theme="emerald"] .music-play-btn,
+body[data-theme="emerald"] .music-ctl-btn.active,
+body[data-theme="emerald"] .music-filter-btn.active,
+body[data-theme="emerald"] .music-genre-chip.active,
+body[data-theme="emerald"] .music-search-btn,
+body[data-theme="emerald"] .music-upload-btn,
+body[data-theme="emerald"] .mini-ctl-play,
+body[data-theme="emerald"] .changelog-ver {
+  color: #03150b;
+  font-weight: 700;
+}
+
+/* 3. WINDOWS XP — Complete Luna styling for Updates button, Chat, Studio & Modals */
+body[data-theme="xp"] .updates-pill-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid #003c74;
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 85%, #d6d0c0 100%);
+  color: #000000;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+body[data-theme="xp"] .chat-topbar,
+body[data-theme="xp"] .chat-compose,
+body[data-theme="xp"] .studio-hero-card,
+body[data-theme="xp"] .studio-theme-card {
+  background: #ece9d8;
+  border: 2px solid #0054e3;
+  border-radius: 6px;
+  box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+body[data-theme="xp"] .chat-box {
+  background: #ffffff;
+  border: 2px solid #0054e3;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+body[data-theme="xp"] .chat-bubble {
+  background: #f3f2eb;
+  border: 1px solid #c5c2b8;
+  border-radius: 6px;
+  color: #000000;
+}
+
+body[data-theme="xp"] .chat-msg.is-mine .chat-bubble {
+  background: linear-gradient(180deg, #2b85ff 0%, #0054e3 100%);
+  border: 1px solid #003c74;
+  color: #ffffff;
+}
+
+body[data-theme="xp"] .chat-input,
+body[data-theme="xp"] .chat-nick-input,
+body[data-theme="xp"] .field-input,
+body[data-theme="xp"] .field-textarea,
+body[data-theme="xp"] .field-select {
+  background: #ffffff;
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  color: #000000;
+}
+
+body[data-theme="xp"] .studio-btn,
+body[data-theme="xp"] .file-btn,
+body[data-theme="xp"] .ghost-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 85%, #d6d0c0 100%);
+  border: 1px solid #7f9db9;
+  border-radius: 4px;
+  color: #000000;
+}
+
+body[data-theme="xp"] .studio-btn-primary,
+body[data-theme="xp"] .studio-import-btn,
+body[data-theme="xp"] .chat-send-btn,
+body[data-theme="xp"] .primary-btn {
+  background: linear-gradient(180deg, #0997ff 0%, #0053ee 100%);
+  border: 1px solid #003c74;
+  border-radius: 4px;
+  color: #ffffff;
+}
+
+body[data-theme="xp"] .modal-sheet {
+  background: #ece9d8;
+  border: 2px solid #0054e3;
+  border-radius: 8px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 4. CLOUD & SAKURA (Light Themes) — Crisp white inputs, options, Chat & Mini-Player */
+body[data-theme="cloud"] .field-select option,
+body[data-theme="sakura"] .field-select option,
+body[data-theme="xp"] .field-select option,
+body[data-theme="light"] .field-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body[data-theme="cloud"] .field-input,
+body[data-theme="cloud"] .field-textarea,
+body[data-theme="cloud"] .field-select,
+body[data-theme="cloud"] .music-row,
+body[data-theme="sakura"] .field-input,
+body[data-theme="sakura"] .field-textarea,
+body[data-theme="sakura"] .field-select,
+body[data-theme="sakura"] .chat-input,
+body[data-theme="sakura"] .chat-nick-input {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+body[data-theme="sakura"] .chat-topbar,
+body[data-theme="sakura"] .chat-box,
+body[data-theme="sakura"] .chat-compose {
+  background: rgba(255, 251, 249, 0.90);
+  border: 1.5px solid rgba(219, 39, 119, 0.24);
+}
+
+body[data-theme="sakura"] .chat-bubble {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(219, 39, 119, 0.18);
+}
+
+body[data-theme="cloud"] .mini-player-inner,
+body[data-theme="sakura"] .mini-player-inner {
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+}
+
+/* 5. SPACE (Космос) — Nebula violet-cyan rim & 4-point star sparkle crest on cards */
+body[data-theme="space"] .card,
+body[data-theme="space"] .schedule-live {
+  position: relative;
+  border-color: rgba(167, 139, 250, 0.26);
+}
+
+body[data-theme="space"] .card::after {
+  content: "✦";
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  font-size: 0.78rem;
+  color: rgba(165, 243, 252, 0.30);
+  pointer-events: none;
+}
+
+body[data-theme="space"] .music-play-btn,
+body[data-theme="space"] .chat-send-btn {
+  background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.38);
+}
+
+/* 6. ARCADE (Аркада) — Dual-neon Synthwave cyan/magenta inner edge & glowing badges */
+body[data-theme="arcade"] .header-glass,
+body[data-theme="arcade"] .card,
+body[data-theme="arcade"] .lesson-row,
+body[data-theme="arcade"] .schedule-live,
+body[data-theme="arcade"] .chat-topbar,
+body[data-theme="arcade"] .chat-box,
+body[data-theme="arcade"] .chat-compose,
+body[data-theme="arcade"] .mini-player-inner {
+  box-shadow:
+    inset 0 1px 0 rgba(0, 240, 255, 0.36),
+    inset 0 -1px 0 rgba(255, 46, 151, 0.28),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+body[data-theme="arcade"] .lesson-num {
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: #7df9ff;
+}
+
+body[data-theme="arcade"] .music-play-btn,
+body[data-theme="arcade"] .chat-send-btn {
+  background: linear-gradient(135deg, #ff2e97, #7c3aed);
+  box-shadow: 0 6px 20px rgba(255, 46, 151, 0.42);
+}
+
+/* 7. MIDNIGHT ROSE & OBSIDIAN — Velvety specular polish */
+body[data-theme="rose"] .mode-slider,
+body[data-theme="rose"] .music-play-btn,
+body[data-theme="rose"] .chat-send-btn {
+  background: linear-gradient(135deg, #ff375f, #c026d3);
+  box-shadow: 0 6px 18px rgba(255, 55, 95, 0.36);
 }
