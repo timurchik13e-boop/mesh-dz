@@ -5780,3 +5780,567 @@ body[data-theme="xp"] .mini-ctl-close {
   border-color: transparent;
   color: #333333;
 }
+
+
+/* =====================================================================
+   THEME: ARCADE 80s (Retro Synthwave Neon + Laser Grid + Game Hall v3.7)
+   ===================================================================== */
+body[data-theme="arcade"] {
+  --bg: #0b0618;
+  --text: #f8f5ff;
+  --text-secondary: rgba(216, 198, 255, 0.78);
+  --text-tertiary: rgba(182, 158, 232, 0.54);
+
+  --glass-bg: rgba(20, 10, 42, 0.78);
+  --glass-bg-strong: rgba(24, 11, 50, 0.88);
+  --glass-inner: rgba(255, 46, 151, 0.08);
+  --glass-border: rgba(255, 46, 151, 0.34);
+  --glass-highlight: rgba(0, 240, 255, 0.32);
+  --glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.56), 0 0 22px rgba(255, 46, 151, 0.14);
+
+  --pill-track: rgba(255, 255, 255, 0.08);
+  --pill-active-bg: #ff2e97;
+  --pill-active-text: #ffffff;
+
+  --accent: #ff2e97;
+  --green: #00f0ff;
+  --amber: #facc15;
+}
+
+.arcade-bg {
+  display: none;
+}
+
+body[data-theme="arcade"] .orb {
+  display: none;
+}
+
+body[data-theme="arcade"] .arcade-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255, 46, 151, 0.24) 0%, rgba(124, 58, 237, 0.14) 36%, transparent 66%),
+    radial-gradient(circle at 82% 76%, rgba(0, 240, 255, 0.16) 0%, transparent 50%),
+    linear-gradient(180deg, #070312 0%, #120726 55%, #1c0835 100%);
+  overflow: hidden;
+}
+
+body[data-theme="arcade"] .arcade-bg::after {
+  content: "";
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  bottom: -18%;
+  height: 54%;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.20) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 46, 151, 0.26) 1px, transparent 1px);
+  background-size: 46px 34px;
+  transform: perspective(360px) rotateX(64deg);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92) 20%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92) 20%, transparent 100%);
+}
+
+body[data-theme="arcade"] .mode-slider {
+  background: linear-gradient(135deg, #ff2e97, #7c3aed);
+  box-shadow: 0 4px 16px rgba(255, 46, 151, 0.45);
+}
+
+/* Smooth Arcade Hall Entry Button (revealed ONLY in Аркада theme) */
+.arcade-entry-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-6px) scale(0.97);
+  margin-top: 0;
+  margin-bottom: 0;
+  pointer-events: none;
+  transition:
+    max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.35s ease,
+    margin-bottom 0.35s ease;
+}
+
+body[data-theme="arcade"] .arcade-entry-wrap {
+  max-height: 62px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  margin-top: 10px;
+  margin-bottom: 10px;
+  pointer-events: auto;
+}
+
+.arcade-entry-btn {
+  width: 100%;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 240, 255, 0.50);
+  background: linear-gradient(135deg, rgba(255, 46, 151, 0.28) 0%, rgba(0, 240, 255, 0.18) 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 18px rgba(255, 46, 151, 0.28);
+  transition: transform 0.2s var(--spring), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.arcade-entry-btn:active {
+  transform: scale(0.97);
+}
+
+.arcade-entry-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00f0ff, #ff2e97);
+  box-shadow: 0 0 10px #00f0ff;
+}
+
+.arcade-entry-text {
+  flex: 1;
+  text-align: left;
+}
+
+/* Fullscreen Retro Arcade Hall Overlay */
+.arcade-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 46, 151, 0.20) 0%, transparent 55%),
+    linear-gradient(180deg, #080314 0%, #110624 100%);
+  color: #f8f5ff;
+  overflow-y: auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(30px + env(safe-area-inset-bottom, 0px));
+}
+
+.arcade-overlay[hidden] {
+  display: none;
+}
+
+.arcade-shell {
+  max-width: 500px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arcade-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.arcade-hud-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  background: linear-gradient(90deg, #00f0ff, #ff2e97);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.arcade-hud-nick {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #00f0ff;
+  background: rgba(0, 240, 255, 0.10);
+  border: 1px solid rgba(0, 240, 255, 0.30);
+  padding: 5px 10px;
+  border-radius: 999px;
+  max-width: 118px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arcade-hud-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 46, 151, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8f5ff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.arcade-hud-btn:active {
+  transform: scale(0.95);
+}
+
+.arcade-hud-btn.active {
+  background: rgba(255, 46, 151, 0.28);
+  border-color: #ff2e97;
+  color: #ffffff;
+}
+
+.arcade-game-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.arcade-tab-btn {
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(235, 224, 255, 0.76);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.arcade-tab-btn:active {
+  transform: scale(0.96);
+}
+
+.arcade-tab-btn.active {
+  background: linear-gradient(135deg, #ff2e97, #7c3aed);
+  border-color: rgba(0, 240, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(255, 46, 151, 0.35);
+}
+
+.arcade-stage {
+  background: rgba(16, 8, 34, 0.86);
+  border: 1px solid rgba(0, 240, 255, 0.26);
+  border-radius: 22px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.arc-hud-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arc-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 6px 11px;
+  border-radius: 10px;
+}
+
+.arc-stat span {
+  font-size: 0.72rem;
+  color: rgba(216, 198, 255, 0.72);
+}
+
+.arc-stat b {
+  font-size: 0.92rem;
+  color: #00f0ff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Snake Canvas & Overlay */
+.arc-canvas-wrap,
+.arc-2048-wrap,
+.arc-mine-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 344px;
+}
+
+.arc-snake-canvas {
+  display: block;
+  border-radius: 14px;
+  border: 1.5px solid rgba(0, 240, 255, 0.42);
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.14);
+  touch-action: none;
+}
+
+.arc-overlay-msg {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(8, 3, 20, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 16px;
+}
+
+.arc-overlay-msg[hidden] {
+  display: none;
+}
+
+.arc-msg-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #00f0ff;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+}
+
+.arc-msg-sub {
+  font-size: 0.84rem;
+  color: rgba(248, 245, 255, 0.82);
+}
+
+.arc-play-cta {
+  margin-top: 6px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ff2e97, #7c3aed);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 46, 151, 0.45);
+}
+
+/* Mobile D-Pad */
+.arc-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.arc-dpad-mid {
+  display: flex;
+  gap: 8px;
+}
+
+.arc-dpad-btn {
+  width: 52px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.34);
+  background: rgba(0, 240, 255, 0.10);
+  color: #00f0ff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arc-dpad-btn:active {
+  background: rgba(255, 46, 151, 0.32);
+  border-color: #ff2e97;
+  color: #ffffff;
+}
+
+.arc-hint {
+  font-size: 0.74rem;
+  color: rgba(216, 198, 255, 0.68);
+  text-align: center;
+}
+
+/* 2048 Neon Grid */
+.arc-2048-grid {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #0a0417;
+  border: 1.5px solid rgba(255, 46, 151, 0.36);
+  touch-action: none;
+}
+
+.arc-tile {
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-tile.tile-2    { background: rgba(0, 240, 255, 0.16); color: #7df9ff; border: 1px solid rgba(0, 240, 255, 0.35); }
+.arc-tile.tile-4    { background: rgba(56, 189, 248, 0.24); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); }
+.arc-tile.tile-8    { background: rgba(139, 92, 246, 0.42); color: #f5f3ff; }
+.arc-tile.tile-16   { background: rgba(192, 38, 211, 0.55); color: #ffffff; }
+.arc-tile.tile-32   { background: rgba(255, 46, 151, 0.68); color: #ffffff; }
+.arc-tile.tile-64   { background: linear-gradient(135deg, #ff2e97, #f97316); color: #ffffff; }
+.arc-tile.tile-128  { background: linear-gradient(135deg, #f59e0b, #ef4444); font-size: 1.15rem; box-shadow: 0 0 14px rgba(245, 158, 11, 0.45); }
+.arc-tile.tile-256  { background: linear-gradient(135deg, #eab308, #ec4899); font-size: 1.15rem; box-shadow: 0 0 16px rgba(236, 72, 153, 0.5); }
+.arc-tile.tile-512  { background: linear-gradient(135deg, #06b6d4, #8b5cf6); font-size: 1.15rem; box-shadow: 0 0 18px rgba(6, 182, 212, 0.55); }
+.arc-tile.tile-1024 { background: linear-gradient(135deg, #10b981, #06b6d4); font-size: 1rem; box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); }
+.arc-tile.tile-2048,
+.arc-tile.tile-super { background: linear-gradient(135deg, #fde047, #ff2e97); color: #12061e; font-size: 1rem; box-shadow: 0 0 24px rgba(253, 224, 71, 0.7); }
+
+/* Minesweeper 9x9 Neon Grid */
+.arc-mine-grid {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #0a0417;
+  border: 1.5px solid rgba(0, 240, 255, 0.34);
+}
+
+.arc-mine-cell {
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(124, 58, 237, 0.26);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.arc-mine-cell.is-open {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.06);
+  cursor: default;
+}
+
+.arc-mine-cell.is-flag {
+  background: rgba(255, 46, 151, 0.28);
+  border-color: #ff2e97;
+  color: #ff2e97;
+}
+
+.arc-mine-cell.is-mine {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+.arc-mine-cell.n-1 { color: #38bdf8; }
+.arc-mine-cell.n-2 { color: #34d399; }
+.arc-mine-cell.n-3 { color: #fb7185; }
+.arc-mine-cell.n-4 { color: #c084fc; }
+.arc-mine-cell.n-5 { color: #fbbf24; }
+.arc-mine-cell.n-6 { color: #2dd4bf; }
+
+/* Online Class Leaderboard Card */
+.arcade-lb-card {
+  background: rgba(16, 8, 34, 0.84);
+  border: 1px solid rgba(255, 46, 151, 0.28);
+  border-radius: 20px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arcade-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arcade-lb-title {
+  font-size: 0.90rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.arcade-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arcade-lb-empty {
+  text-align: center;
+  font-size: 0.80rem;
+  color: rgba(216, 198, 255, 0.65);
+  padding: 10px 0;
+}
+
+.arcade-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+}
+
+.arcade-lb-row.is-me {
+  border-color: rgba(0, 240, 255, 0.48);
+  background: rgba(0, 240, 255, 0.10);
+}
+
+.arcade-lb-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #e2e8f0;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.arcade-lb-rank.rank-1 { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1b1102; }
+.arcade-lb-rank.rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+.arcade-lb-rank.rank-3 { background: linear-gradient(135deg, #fb923c, #b45309); color: #ffffff; }
+
+.arcade-lb-name {
+  flex: 1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arcade-lb-score {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #00f0ff;
+  font-variant-numeric: tabular-nums;
+}
