@@ -36,8 +36,19 @@ const OWNER_TG_ID = 8210947048;
 
 const CHAT_REACTION_EMOJIS = ['👍', '👎', '💩', '😢', '❤️'];
 
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.9';
 const CHANGELOG = [
+  {
+    ver: 'v3.9',
+    date: '09.12.2026',
+    title: 'Новая тема «Сакура» и интерактивный «Сад Дзен»',
+    points: [
+      'Добавлена нежная тема «Сакура» с плавно падающими лепестками на фоне',
+      'В теме «Сакура» появляется кнопка «Сад Дзен · Фокус» — открывает полноэкранный интерактивный японский сад камней',
+      'Рисуй пальцем или мышкой объёмные узоры граблями и волной по песку, расставляй гладкие речные камни, слушай мягкий шум ветра и звон колокольчика фурин',
+      'Встроенный таймер фокуса для домашки (15 / 25 / 45 мин) с мелодичным сигналом по завершении'
+    ]
+  },
   {
     ver: 'v3.8',
     date: '09.12.2026',
@@ -236,6 +247,7 @@ const THEMES = [
   { id: 'newyear', name: 'Новый год',     swatch: 'linear-gradient(135deg, #e11d48 45%, #15803d 100%)', meta: '#0c1713' },
   { id: 'casino',  name: 'Казино',        swatch: 'linear-gradient(135deg, #f5c542, #065f46)', meta: '#05160e' },
   { id: 'arcade',  name: 'Аркада',        swatch: 'linear-gradient(135deg, #ff2e97, #00f0ff)', meta: '#0b0618' },
+  { id: 'sakura',  name: 'Сакура',        swatch: 'linear-gradient(135deg, #f9a8d4, #be185d)', meta: '#1a0e18' },
   { id: 'rose',    name: 'Midnight Rose', swatch: 'linear-gradient(135deg, #ff375f, #581c87)', meta: '#120814' },
   { id: 'emerald', name: 'Emerald',       swatch: 'linear-gradient(135deg, #30d158, #0f3d2e)', meta: '#05110d' },
   { id: 'cloud',   name: 'Cloud',         swatch: 'linear-gradient(135deg, #f8fafc, #94a3b8)', meta: '#dde3ec' },
