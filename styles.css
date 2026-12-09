@@ -6545,28 +6545,29 @@ body[data-theme="arcade"] .arcade-entry-wrap {
 
 
 /* =====================================================================
-   THEME: SAKURA ZEN (Soft Blossom Twilight + Falling Petals + Zen Garden v3.9)
+   THEME: SAKURA SPRING JAPAN (Sunny Blue Sky, Sakura Trees, Japanese Widget
+   Ornaments & Fullscreen 3D Sakura Island Sandbox — v4.0)
    ===================================================================== */
 body[data-theme="sakura"] {
-  --bg: #1a0f18;
-  --text: #fdf4f8;
-  --text-secondary: rgba(251, 207, 232, 0.78);
-  --text-tertiary: rgba(244, 179, 214, 0.54);
+  --bg: #6ec1f8;
+  --text: #26141e;
+  --text-secondary: rgba(68, 36, 52, 0.78);
+  --text-tertiary: rgba(98, 56, 76, 0.58);
 
-  --glass-bg: rgba(34, 18, 31, 0.74);
-  --glass-bg-strong: rgba(42, 22, 38, 0.86);
-  --glass-inner: rgba(249, 168, 212, 0.08);
-  --glass-border: rgba(249, 168, 212, 0.30);
-  --glass-highlight: rgba(253, 230, 243, 0.34);
-  --glass-shadow: 0 12px 34px rgba(10, 3, 9, 0.52), 0 0 24px rgba(244, 114, 182, 0.12);
+  --glass-bg: rgba(255, 250, 248, 0.88);
+  --glass-bg-strong: rgba(255, 252, 250, 0.93);
+  --glass-inner: rgba(244, 114, 182, 0.09);
+  --glass-border: rgba(219, 39, 119, 0.25);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 12px 32px rgba(74, 30, 53, 0.16), 0 2px 8px rgba(74, 30, 53, 0.08);
 
-  --pill-track: rgba(255, 228, 240, 0.10);
-  --pill-active-bg: #ec4899;
+  --pill-track: rgba(219, 39, 119, 0.09);
+  --pill-active-bg: #db2777;
   --pill-active-text: #ffffff;
 
-  --accent: #f472b6;
-  --green: #6ee7b7;
-  --amber: #fcd34d;
+  --accent: #db2777;
+  --green: #15803d;
+  --amber: #c2410c;
 }
 
 .sakura-bg {
@@ -6577,15 +6578,26 @@ body[data-theme="sakura"] .orb {
   display: none;
 }
 
+/* Sunny Blue Sky + Golden Sun + Blooming Sakura Trees & Mt. Fuji Landscape */
 body[data-theme="sakura"] .sakura-bg {
   display: block;
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(circle at 18% 14%, rgba(244, 114, 182, 0.24) 0%, transparent 48%),
-    radial-gradient(circle at 84% 78%, rgba(251, 182, 206, 0.16) 0%, transparent 46%),
-    linear-gradient(180deg, #160c14 0%, #241321 55%, #1c0f1b 100%);
+  background: #6ec1f8 url('./assets/sakura.jpg') center center / cover no-repeat;
   overflow: hidden;
+  pointer-events: none;
+}
+
+/* Warm Golden Sun Glow Overlay in Upper Sky */
+body[data-theme="sakura"] .sakura-bg::before {
+  content: "";
+  position: absolute;
+  top: -6%;
+  right: 8%;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 251, 220, 0.62) 0%, rgba(255, 226, 150, 0.22) 42%, transparent 72%);
   pointer-events: none;
 }
 
@@ -6599,36 +6611,149 @@ body[data-theme="sakura"] .sakura-bg {
 .sakura-petal {
   position: absolute;
   top: -20px;
-  border-radius: 70% 30% 65% 35% / 60% 40% 60% 40%;
-  background: linear-gradient(135deg, rgba(253, 242, 248, 0.92), rgba(244, 114, 182, 0.78));
-  box-shadow: 0 0 8px rgba(249, 168, 212, 0.35);
+  border-radius: 75% 25% 70% 30% / 65% 35% 65% 35%;
+  background: linear-gradient(135deg, #ffffff 0%, #fbcfe8 48%, #f472b6 100%);
+  box-shadow: 0 2px 6px rgba(219, 39, 119, 0.25);
   animation: sakuraFall linear infinite;
   will-change: transform, opacity;
 }
 
 @keyframes sakuraFall {
-  0% {
-    transform: translate3d(0, -10px, 0) rotate(0deg);
-    opacity: 0;
-  }
-  10% { opacity: 0.85; }
-  50% {
-    transform: translate3d(var(--sway, 34px), 52vh, 0) rotate(185deg);
-    opacity: 0.78;
-  }
-  90% { opacity: 0.65; }
-  100% {
-    transform: translate3d(calc(var(--sway, 34px) * -0.4), 108vh, 0) rotate(370deg);
-    opacity: 0;
-  }
+  0%   { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.92; }
+  50%  { transform: translate3d(var(--sway, 38px), 52vh, 0) rotate(185deg); opacity: 0.88; }
+  90%  { opacity: 0.75; }
+  100% { transform: translate3d(calc(var(--sway, 38px) * -0.45), 108vh, 0) rotate(370deg); opacity: 0; }
+}
+
+/* Header with Overhanging Sakura Tree Branch + Red Japanese Hanko Stamp 桜 */
+body[data-theme="sakura"] .header-glass {
+  position: relative;
+  border: 1.5px solid rgba(219, 39, 119, 0.30);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='76' viewBox='0 0 150 76'%3E%3Cpath d='M150 8 C118 14 96 22 66 18 C88 24 104 36 122 50' fill='none' stroke='%235c3a2e' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='98' cy='18' r='7' fill='%23fbcfe8'/%3E%3Ccircle cx='98' cy='18' r='2.5' fill='%23db2777'/%3E%3Ccircle cx='72' cy='18' r='6' fill='%23f9a8d4'/%3E%3Ccircle cx='72' cy='18' r='2' fill='%23be185d'/%3E%3Ccircle cx='120' cy='14' r='8' fill='%23fce7f3'/%3E%3Ccircle cx='120' cy='14' r='2.6' fill='%23db2777'/%3E%3Ccircle cx='116' cy='44' r='6.5' fill='%23fbcfe8'/%3E%3Ccircle cx='116' cy='44' r='2.2' fill='%23db2777'/%3E%3Ccircle cx='138' cy='26' r='7' fill='%23f9a8d4'/%3E%3C/svg%3E") right top no-repeat,
+    rgba(255, 251, 249, 0.92);
+}
+
+body[data-theme="sakura"] .title::after {
+  content: "桜";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  border-radius: 5px;
+  border: 1.5px solid #dc2626;
+  color: #dc2626;
+  background: rgba(254, 226, 226, 0.65);
+  font-size: 0.74rem;
+  font-weight: 800;
+  vertical-align: middle;
 }
 
 body[data-theme="sakura"] .mode-slider {
-  background: linear-gradient(135deg, #f472b6, #db2777);
-  box-shadow: 0 4px 16px rgba(244, 114, 182, 0.42);
+  background: linear-gradient(135deg, #ec4899, #db2777);
+  box-shadow: 0 4px 14px rgba(219, 39, 119, 0.35);
 }
 
-/* Smooth Zen Garden Entry Button (revealed ONLY in Сакура theme) */
+body[data-theme="sakura"] .day-tab.active {
+  color: #ffffff;
+}
+
+body[data-theme="sakura"] .day-heading {
+  color: #1f1019;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.92), 0 0 2px #ffffff;
+}
+
+body[data-theme="sakura"] .footer-hint {
+  color: #2b1521;
+  background: rgba(255, 250, 248, 0.78);
+  padding: 6px 14px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* =====================================================================
+   Japanese Attributes on EVERY Widget / Card in Sakura Theme!
+   1) Blooming Sakura Tree Branch  2) Red Torii Gate & Sun  3) Chochin Lantern
+   ===================================================================== */
+body[data-theme="sakura"] .card,
+body[data-theme="sakura"] .lesson-row,
+body[data-theme="sakura"] .schedule-live,
+body[data-theme="sakura"] .studio-theme-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(219, 39, 119, 0.24);
+  box-shadow: 0 10px 28px rgba(74, 28, 50, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body[data-theme="sakura"] .card::after,
+body[data-theme="sakura"] .schedule-live::after,
+body[data-theme="sakura"] .studio-theme-card::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 68px;
+  height: 54px;
+  pointer-events: none;
+  opacity: 0.88;
+  background-repeat: no-repeat;
+  background-position: top right;
+  background-size: contain;
+}
+
+/* Widget Ornament 1: Blooming Sakura Tree Branch */
+body[data-theme="sakura"] .card:nth-of-type(3n+1)::after,
+body[data-theme="sakura"] .schedule-live::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'%3E%3Cpath d='M80 8 C58 14 40 16 16 12 M48 14 C56 24 62 32 70 40' fill='none' stroke='%23633d2e' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='13' r='6.5' fill='%23f9a8d4'/%3E%3Ccircle cx='24' cy='13' r='2' fill='%23be185d'/%3E%3Ccircle cx='44' cy='15' r='7.5' fill='%23fbcfe8'/%3E%3Ccircle cx='44' cy='15' r='2.3' fill='%23db2777'/%3E%3Ccircle cx='65' cy='12' r='6' fill='%23f472b6'/%3E%3Ccircle cx='64' cy='35' r='6.5' fill='%23fbcfe8'/%3E%3Ccircle cx='64' cy='35' r='2' fill='%23db2777'/%3E%3C/svg%3E");
+}
+
+/* Widget Ornament 2: Red Japanese Torii Gate & Golden Rising Sun */
+body[data-theme="sakura"] .card:nth-of-type(3n+2)::after,
+body[data-theme="sakura"] .cdz-card::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'%3E%3Ccircle cx='48' cy='28' r='16' fill='%23fde68a' opacity='0.75'/%3E%3Cpath d='M24 16 Q48 21 72 16' fill='none' stroke='%23dc2626' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M28 24 H68' stroke='%23dc2626' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M34 18 V48 M62 18 V48' stroke='%23dc2626' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M48 18 V24' stroke='%23991b1b' stroke-width='2.4'/%3E%3C/svg%3E");
+}
+
+/* Widget Ornament 3: Japanese Chochin Paper Lantern & Sakura Petals */
+body[data-theme="sakura"] .card:nth-of-type(3n+3)::after,
+body[data-theme="sakura"] .studio-theme-card::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'%3E%3Cline x1='56' y1='0' x2='56' y2='12' stroke='%235c3a2e' stroke-width='2'/%3E%3Crect x='49' y='11' width='14' height='3' rx='1' fill='%23292524'/%3E%3Cellipse cx='56' cy='26' rx='12' ry='13' fill='%23f43f5e' opacity='0.88'/%3E%3Cpath d='M45 22 H67 M45 26 H67 M46 30 H66' stroke='%23fecdd3' stroke-width='1.1' opacity='0.7'/%3E%3Crect x='50' y='38' width='12' height='3' rx='1' fill='%23292524'/%3E%3Cline x1='56' y1='41' x2='56' y2='49' stroke='%23f59e0b' stroke-width='2'/%3E%3Ccircle cx='30' cy='18' r='3.5' fill='%23f9a8d4'/%3E%3Ccircle cx='22' cy='30' r='2.8' fill='%23fbcfe8'/%3E%3C/svg%3E");
+}
+
+/* Schedule lesson rows get a blossom emblem + vermilion lesson badge */
+body[data-theme="sakura"] .lesson-num {
+  background: linear-gradient(135deg, #ec4899, #dc2626);
+  color: #ffffff;
+}
+
+body[data-theme="sakura"] .lesson-row::after {
+  content: "✿";
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  font-size: 0.85rem;
+  color: rgba(219, 39, 119, 0.28);
+  pointer-events: none;
+}
+
+body[data-theme="sakura"] .section,
+body[data-theme="sakura"] .cdz-item,
+body[data-theme="sakura"] .music-row {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(219, 39, 119, 0.16);
+}
+
+body[data-theme="sakura"] .answer-box {
+  background: rgba(220, 252, 231, 0.85);
+  border-color: rgba(22, 163, 74, 0.35);
+  color: #14532d;
+}
+
+/* Smooth 3D Sakura Sandbox Entry Button */
 .zen-entry-wrap {
   max-height: 0;
   opacity: 0;
@@ -6659,9 +6784,9 @@ body[data-theme="sakura"] .zen-entry-wrap {
   height: 40px;
   padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid rgba(249, 168, 212, 0.52);
-  background: linear-gradient(135deg, rgba(244, 114, 182, 0.26) 0%, rgba(251, 207, 232, 0.14) 100%);
-  color: #fdf4f8;
+  border: 1.5px solid rgba(219, 39, 119, 0.42);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.24) 0%, rgba(56, 189, 248, 0.20) 100%);
+  color: #3b1328;
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
@@ -6670,7 +6795,7 @@ body[data-theme="sakura"] .zen-entry-wrap {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 240, 248, 0.36), 0 4px 18px rgba(244, 114, 182, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px rgba(219, 39, 119, 0.16);
   transition: transform 0.2s var(--spring), border-color 0.2s ease;
 }
 
@@ -6679,11 +6804,11 @@ body[data-theme="sakura"] .zen-entry-wrap {
 }
 
 .zen-entry-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 65% 35% 65% 35%;
-  background: linear-gradient(135deg, #fdf2f8, #f472b6);
-  box-shadow: 0 0 10px rgba(249, 168, 212, 0.85);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ec4899, #38bdf8);
+  box-shadow: 0 0 8px rgba(236, 72, 153, 0.65);
 }
 
 .zen-entry-text {
@@ -6691,173 +6816,150 @@ body[data-theme="sakura"] .zen-entry-wrap {
   text-align: left;
 }
 
-/* Fullscreen Interactive Zen Garden Overlay */
+/* Fullscreen Interactive 3D Sakura Island Sandbox Overlay */
 .zen-overlay {
   position: fixed;
   inset: 0;
   z-index: 82;
-  background:
-    radial-gradient(circle at 20% 10%, rgba(244, 114, 182, 0.16) 0%, transparent 50%),
-    linear-gradient(180deg, #170d15 0%, #22131e 100%);
-  color: #fdf4f8;
-  overflow-y: auto;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: #57b5f7;
+  overflow: hidden;
 }
 
 .zen-overlay[hidden] {
   display: none;
 }
 
-.zen-shell {
-  max-width: 540px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+.zen-canvas-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
 }
 
-.zen-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+.zen-canvas-full:active {
+  cursor: grabbing;
 }
 
-.zen-hud-title {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #fbcfe8;
-}
-
-.zen-hud-btn {
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(249, 168, 212, 0.34);
-  background: rgba(255, 235, 245, 0.08);
-  color: #fdf4f8;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
-}
-
-.zen-hud-btn:active {
-  transform: scale(0.95);
-}
-
-.zen-hud-btn.active {
-  background: rgba(244, 114, 182, 0.30);
-  border-color: #f472b6;
-  color: #ffffff;
-}
-
-/* Focus Timer Bar */
-.zen-timer-bar {
+.zen-hud-top {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: rgba(36, 18, 32, 0.85);
-  border: 1px solid rgba(249, 168, 212, 0.24);
+  z-index: 3;
+  pointer-events: none;
 }
 
-.zen-timer-left {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+.zen-hud-top > * {
+  pointer-events: auto;
 }
 
-.zen-timer-label {
-  font-size: 0.72rem;
-  color: rgba(251, 207, 232, 0.72);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 700;
-}
-
-.zen-timer-clock {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #ffffff;
-  font-variant-numeric: tabular-nums;
-}
-
-.zen-timer-presets,
-.zen-timer-actions {
+.zen-timer-pill {
   display: flex;
   align-items: center;
   gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 251, 249, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(219, 39, 119, 0.28);
+  box-shadow: 0 6px 20px rgba(30, 41, 59, 0.16);
+}
+
+.zen-timer-clock {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #26141e;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
 }
 
 .zen-preset-btn {
-  padding: 5px 9px;
-  border-radius: 8px;
-  border: 1px solid rgba(249, 168, 212, 0.24);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(251, 207, 232, 0.80);
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(219, 39, 119, 0.22);
+  background: rgba(219, 39, 119, 0.06);
+  color: #4c1d34;
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .zen-preset-btn.active {
-  background: #ec4899;
-  border-color: #f472b6;
+  background: #db2777;
+  border-color: #db2777;
   color: #ffffff;
 }
 
+.zen-hud-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(219, 39, 119, 0.28);
+  background: rgba(255, 251, 249, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #26141e;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(30, 41, 59, 0.14);
+}
+
+.zen-hud-btn.active,
 .zen-timer-start {
-  background: linear-gradient(135deg, #f472b6, #db2777);
+  background: linear-gradient(135deg, #ec4899, #db2777);
   border-color: transparent;
   color: #ffffff;
 }
 
-/* Wooden Zen Sand Frame */
-.zen-garden-frame {
-  width: 100%;
-  padding: 8px;
-  border-radius: 20px;
-  background: linear-gradient(145deg, #4a3428, #2b1d17);
-  border: 1px solid rgba(249, 168, 212, 0.28);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 235, 220, 0.18);
+.zen-hud-bottom {
+  position: absolute;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
 }
 
-.zen-canvas {
-  display: block;
-  width: 100%;
-  border-radius: 13px;
-  cursor: crosshair;
-  touch-action: none;
-  box-shadow: inset 0 2px 10px rgba(45, 32, 20, 0.35);
-}
-
-/* Zen Bottom Toolbar */
 .zen-toolbar {
+  pointer-events: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
   justify-content: center;
+  gap: 6px;
+  max-width: 640px;
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 251, 249, 0.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(219, 39, 119, 0.28);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
 }
 
 .zen-tool-btn {
-  flex: 1;
-  min-width: 84px;
-  padding: 10px 8px;
+  padding: 8px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(249, 168, 212, 0.28);
-  background: rgba(255, 235, 245, 0.07);
-  color: #fdf4f8;
+  border: 1px solid rgba(219, 39, 119, 0.20);
+  background: rgba(219, 39, 119, 0.06);
+  color: #2b1521;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease;
 }
 
 .zen-tool-btn:active {
@@ -6865,13 +6967,13 @@ body[data-theme="sakura"] .zen-entry-wrap {
 }
 
 .zen-tool-btn.active {
-  background: linear-gradient(135deg, #f472b6, #db2777);
-  border-color: rgba(253, 242, 248, 0.45);
+  background: linear-gradient(135deg, #ec4899, #db2777);
+  border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.35);
 }
 
 .zen-tool-clear {
-  border-color: rgba(252, 165, 165, 0.34);
-  color: #fecdd3;
+  border-color: rgba(220, 38, 38, 0.28);
+  color: #b91c1c;
 }
