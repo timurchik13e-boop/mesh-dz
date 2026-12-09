@@ -48,13 +48,13 @@
   let dpr = 1;
   let rafId = 0;
 
-  // 3D Orbit Camera
-  let camYaw = 0.68;
-  let camPitch = 0.62;
-  let camZoom = 1.0;
-  let targetYaw = 0.68;
-  let targetPitch = 0.62;
-  let targetZoom = 1.0;
+  // 3D Orbit Camera (camPitch > 0 looks DOWN from above onto the island; 0.04 = eye-level, 1.48 = top-down)
+  let camYaw = 0.65;
+  let camPitch = 0.56;
+  let camZoom = 1.02;
+  let targetYaw = 0.65;
+  let targetPitch = 0.56;
+  let targetZoom = 1.02;
 
   // Pointer interaction state
   let pointerDown = false;
@@ -340,24 +340,24 @@
     particles = [];
   }
 
-  // ---- 3D Projection Math ----
+  // ---- 3D Projection Math (True top-above-horizon orbit camera) ----
   function project3D(wx, wy, wz) {
     const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
     const rx = wx * cosY - wz * sinY;
     const rz = wx * sinY + wz * cosY;
 
     const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
-    const cy = wy * cosP - rz * sinP;
-    const cz = wy * sinP + rz * cosP;
+    const cy = wy * cosP + rz * sinP;
+    const cz = -wy * sinP + rz * cosP;
 
-    const camDist = 17.5 / camZoom;
+    const camDist = 17.2 / camZoom;
     const depth = camDist + cz;
-    const fov = Math.min(viewW, viewH) * 0.88;
+    const fov = Math.min(viewW, viewH) * 0.90;
     const scale = fov / Math.max(1.5, depth);
 
     return {
       sx: viewW * 0.5 + rx * scale,
-      sy: viewH * 0.54 - cy * scale,
+      sy: viewH * 0.53 - cy * scale,
       depth,
       scale
     };
@@ -510,6 +510,30 @@
     };
     drawCloud(drift - 130, viewH * 0.19, 1.1);
     drawCloud(((drift + viewW * 0.52) % (viewW + 260)) - 130, viewH * 0.27, 0.82);
+
+    // Distant Mount Fuji & soft spring horizon (parallax shifts naturally with camPitch)
+    const horizonY = viewH * (0.48 + camPitch * 0.34);
+    if (horizonY < viewH + 120) {
+      ctx.save();
+      // Distant Fuji silhouette
+      const fujiX = viewW * 0.28;
+      const fujiW = Math.min(viewW * 0.42, 320);
+      const fujiH = fujiW * 0.40;
+      const fg = ctx.createLinearGradient(0, horizonY - fujiH, 0, horizonY + 20);
+      fg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      fg.addColorStop(0.36, 'rgba(232, 242, 255, 0.85)');
+      fg.addColorStop(0.45, 'rgba(138, 168, 214, 0.68)');
+      fg.addColorStop(1, 'rgba(168, 204, 236, 0.18)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(fujiX - fujiW, horizonY + 15);
+      ctx.quadraticCurveTo(fujiX - fujiW * 0.32, horizonY - fujiH * 0.35, fujiX - fujiW * 0.11, horizonY - fujiH);
+      ctx.lineTo(fujiX + fujiW * 0.11, horizonY - fujiH);
+      ctx.quadraticCurveTo(fujiX + fujiW * 0.32, horizonY - fujiH * 0.35, fujiX + fujiW, horizonY + 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   // ---- Color Shading for 3D Terrain ----
@@ -612,23 +636,23 @@
           }
         });
 
-        // 3D Water surface quad if any corner is below water
+        // Smooth seamless 3D Water surface quad (no ugly grid lines)
         const minCorner = Math.min(h00, h10, h11, h01);
         if (minCorner < WATER_Y + 0.02) {
           const w00 = PW[ix][iz], w10 = PW[ix + 1][iz];
           const w11 = PW[ix + 1][iz + 1], w01 = PW[ix][iz + 1];
           const wDepth = (w00.depth + w10.depth + w11.depth + w01.depth) * 0.25 - 0.04;
           const subDepth = Math.max(0.05, WATER_Y - avgH);
-          const alpha = Math.min(0.76, 0.36 + subDepth * 0.34);
-          const shimmer = Math.sin((ix * 0.9 + iz * 1.1) + tSec * 3.1);
-          const isShore = Math.max(h00, h10, h11, h01) > WATER_Y - 0.04;
+          const alpha = Math.min(0.80, 0.42 + subDepth * 0.32);
+          const shimmer = Math.sin((ix * 0.8 + iz * 1.05) + tSec * 2.8);
+          const fillCol = shimmer > 0.76
+            ? `rgba(135, 232, 255, ${alpha})`
+            : `rgba(28, 166, 224, ${alpha})`;
 
           drawables.push({
             depth: wDepth,
             draw: () => {
-              ctx.fillStyle = shimmer > 0.72
-                ? `rgba(125, 228, 255, ${alpha})`
-                : `rgba(32, 168, 224, ${alpha})`;
+              ctx.fillStyle = fillCol;
               ctx.beginPath();
               ctx.moveTo(w00.sx, w00.sy);
               ctx.lineTo(w10.sx, w10.sy);
@@ -636,11 +660,6 @@
               ctx.lineTo(w01.sx, w01.sy);
               ctx.closePath();
               ctx.fill();
-              if (isShore) {
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-                ctx.lineWidth = 1.1;
-                ctx.stroke();
-              }
             }
           });
         }
@@ -675,11 +694,30 @@
       });
     };
 
+    // Solid wooden bottom floor of sandbox so underside is never hollow
+    const b00 = project3D(-HALF, BASE_Y, -HALF);
+    const b10 = project3D(HALF, BASE_Y, -HALF);
+    const b11 = project3D(HALF, BASE_Y, HALF);
+    const b01 = project3D(-HALF, BASE_Y, HALF);
+    drawables.push({
+      depth: (b00.depth + b10.depth + b11.depth + b01.depth) * 0.25 + 0.25,
+      draw: () => {
+        ctx.fillStyle = '#362115';
+        ctx.beginPath();
+        ctx.moveTo(b00.sx, b00.sy);
+        ctx.lineTo(b10.sx, b10.sy);
+        ctx.lineTo(b11.sx, b11.sy);
+        ctx.lineTo(b01.sx, b01.sy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
     for (let i = 0; i < N - 1; i++) {
-      addSideStrip(i, 0, i + 1, 0, '#5c3d28');
-      addSideStrip(i, N - 1, i + 1, N - 1, '#472e1e');
-      addSideStrip(0, i, 0, i + 1, '#523623');
-      addSideStrip(N - 1, i, N - 1, i + 1, '#3d2618');
+      addSideStrip(i, 0, i + 1, 0, '#6b4730');
+      addSideStrip(i, N - 1, i + 1, N - 1, '#4f3322');
+      addSideStrip(0, i, 0, i + 1, '#5e3e29');
+      addSideStrip(N - 1, i, N - 1, i + 1, '#442b1c');
     }
 
     // 3. 3D Blooming Sakura Trees (real 3D segments & 3D blossom spheres!)
@@ -938,7 +976,7 @@
       const isOrbitAction = activeTool === 'orbit' || pointerButton === 2;
       if (isOrbitAction) {
         targetYaw -= dx * 0.0085;
-        targetPitch = Math.max(0.28, Math.min(1.18, targetPitch + dy * 0.0065));
+        targetPitch = Math.max(0.05, Math.min(1.48, targetPitch + dy * 0.0075));
       } else if (activeTool === 'sand' || activeTool === 'water') {
         applyClickTool(e.clientX, e.clientY);
       }
